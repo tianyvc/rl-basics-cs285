@@ -1,0 +1,485 @@
+[
+  {
+    "id": "lecture-01",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-1.pdf",
+    "path": "sources/slides/lec-1.pdf",
+    "kind": "pdf",
+    "sha256": "eac848a1bb1586280d4ea00079bb3aca9a6083b5d353e22c0c1ea891c668e3a6"
+  },
+  {
+    "id": "lecture-02",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-2.pdf",
+    "path": "sources/slides/lec-2.pdf",
+    "kind": "pdf",
+    "sha256": "3e52f8349f0f32c1bcc44261dde84fbff99462d2812cdf50890c0a9eb95079d1"
+  },
+  {
+    "id": "lecture-03",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-3.pdf",
+    "path": "sources/slides/lec-3.pdf",
+    "kind": "pdf",
+    "sha256": "4d99a8894b3df12578ead28788df4b2e49d68f8302f84f006d6364727a3d0552"
+  },
+  {
+    "id": "lecture-04",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-4.pdf",
+    "path": "sources/slides/lec-4.pdf",
+    "kind": "pdf",
+    "sha256": "105e081e25f8b2fe78862ee7451dff23d381fcdefbae1b460b176bafab8a24c9"
+  },
+  {
+    "id": "lecture-05",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-5.pdf",
+    "path": "sources/slides/lec-5.pdf",
+    "kind": "pdf",
+    "sha256": "c109a6d833b554b59102cfd492b00e5766b5144aa099f5f6180e8d126dc8f6e0"
+  },
+  {
+    "id": "lecture-06",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-6.pdf",
+    "path": "sources/slides/lec-6.pdf",
+    "kind": "pdf",
+    "sha256": "5a6d4e300fea961880a5e31caefc9175bebc95366cf4a7603a1bced4edfff25c"
+  },
+  {
+    "id": "lecture-07",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-7.pdf",
+    "path": "sources/slides/lec-7.pdf",
+    "kind": "pdf",
+    "sha256": "5ab0e5527963b6126270eea6e72ffeea09c870d6f1c5e4b887eea1264455976c"
+  },
+  {
+    "id": "lecture-08",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-8.pdf",
+    "path": "sources/slides/lec-8.pdf",
+    "kind": "pdf",
+    "sha256": "0e91bd03628b76c198ef965693062cfbc22ccf079c151ab54523e6566ece557d"
+  },
+  {
+    "id": "lecture-09",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-9.pdf",
+    "path": "sources/slides/lec-9.pdf",
+    "kind": "pdf",
+    "sha256": "258ed2f00abbc7178a3eef6a27c1e3ab38095514dc402c5cacfdd594f01e57b6"
+  },
+  {
+    "id": "lecture-10",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-10.pdf",
+    "path": "sources/slides/lec-10.pdf",
+    "kind": "pdf",
+    "sha256": "c009f794c37eb0ff7d372f8e3025d1b1b49b566f08d190c1dbcd63d17b358c71"
+  },
+  {
+    "id": "lecture-11",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-11.pdf",
+    "path": "sources/slides/lec-11.pdf",
+    "kind": "pdf",
+    "sha256": "1fa8cfe1ff0739510ad5a37288e229b2774b4d0cec449bd64187d86c46346c4f"
+  },
+  {
+    "id": "lecture-12",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-12.pdf",
+    "path": "sources/slides/lec-12.pdf",
+    "kind": "pdf",
+    "sha256": "097090626c0bdefae07fe8e49c17051790d11ff5f818a5cdb87e57b108ce4d98"
+  },
+  {
+    "id": "lecture-13",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-13.pdf",
+    "path": "sources/slides/lec-13.pdf",
+    "kind": "pdf",
+    "sha256": "8b54287b6b625bac2106729c1056806da626e5f47c0a2a61605911992eb28e82"
+  },
+  {
+    "id": "lecture-14",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-14.pdf",
+    "path": "sources/slides/lec-14.pdf",
+    "kind": "pdf",
+    "sha256": "f55e7e508ce5a6f23ada543b5fb42a5caeebc0bc9b401f395cd0b1d5f9bd41af"
+  },
+  {
+    "id": "lecture-15",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-15.pdf",
+    "path": "sources/slides/lec-15.pdf",
+    "kind": "pdf",
+    "sha256": "40357aa17c1c1fb86831d2c900251a64fa99dffc2b8e698442032a768cf787ee"
+  },
+  {
+    "id": "lecture-16",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-16.pdf",
+    "path": "sources/slides/lec-16.pdf",
+    "kind": "pdf",
+    "sha256": "91fc366f173ab038b1d76688c652f5284a8ba12ee4487537b0ab8b2a1e75591c"
+  },
+  {
+    "id": "lecture-17",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-17.pdf",
+    "path": "sources/slides/lec-17.pdf",
+    "kind": "pdf",
+    "sha256": "3e42b208215a0c807c1c6bd27752f7d16fa3d5cfd1ac4763baabae1cc9f35db1"
+  },
+  {
+    "id": "lecture-18",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-18.pdf",
+    "path": "sources/slides/lec-18.pdf",
+    "kind": "pdf",
+    "sha256": "537c8379304a343409fff922b5259a69670ceaee5ba6f6390c8387231a569cf3"
+  },
+  {
+    "id": "lecture-19",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-19.pdf",
+    "path": "sources/slides/lec-19.pdf",
+    "kind": "pdf",
+    "sha256": "0497b4b5bcc3dba7242025fc7903d7da5eb24c57849c9a877d000626f9c7e156"
+  },
+  {
+    "id": "lecture-20",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-20.pdf",
+    "path": "sources/slides/lec-20.pdf",
+    "kind": "pdf",
+    "sha256": "383801573ccc7413ff6ad918ff8a26f9a8d5f6dd51a3ca5ca7371bd7f2ce787b"
+  },
+  {
+    "id": "lecture-21",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-21.pdf",
+    "path": "sources/slides/lec-21.pdf",
+    "kind": "pdf",
+    "sha256": "6373b6d823e412df62b246e294cf51bcc2dbeba78cd4a9792da8c129193d4c08"
+  },
+  {
+    "id": "lecture-22",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-22.pdf",
+    "path": "sources/slides/lec-22.pdf",
+    "kind": "pdf",
+    "sha256": "dbd814753473bb43bd8b580524791394bcc346c4ae97fb2911b08d45102eeaa3"
+  },
+  {
+    "id": "lecture-23",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/slides/lec-23.pdf",
+    "path": "sources/slides/lec-23.pdf",
+    "kind": "pdf",
+    "sha256": "bce5e777a984c4d2afab4df307ecc5e211c812d3a018f7f0c27583f12a656856"
+  },
+  {
+    "id": "visualization",
+    "url": "https://rail.eecs.berkeley.edu/deeprlcourse-fa23/static/misc/viz.pdf",
+    "path": "sources/viz.pdf",
+    "kind": "pdf",
+    "sha256": "0b6043646ce33aa701383fc8d895b6f0a7862dd0493c708701f8bf1bfbcbf9bb"
+  },
+  {
+    "id": "sutton-barto",
+    "url": "https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf",
+    "path": "sources/books/Sutton_Barto_RL_2020.pdf",
+    "kind": "pdf",
+    "sha256": "f1df4739245b64b2411932d76f3f996e687f674cc51040f84f0fb1ff02fb4e4d"
+  },
+  {
+    "id": "szepesvari",
+    "url": "https://sites.ualberta.ca/~szepesva/papers/RLAlgsInMDPs.pdf",
+    "path": "sources/books/Szepesvari_Algorithms_for_RL.pdf",
+    "kind": "pdf",
+    "sha256": "4bcf9a8d635e8bfff086e0a7f59934cfd7a6412c22aef732c235c14f80f99685"
+  },
+  {
+    "id": "paper-DAgger",
+    "url": "https://arxiv.org/pdf/1011.0686",
+    "path": "sources/papers/DAgger.pdf",
+    "kind": "pdf",
+    "sha256": "12b032cfd451b8ace4b18145dbe24382d2cbe2eda6b562331bc86799bbaafd5e"
+  },
+  {
+    "id": "paper-DQN",
+    "url": "https://arxiv.org/pdf/1312.5602",
+    "path": "sources/papers/DQN.pdf",
+    "kind": "pdf",
+    "sha256": "8db04120cace173151c77e0faa6f3eaa4207009da66b9417597dc70bfee56d9c"
+  },
+  {
+    "id": "paper-Double_DQN",
+    "url": "https://arxiv.org/pdf/1509.06461",
+    "path": "sources/papers/Double_DQN.pdf",
+    "kind": "pdf",
+    "sha256": "a37336d7f35be5842740ef8e320bce03e725c03e56b7093afe98475c5c72e496"
+  },
+  {
+    "id": "paper-PER",
+    "url": "https://arxiv.org/pdf/1511.05952",
+    "path": "sources/papers/PER.pdf",
+    "kind": "pdf",
+    "sha256": "c944277af1beef1567e1d0f9d87a263f2d5a5b272b9d79be94f578ec2191e3b3"
+  },
+  {
+    "id": "paper-Rainbow",
+    "url": "https://arxiv.org/pdf/1710.02298",
+    "path": "sources/papers/Rainbow.pdf",
+    "kind": "pdf",
+    "sha256": "0a209934694aa5575fb9bbce8db1c3a6a25a42e152df94eae7b8eacdc1dfc821"
+  },
+  {
+    "id": "paper-TRPO",
+    "url": "https://arxiv.org/pdf/1502.05477",
+    "path": "sources/papers/TRPO.pdf",
+    "kind": "pdf",
+    "sha256": "c228ad36d9d46972b898c96d58b5929c51b54cc43fd42f01d751b36f434bfa4a"
+  },
+  {
+    "id": "paper-GAE",
+    "url": "https://arxiv.org/pdf/1506.02438",
+    "path": "sources/papers/GAE.pdf",
+    "kind": "pdf",
+    "sha256": "5aa736ccf3517a1f36d0ca8146982e69beaf9a2bdccac2ae324f780743bc045e"
+  },
+  {
+    "id": "paper-PPO",
+    "url": "https://arxiv.org/pdf/1707.06347",
+    "path": "sources/papers/PPO.pdf",
+    "kind": "pdf",
+    "sha256": "e78feadadbdbb0b601b3c2bcc81404722cd431a489b307545f9b7bea1e8c4f5b"
+  },
+  {
+    "id": "paper-DDPG",
+    "url": "https://arxiv.org/pdf/1509.02971",
+    "path": "sources/papers/DDPG.pdf",
+    "kind": "pdf",
+    "sha256": "34ef677ecdee8c2a72721c70c7d849191be72af39ac8691a12e8c2979a28feda"
+  },
+  {
+    "id": "paper-TD3",
+    "url": "https://arxiv.org/pdf/1802.09477",
+    "path": "sources/papers/TD3.pdf",
+    "kind": "pdf",
+    "sha256": "429a584222ffc9c318fde085f6558fd0d3a94dcba8ffe368caab8cf5dc3b6ae5"
+  },
+  {
+    "id": "paper-SAC",
+    "url": "https://arxiv.org/pdf/1801.01290",
+    "path": "sources/papers/SAC.pdf",
+    "kind": "pdf",
+    "sha256": "5c33fae017d02f7025730f05198d4a6b103402822c8bbf48cbc5d8a0474c336a"
+  },
+  {
+    "id": "paper-SAC_Algorithms",
+    "url": "https://arxiv.org/pdf/1812.05905",
+    "path": "sources/papers/SAC_Algorithms.pdf",
+    "kind": "pdf",
+    "sha256": "30df4c4ff7c878aa2938ecaf651eb5cc05dc224eb0e3b5bcc8981dbf30d7a9bd"
+  },
+  {
+    "id": "paper-A3C",
+    "url": "https://arxiv.org/pdf/1602.01783",
+    "path": "sources/papers/A3C.pdf",
+    "kind": "pdf",
+    "sha256": "f56a70559364254c4d60d9b697e7345add402ae1de081075aaddc060c5cbe964"
+  },
+  {
+    "id": "paper-PETS",
+    "url": "https://arxiv.org/pdf/1805.12114",
+    "path": "sources/papers/PETS.pdf",
+    "kind": "pdf",
+    "sha256": "7dbf3c65ece763384258a60f5f4b26d7b849ad80765ed77435c4861f9583219c"
+  },
+  {
+    "id": "paper-MBPO",
+    "url": "https://arxiv.org/pdf/1906.08253",
+    "path": "sources/papers/MBPO.pdf",
+    "kind": "pdf",
+    "sha256": "89d12b6142a285e541f6315a8911db469bea33514f3b80bdbe6e52439197b149"
+  },
+  {
+    "id": "paper-RND",
+    "url": "https://arxiv.org/pdf/1810.12894",
+    "path": "sources/papers/RND.pdf",
+    "kind": "pdf",
+    "sha256": "07ceae9300d9ba5871578e0e720b1cb3bec5c4d0aa894f9ee442f9e107761366"
+  },
+  {
+    "id": "paper-CQL",
+    "url": "https://arxiv.org/pdf/2006.04779",
+    "path": "sources/papers/CQL.pdf",
+    "kind": "pdf",
+    "sha256": "2bae51a0b45635ab714df39446cd656a9f4f1c503f512d6d0ce1eec3198d1716"
+  },
+  {
+    "id": "paper-IQL",
+    "url": "https://arxiv.org/pdf/2110.06169",
+    "path": "sources/papers/IQL.pdf",
+    "kind": "pdf",
+    "sha256": "b135fecfc6685b5ac88c5d41d2f78db8da03ce3e47c8e1152cb1f77a1ffa59ee"
+  },
+  {
+    "id": "paper-AWAC",
+    "url": "https://arxiv.org/pdf/2006.09359",
+    "path": "sources/papers/AWAC.pdf",
+    "kind": "pdf",
+    "sha256": "c35d947c5a0318392ea561fd3d0f35189f2de29261bf4007ce868f12b43e4235"
+  },
+  {
+    "id": "paper-Offline_RL_Tutorial",
+    "url": "https://arxiv.org/pdf/2005.01643",
+    "path": "sources/papers/Offline_RL_Tutorial.pdf",
+    "kind": "pdf",
+    "sha256": "3c5e18cbf6efeeb129e0b6fc6f2b076c4349291b7d34e5920913744df1411342"
+  },
+  {
+    "id": "paper-Decision_Transformer",
+    "url": "https://arxiv.org/pdf/2106.01345",
+    "path": "sources/papers/Decision_Transformer.pdf",
+    "kind": "pdf",
+    "sha256": "6ff675a7b8286ca7bf8e01e4b90a41bf5c90f4c3c007e17fdb4d24e26fd05e28"
+  },
+  {
+    "id": "paper-Trajectory_Transformer",
+    "url": "https://arxiv.org/pdf/2106.02039",
+    "path": "sources/papers/Trajectory_Transformer.pdf",
+    "kind": "pdf",
+    "sha256": "f935734f7bcc85f9d1069b5c89a674b04848a9e4ade8f1b360c33577cf2d029d"
+  },
+  {
+    "id": "paper-Control_as_Inference",
+    "url": "https://arxiv.org/pdf/1805.00909",
+    "path": "sources/papers/Control_as_Inference.pdf",
+    "kind": "pdf",
+    "sha256": "98f4831608edb32de2d80fd5bfd1a7661968f6c4b32559c68d15cee974dc60e2"
+  },
+  {
+    "id": "paper-GAIL",
+    "url": "https://arxiv.org/pdf/1606.03476",
+    "path": "sources/papers/GAIL.pdf",
+    "kind": "pdf",
+    "sha256": "38d271dd45aa6c72de514b9afc465a866c9d71d04e45c3a92e12474da9ef49aa"
+  },
+  {
+    "id": "paper-MAML",
+    "url": "https://arxiv.org/pdf/1703.03400",
+    "path": "sources/papers/MAML.pdf",
+    "kind": "pdf",
+    "sha256": "36e2130943089066456dc94b4af177f224a64506710a11dd35dd68b47a3acf5a"
+  },
+  {
+    "id": "paper-PEARL",
+    "url": "https://arxiv.org/pdf/1903.08254",
+    "path": "sources/papers/PEARL.pdf",
+    "kind": "pdf",
+    "sha256": "2e2676224162f80281afffdfbed8f59944f9c03f91ffc4f22576652942c0c369"
+  },
+  {
+    "id": "spinningup",
+    "url": "https://codeload.github.com/openai/spinningup/zip/refs/heads/master",
+    "path": "sources/github/spinningup.zip",
+    "kind": "zip",
+    "sha256": "3f29a0c8eb108c3d0ce5a05dac0ff8b25ab88ffb998d7f8365911d7c14ab97f3",
+    "archive_commit": "038665d62d569055401d91856abb287263096178"
+  },
+  {
+    "id": "decision-transformer-code",
+    "url": "https://codeload.github.com/kzl/decision-transformer/zip/refs/heads/master",
+    "path": "sources/github/decision-transformer.zip",
+    "kind": "zip",
+    "sha256": "852b5a4156f935dee7cd4124faaa136ee8edf34e5ed91d3eda44ce273c3d166b",
+    "archive_commit": "e2d82e68f330c00f763507b3b01d774740bee53f"
+  },
+  {
+    "id": "paper-Neural_Dynamics",
+    "url": "https://arxiv.org/pdf/1708.02596",
+    "path": "sources/papers/Neural_Dynamics.pdf",
+    "kind": "pdf",
+    "sha256": "5997bc9a32c03810d76901b658014644577efe437a3dcf8a3a4e65598ac16122"
+  },
+  {
+    "id": "paper-Deep_Dynamics_Dexterous_Manipulation",
+    "url": "https://arxiv.org/pdf/1909.11652",
+    "path": "sources/papers/Deep_Dynamics_Dexterous_Manipulation.pdf",
+    "kind": "pdf",
+    "sha256": "a9da82c396d893db10eed0f44ba1ba7ae60e580a602cebcebcabdbfc8366a560"
+  },
+  {
+    "id": "paper-Deep_MaxEnt_IRL",
+    "url": "https://arxiv.org/pdf/1507.04888",
+    "path": "sources/papers/Deep_MaxEnt_IRL.pdf",
+    "kind": "pdf",
+    "sha256": "61c53020ec8d2d9a3d8aa7ed8af4936b8084944eabe36baafd70ddb2093b4b9f"
+  },
+  {
+    "id": "paper-AIRL",
+    "url": "https://arxiv.org/pdf/1710.11248",
+    "path": "sources/papers/AIRL.pdf",
+    "kind": "pdf",
+    "sha256": "5cf3980b22b51a4159aa5c8fadc1410ce18be699800977ccea68bc6fc686a0a0"
+  },
+  {
+    "id": "theory-book",
+    "url": "https://rltheorybook.github.io/rltheorybook_AJKS_V3.pdf",
+    "path": "sources/books/RL_Theory_AJKS.pdf",
+    "kind": "pdf",
+    "sha256": "23828730c6a7393b6ade0ddc536418d114a3d0292fd31ed4a14c7f1d0e4d80b7"
+  },
+  {
+    "id": "homework-2023",
+    "url": "https://codeload.github.com/berkeleydeeprlcourse/homework_fall2023/zip/f401a13ce9139d633c1d242c2557ae29506a7e05",
+    "path": "sources/github/homework_fall2023.zip",
+    "kind": "zip",
+    "sha256": "feed31289da53f7bf7003c4843654983e063a47f6693ff6586fe0531be3d2e1b",
+    "archive_commit": "f401a13ce9139d633c1d242c2557ae29506a7e05"
+  },
+  {
+    "id": "homework-commit",
+    "url": "https://api.github.com/repos/berkeleydeeprlcourse/homework_fall2023/commits/f401a13ce9139d633c1d242c2557ae29506a7e05",
+    "path": "sources/github/homework_commit.json",
+    "kind": "json",
+    "sha256": "9f4623730ce8054676e317e89fd5a78097d6c6ab10d4eab1b655c90d0994ba9d"
+  },
+  {
+    "id": "input-pdf",
+    "path": "sources/course_overview.pdf",
+    "kind": "pdf",
+    "origin": "user",
+    "description": "用户提供的原始课程资源说明",
+    "sha256": "63aed6a3dbad52eae410c996b31921a43af5b96ccc470e0993c5e6481b1c4ac6"
+  },
+  {
+    "id": "manual-hw1",
+    "path": "assignments/hw1/handout.pdf",
+    "kind": "pdf",
+    "origin": "manual",
+    "source_url": "https://pan.quark.cn/s/5ae77b3cb238",
+    "description": "用户从作业分享包导入；分享页不是直链",
+    "sha256": "77c46786f630404add4a65f236b391990be58399adc064e47cd6fc4a659e38b8"
+  },
+  {
+    "id": "manual-hw2",
+    "path": "assignments/hw2/handout.pdf",
+    "kind": "pdf",
+    "origin": "manual",
+    "source_url": "https://pan.quark.cn/s/5ae77b3cb238",
+    "description": "用户从作业分享包导入；分享页不是直链",
+    "sha256": "0c3045c26e6af6f8f2f7a99654036cc8ce8fb25e7d73ab0f58a68b401574cdbc"
+  },
+  {
+    "id": "manual-hw3",
+    "path": "assignments/hw3/handout.pdf",
+    "kind": "pdf",
+    "origin": "manual",
+    "source_url": "https://pan.quark.cn/s/5ae77b3cb238",
+    "description": "用户从作业分享包导入；分享页不是直链",
+    "sha256": "f808ab8182e16665c825a97615f70ff44ca23d0e8a0830ed80f3ce0b8a15bf3f"
+  },
+  {
+    "id": "manual-hw4",
+    "path": "assignments/hw4/handout.pdf",
+    "kind": "pdf",
+    "origin": "manual",
+    "source_url": "https://pan.quark.cn/s/5ae77b3cb238",
+    "description": "用户从作业分享包导入；分享页不是直链",
+    "sha256": "0c722787c15972b877046a646132ccaeec7ca2c4c3896797ee1f1e71907b6de1"
+  },
+  {
+    "id": "manual-hw5",
+    "path": "assignments/hw5/handout.pdf",
+    "kind": "pdf",
+    "origin": "manual",
+    "source_url": "https://pan.quark.cn/s/5ae77b3cb238",
+    "description": "用户从作业分享包导入；分享页不是直链",
+    "sha256": "0ba33e96797c92387d1005f5dc9932e701d5e44705d42b78e5ed96ded61320ea"
+  }
+]

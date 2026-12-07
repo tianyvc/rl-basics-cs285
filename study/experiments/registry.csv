@@ -1,0 +1,4 @@
+experiment_id,date,environment,algorithm,seed,train_envsteps,eval_return,command,result_path,status
+bootcamp-chain-s0,2026-10-25,five-state-chain,tabular-Q-learning,0,2755,1.0,python scripts/bootcamp.py,study/experiments/bootcamp.json,passed-preparation-example
+bootcamp-chain-s1,2026-10-25,five-state-chain,tabular-Q-learning,1,2597,1.0,python scripts/bootcamp.py,study/experiments/bootcamp.json,passed-preparation-example
+bootcamp-chain-s2,2026-10-25,five-state-chain,tabular-Q-learning,2,2636,1.0,python scripts/bootcamp.py,study/experiments/bootcamp.json,passed-preparation-example

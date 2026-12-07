@@ -1,0 +1,10 @@
+.venvs/
+__pycache__/
+*.pyc
+*.part
+assignments/*/data/
+assignments/*/datasets/
+assignments/*/exploration_visualization/
+assignments/*/*.egg-info/
+study/checkpoints/
+.DS_Store

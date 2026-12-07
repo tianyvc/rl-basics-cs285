@@ -1,0 +1,32 @@
+{
+  "checked_at_utc": "2026-12-07T08:30:49.375950+00:00",
+  "resource_count": 67,
+  "resource_bytes": 209643500,
+  "homework_commit": "f401a13ce9139d633c1d242c2557ae29506a7e05",
+  "snapshots": [
+    {
+      "path": "sources/github/spinningup",
+      "files_compared": 181,
+      "changed_or_missing": [],
+      "commit": "038665d62d569055401d91856abb287263096178"
+    },
+    {
+      "path": "sources/github/decision-transformer",
+      "files_compared": 28,
+      "changed_or_missing": [],
+      "commit": "e2d82e68f330c00f763507b3b01d774740bee53f"
+    },
+    {
+      "path": "sources/github/homework_fall2023",
+      "files_compared": 190,
+      "changed_or_missing": [],
+      "commit": "f401a13ce9139d633c1d242c2557ae29506a7e05"
+    }
+  ],
+  "assignment_files_compared": 187,
+  "assignment_files_changed": [],
+  "assignment_files_missing": [],
+  "source_pdf_sha256": "63aed6a3dbad52eae410c996b31921a43af5b96ccc470e0993c5e6481b1c4ac6",
+  "issues": [],
+  "scope": "Archived originals and extracted snapshots are immutable; assignment edits are reported, not treated as resource corruption."
+}

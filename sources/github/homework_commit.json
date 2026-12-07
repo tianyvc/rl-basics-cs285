@@ -1,0 +1,101 @@
+{
+  "sha": "f401a13ce9139d633c1d242c2557ae29506a7e05",
+  "node_id": "C_kwDOKHBpCdoAKGY0MDFhMTNjZTkxMzlkNjMzYzFkMjQyYzI1NTdhZTI5NTA2YTdlMDU",
+  "commit": {
+    "author": {
+      "name": "Kyle Stachowicz",
+      "email": "kylestach99@gmail.com",
+      "date": "2024-12-06T20:53:30Z"
+    },
+    "committer": {
+      "name": "GitHub",
+      "email": "noreply@github.com",
+      "date": "2024-12-06T20:53:30Z"
+    },
+    "message": "Add a license",
+    "tree": {
+      "sha": "988217f2dd1e8558b352ecdea08bc3e47412cfe3",
+      "url": "https://api.github.com/repos/berkeleydeeprlcourse/homework_fall2023/git/trees/988217f2dd1e8558b352ecdea08bc3e47412cfe3"
+    },
+    "url": "https://api.github.com/repos/berkeleydeeprlcourse/homework_fall2023/git/commits/f401a13ce9139d633c1d242c2557ae29506a7e05",
+    "comment_count": 0,
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJnU2RKCRC1aQ7uu5UhlAAAnIAQAGzOtX5df+KJgvOc4mXIMDo6\nGPyaAhDlIHPStdBYWD8z5vURQgvBBG1kXpoKbhyHu3m1aKcbrcedNMefHjaI+Wat\nwmiCXnTb8HhXx0j0oDz2XbgwqQUbmiO2CJpNUpqhfAXEuxTf8/iOmp4sZ8mdVuTj\nP+JRY4Jexas865bCWJxFfW0vL5lK8PgIBPjiNfeGYgGIfhjSrkXumW/jFyH7p1pQ\narn8rcpvd9TDkahPMwqgl1Q6KDXmD/a++TwKhLY0lN1xjOyE9Zq657XVy3zxlb/Z\nYI4Zwm1kdDFY9agDZGb13oALmK9OPeJd2sCjFITcXHWOY4fVr6oGx5dXOZTZOLj2\nlSthVCE98uBapqFZALMdCb+aue6+P8DegvwdLV/p18fqngLGSCHQ13ecSt1DPgsy\n7llhc6kYTziCb7cO9lS8gwppmW3BGcOhPZLPsGbxFPgFKN0G01faOIqMUZPsmHOi\niGpBlmc5dBIdfKlColZF5lqHPrEYeO0DxxrsjWzKl0pNk7B1JriU/xAsIYO0AXg3\nwHN3Wycphv5h4uR1kx8U2LxzwE5i6LQeU93qeQ5Bm5zi28wwRN+u59pjNxaA7TI1\nrash0q1dpsmwvScv0tqpLPL4zYuZSvcgUhKJ/LuetpVRCxMBKX74zgFfxLsrxKNK\nlATRrxw5dC/NGJIrKgeB\n=GeKN\n-----END PGP SIGNATURE-----\n",
+      "payload": "tree 988217f2dd1e8558b352ecdea08bc3e47412cfe3\nparent 48ee1371136f7e2892a00c5bdd018c159754ddfb\nauthor Kyle Stachowicz <kylestach99@gmail.com> 1733518410 -0800\ncommitter GitHub <noreply@github.com> 1733518410 -0800\n\nAdd a license",
+      "verified_at": "2024-12-06T20:58:32Z"
+    }
+  },
+  "url": "https://api.github.com/repos/berkeleydeeprlcourse/homework_fall2023/commits/f401a13ce9139d633c1d242c2557ae29506a7e05",
+  "html_url": "https://github.com/berkeleydeeprlcourse/homework_fall2023/commit/f401a13ce9139d633c1d242c2557ae29506a7e05",
+  "comments_url": "https://api.github.com/repos/berkeleydeeprlcourse/homework_fall2023/commits/f401a13ce9139d633c1d242c2557ae29506a7e05/comments",
+  "author": {
+    "login": "kylestach",
+    "id": 9097872,
+    "node_id": "MDQ6VXNlcjkwOTc4NzI=",
+    "avatar_url": "https://avatars.githubusercontent.com/u/9097872?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/kylestach",
+    "html_url": "https://github.com/kylestach",
+    "followers_url": "https://api.github.com/users/kylestach/followers",
+    "following_url": "https://api.github.com/users/kylestach/following{/other_user}",
+    "gists_url": "https://api.github.com/users/kylestach/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/kylestach/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/kylestach/subscriptions",
+    "organizations_url": "https://api.github.com/users/kylestach/orgs",
+    "repos_url": "https://api.github.com/users/kylestach/repos",
+    "events_url": "https://api.github.com/users/kylestach/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/kylestach/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "committer": {
+    "login": "web-flow",
+    "id": 19864447,
+    "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+    "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/web-flow",
+    "html_url": "https://github.com/web-flow",
+    "followers_url": "https://api.github.com/users/web-flow/followers",
+    "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+    "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+    "organizations_url": "https://api.github.com/users/web-flow/orgs",
+    "repos_url": "https://api.github.com/users/web-flow/repos",
+    "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/web-flow/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "parents": [
+    {
+      "sha": "48ee1371136f7e2892a00c5bdd018c159754ddfb",
+      "url": "https://api.github.com/repos/berkeleydeeprlcourse/homework_fall2023/commits/48ee1371136f7e2892a00c5bdd018c159754ddfb",
+      "html_url": "https://github.com/berkeleydeeprlcourse/homework_fall2023/commit/48ee1371136f7e2892a00c5bdd018c159754ddfb"
+    }
+  ],
+  "stats": {
+    "total": 21,
+    "additions": 21,
+    "deletions": 0
+  },
+  "files": [
+    {
+      "sha": "d0b724645587747e7e469ed622e21109f9d112e1",
+      "filename": "LICENSE",
+      "status": "added",
+      "additions": 21,
+      "deletions": 0,
+      "changes": 21,
+      "blob_url": "https://github.com/berkeleydeeprlcourse/homework_fall2023/blob/f401a13ce9139d633c1d242c2557ae29506a7e05/LICENSE",
+      "raw_url": "https://github.com/berkeleydeeprlcourse/homework_fall2023/raw/f401a13ce9139d633c1d242c2557ae29506a7e05/LICENSE",
+      "contents_url": "https://api.github.com/repos/berkeleydeeprlcourse/homework_fall2023/contents/LICENSE?ref=f401a13ce9139d633c1d242c2557ae29506a7e05",
+      "patch": "@@ -0,0 +1,21 @@\n+MIT License\n+\n+Copyright (c) 2024 Berkeley RAIL Lab\n+\n+Permission is hereby granted, free of charge, to any person obtaining a copy\n+of this software and associated documentation files (the \"Software\"), to deal\n+in the Software without restriction, including without limitation the rights\n+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n+copies of the Software, and to permit persons to whom the Software is\n+furnished to do so, subject to the following conditions:\n+\n+The above copyright notice and this permission notice shall be included in all\n+copies or substantial portions of the Software.\n+\n+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n+SOFTWARE."
+    }
+  ]
+}

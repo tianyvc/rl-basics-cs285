@@ -1,0 +1,53 @@
+[
+  {
+    "seed": 0,
+    "train_envsteps": 2755,
+    "eval_return": 1.0,
+    "eval_actions": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "q_start": [
+      0.8145062499668684,
+      0.8573749999999991
+    ],
+    "optimal_start_value": 0.8573749999999999,
+    "absolute_error": 7.771561172376096e-16
+  },
+  {
+    "seed": 1,
+    "train_envsteps": 2597,
+    "eval_return": 1.0,
+    "eval_actions": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "q_start": [
+      0.8145062499859923,
+      0.8573749999999991
+    ],
+    "optimal_start_value": 0.8573749999999999,
+    "absolute_error": 7.771561172376096e-16
+  },
+  {
+    "seed": 2,
+    "train_envsteps": 2636,
+    "eval_return": 1.0,
+    "eval_actions": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "q_start": [
+      0.8145062496645213,
+      0.8573749999999991
+    ],
+    "optimal_start_value": 0.8573749999999999,
+    "absolute_error": 7.771561172376096e-16
+  }
+]

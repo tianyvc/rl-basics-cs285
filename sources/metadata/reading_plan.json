@@ -1,0 +1,272 @@
+[
+  {
+    "id": "paper-DAgger",
+    "stage": "HW1",
+    "priority": "必读",
+    "title": "A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning",
+    "path": "sources/papers/DAgger.pdf",
+    "url": "https://arxiv.org/pdf/1011.0686",
+    "pages": 9
+  },
+  {
+    "id": "paper-GAE",
+    "stage": "HW2/PPO",
+    "priority": "必读",
+    "title": "High-Dimensional Continuous Control Using Generalized Advantage Estimation",
+    "path": "sources/papers/GAE.pdf",
+    "url": "https://arxiv.org/pdf/1506.02438",
+    "pages": 14
+  },
+  {
+    "id": "paper-DQN",
+    "stage": "HW3",
+    "priority": "必读",
+    "title": "Playing Atari with Deep Reinforcement Learning",
+    "path": "sources/papers/DQN.pdf",
+    "url": "https://arxiv.org/pdf/1312.5602",
+    "pages": 9
+  },
+  {
+    "id": "paper-Double_DQN",
+    "stage": "HW3",
+    "priority": "必读",
+    "title": "Deep Reinforcement Learning with Double Q-learning",
+    "path": "sources/papers/Double_DQN.pdf",
+    "url": "https://arxiv.org/pdf/1509.06461",
+    "pages": 13
+  },
+  {
+    "id": "paper-SAC",
+    "stage": "HW3",
+    "priority": "必读",
+    "title": "Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor",
+    "path": "sources/papers/SAC.pdf",
+    "url": "https://arxiv.org/pdf/1801.01290",
+    "pages": 14
+  },
+  {
+    "id": "paper-SAC_Algorithms",
+    "stage": "HW3",
+    "priority": "必读",
+    "title": "Soft Actor-Critic Algorithms and Applications",
+    "path": "sources/papers/SAC_Algorithms.pdf",
+    "url": "https://arxiv.org/pdf/1812.05905",
+    "pages": 17
+  },
+  {
+    "id": "paper-TRPO",
+    "stage": "PPO",
+    "priority": "必读",
+    "title": "Trust Region Policy Optimization",
+    "path": "sources/papers/TRPO.pdf",
+    "url": "https://arxiv.org/pdf/1502.05477",
+    "pages": 16
+  },
+  {
+    "id": "paper-PPO",
+    "stage": "PPO",
+    "priority": "必读",
+    "title": "Proximal Policy Optimization Algorithms",
+    "path": "sources/papers/PPO.pdf",
+    "url": "https://arxiv.org/pdf/1707.06347",
+    "pages": 12
+  },
+  {
+    "id": "paper-Neural_Dynamics",
+    "stage": "HW4",
+    "priority": "必读",
+    "title": "Neural Network Dynamics for Model-Based Deep Reinforcement Learning with Model-Free Fine-Tuning",
+    "path": "sources/papers/Neural_Dynamics.pdf",
+    "url": "https://arxiv.org/pdf/1708.02596",
+    "pages": 10
+  },
+  {
+    "id": "paper-PETS",
+    "stage": "HW4",
+    "priority": "必读",
+    "title": "Deep Reinforcement Learning in a Handful of Trials using Probabilistic Dynamics Models",
+    "path": "sources/papers/PETS.pdf",
+    "url": "https://arxiv.org/pdf/1805.12114",
+    "pages": 17
+  },
+  {
+    "id": "paper-MBPO",
+    "stage": "HW4",
+    "priority": "必读",
+    "title": "When to Trust Your Model: Model-Based Policy Optimization",
+    "path": "sources/papers/MBPO.pdf",
+    "url": "https://arxiv.org/pdf/1906.08253",
+    "pages": 18
+  },
+  {
+    "id": "paper-RND",
+    "stage": "HW5",
+    "priority": "必读",
+    "title": "Exploration by Random Network Distillation",
+    "path": "sources/papers/RND.pdf",
+    "url": "https://arxiv.org/pdf/1810.12894",
+    "pages": 17
+  },
+  {
+    "id": "paper-CQL",
+    "stage": "HW5",
+    "priority": "必读",
+    "title": "Conservative Q-Learning for Offline Reinforcement Learning",
+    "path": "sources/papers/CQL.pdf",
+    "url": "https://arxiv.org/pdf/2006.04779",
+    "pages": 31
+  },
+  {
+    "id": "paper-AWAC",
+    "stage": "HW5",
+    "priority": "必读",
+    "title": "AWAC: Accelerating Online Reinforcement Learning with Offline Datasets",
+    "path": "sources/papers/AWAC.pdf",
+    "url": "https://arxiv.org/pdf/2006.09359",
+    "pages": 17
+  },
+  {
+    "id": "paper-IQL",
+    "stage": "HW5",
+    "priority": "必读",
+    "title": "Offline Reinforcement Learning with Implicit Q-Learning",
+    "path": "sources/papers/IQL.pdf",
+    "url": "https://arxiv.org/pdf/2110.06169",
+    "pages": 13
+  },
+  {
+    "id": "paper-Offline_RL_Tutorial",
+    "stage": "HW5",
+    "priority": "必读",
+    "title": "Offline Reinforcement Learning: Tutorial, Review, and Perspectives on Open Problems",
+    "path": "sources/papers/Offline_RL_Tutorial.pdf",
+    "url": "https://arxiv.org/pdf/2005.01643",
+    "pages": 43
+  },
+  {
+    "id": "paper-Control_as_Inference",
+    "stage": "L19",
+    "priority": "专题必读",
+    "title": "Reinforcement Learning and Control as Probabilistic Inference: Tutorial and Review",
+    "path": "sources/papers/Control_as_Inference.pdf",
+    "url": "https://arxiv.org/pdf/1805.00909",
+    "pages": 22
+  },
+  {
+    "id": "paper-Deep_MaxEnt_IRL",
+    "stage": "L20",
+    "priority": "专题必读",
+    "title": "Maximum Entropy Deep Inverse Reinforcement Learning",
+    "path": "sources/papers/Deep_MaxEnt_IRL.pdf",
+    "url": "https://arxiv.org/pdf/1507.04888",
+    "pages": 10
+  },
+  {
+    "id": "paper-GAIL",
+    "stage": "L20",
+    "priority": "专题必读",
+    "title": "Generative Adversarial Imitation Learning",
+    "path": "sources/papers/GAIL.pdf",
+    "url": "https://arxiv.org/pdf/1606.03476",
+    "pages": 14
+  },
+  {
+    "id": "paper-AIRL",
+    "stage": "L20",
+    "priority": "专题必读",
+    "title": "Learning Robust Rewards with Adversarial Inverse Reinforcement Learning",
+    "path": "sources/papers/AIRL.pdf",
+    "url": "https://arxiv.org/pdf/1710.11248",
+    "pages": 15
+  },
+  {
+    "id": "paper-Decision_Transformer",
+    "stage": "序列",
+    "priority": "专题必读",
+    "title": "Decision Transformer: Reinforcement Learning via Sequence Modeling",
+    "path": "sources/papers/Decision_Transformer.pdf",
+    "url": "https://arxiv.org/pdf/2106.01345",
+    "pages": 21
+  },
+  {
+    "id": "paper-Trajectory_Transformer",
+    "stage": "序列",
+    "priority": "专题必读",
+    "title": "Offline Reinforcement Learning as One Big Sequence Modeling Problem",
+    "path": "sources/papers/Trajectory_Transformer.pdf",
+    "url": "https://arxiv.org/pdf/2106.02039",
+    "pages": 17
+  },
+  {
+    "id": "paper-MAML",
+    "stage": "L22",
+    "priority": "专题必读",
+    "title": "Model-Agnostic Meta-Learning for Fast Adaptation of Deep Networks",
+    "path": "sources/papers/MAML.pdf",
+    "url": "https://arxiv.org/pdf/1703.03400",
+    "pages": 13
+  },
+  {
+    "id": "paper-PEARL",
+    "stage": "L22",
+    "priority": "专题必读",
+    "title": "Efficient Off-Policy Meta-Reinforcement Learning via Probabilistic Context Variables",
+    "path": "sources/papers/PEARL.pdf",
+    "url": "https://arxiv.org/pdf/1903.08254",
+    "pages": 11
+  },
+  {
+    "id": "paper-A3C",
+    "stage": "算法比较",
+    "priority": "选读算法框",
+    "title": "Asynchronous Methods for Deep Reinforcement Learning",
+    "path": "sources/papers/A3C.pdf",
+    "url": "https://arxiv.org/pdf/1602.01783",
+    "pages": 19
+  },
+  {
+    "id": "paper-DDPG",
+    "stage": "算法比较",
+    "priority": "选读算法框",
+    "title": "Continuous Control with Deep Reinforcement Learning",
+    "path": "sources/papers/DDPG.pdf",
+    "url": "https://arxiv.org/pdf/1509.02971",
+    "pages": 14
+  },
+  {
+    "id": "paper-TD3",
+    "stage": "算法比较",
+    "priority": "选读算法框",
+    "title": "Addressing Function Approximation Error in Actor-Critic Methods",
+    "path": "sources/papers/TD3.pdf",
+    "url": "https://arxiv.org/pdf/1802.09477",
+    "pages": 15
+  },
+  {
+    "id": "paper-PER",
+    "stage": "算法比较",
+    "priority": "选读算法框",
+    "title": "Prioritized Experience Replay",
+    "path": "sources/papers/PER.pdf",
+    "url": "https://arxiv.org/pdf/1511.05952",
+    "pages": 21
+  },
+  {
+    "id": "paper-Rainbow",
+    "stage": "算法比较",
+    "priority": "选读算法框",
+    "title": "Rainbow: Combining Improvements in Deep Reinforcement Learning",
+    "path": "sources/papers/Rainbow.pdf",
+    "url": "https://arxiv.org/pdf/1710.02298",
+    "pages": 14
+  },
+  {
+    "id": "paper-Deep_Dynamics_Dexterous_Manipulation",
+    "stage": "HW4/CEM",
+    "priority": "题面参考",
+    "title": "Deep Dynamics Models for Learning Dexterous Manipulation",
+    "path": "sources/papers/Deep_Dynamics_Dexterous_Manipulation.pdf",
+    "url": "https://arxiv.org/pdf/1909.11652",
+    "pages": 12
+  }
+]
