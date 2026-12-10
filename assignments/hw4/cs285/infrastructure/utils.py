@@ -3,7 +3,6 @@ import numpy as np
 import copy
 from cs285.networks.mlp_policy import MLPPolicy
 import gym
-import cv2
 from cs285.infrastructure import pytorch_util as ptu
 from typing import Dict, Tuple, List
 
@@ -30,6 +29,7 @@ def sample_trajectory(
     while True:
         # render an image
         if render:
+            import cv2  # Optional dependency: needed only for video frames.
             if hasattr(env, "sim"):
                 img = env.sim.render(camera_name="track", height=500, width=500)[::-1]
             else:

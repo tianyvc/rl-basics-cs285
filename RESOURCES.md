@@ -118,17 +118,17 @@ DQN 本地文件是 2013 *Playing Atari*，不是 2015 Nature 论文；PETS 为 
 - **L3/L21：** L3 原件只有 7 页；内容流能解码，但解析器报告对象偏移警告。L21 网页标题为序列模型，PDF 实际为迁移/多任务；DT/TT 阅读和实验补足序列模型。
 - **HW2：** 题面仍有旧类名和 GAE/n-step 索引笔误，以当前函数签名与指南的 δ 递推为准。CartPole 为 batch 1000/4000 × RTG 开关 × normalization 开关，共 8 组；LunarLander λ 五档。starter 的 terminal 还包含轨迹截断，改 bootstrap 必须一起改采样接口。
 - **HW3：** `03_on_policy_ac.tex` 未被主 tex 引用且没有对应 runner，不执行这份遗留稿。`halfcheetah_reinforce_10.yaml` 应为 `halfcheetah_reinforce10.yaml`，`humanoid_sac.yaml` 应为 `humanoid.yaml`；SAC 附录 actor 公式误写为温度 loss，以正文、论文与指南为准。
-- **HW4：** 默认 SAC YAML 的 `mbpo_rollout_length: 0`，仅运行带 mbpo 名称的命令仍是 model-free；按题面分别设 0/1/10。
+- **HW4：** runner 顶层要求先迁入自己完成的 HW3 SAC，未迁入时连 `--help` 都会因官方占位文件报错；空 CEM 循环已补 `pass`。默认 SAC YAML 的 `mbpo_rollout_length: 0`，仅运行带 mbpo 名称的命令仍是 model-free；按题面分别设 0/1/10。
 - **HW5：** 部分 PDF 命令有环境/实验名复制错误，以现有 easy/medium/hard 配置为准。无 medium AWAC 配置，需从 hard 复制后同步改环境、数据名、实验名；hard AWAC 的 exp_name 原误写为 dqn。微调目录实际叫 `finetuning/`，训练循环 TODO 要自己完成；热图输出目录需先创建。
-- **环境：** 官方旧 notebook 中的 mujoco200、homework_fall2020 下载单元过期；按指南 Python 3.10 + Gym 0.25.2 + mujoco 2.2.0 建独立环境，不照搬旧单元。
+- **环境：** 官方旧 notebook 中的 mujoco200、homework_fall2020 下载单元过期；按指南直接复用现有 `cs231n` 环境；补充 Gym 0.25.2、MuJoCo 2.2.2、Box2D、tensorboardX，不创建 venv/新 conda 环境。
 
 ## 核验与完整性的边界
 
-本轮离线检查实际通过：**67 项登记资源 SHA-256/大小校验，3 份 ZIP CRC 校验，399 个解包源码文件逐一与 ZIP 比对，均为 0 问题**。五次作业的 187 个官方文件与固定 ZIP 一致，未改代码或预填 TODO；5 份用户题面原样保留。重复执行准备脚本，五目录均为 KEEP。
+本轮离线检查实际通过：**67 项登记资源 SHA-256/大小校验，3 份 ZIP CRC 校验，399 个解包源码文件逐一与 ZIP 比对，均为 0 问题**。五次作业的187个官方文件已与固定ZIP比对；当前仅做轻量兼容修改：HW4空CEM循环补`pass`修复语法，五份采样utils将OpenCV导入延后到视频分支；算法TODO未预填，其余官方文件未改；5 份用户题面原样保留。重复执行准备脚本，五目录均为 KEEP。
 
 PDF 检查覆盖登记资源与官方内含题面，共 **64 份、2269 页**（不重复统计作业工作副本），逐页内容流解码无失败。L3 的 26 条对象偏移警告保留在记录中；这是文件可解析检查，不等同于人工逐页校对全部公式和图像。
 
-维护脚本已通过 Python 语法检查；本地 Markdown 链接、锚点与 Python 示例命令参数/配置路径检查结果见下方记录。检查不包含远端链接持续可用性、依赖安装或正式训练执行。
+维护脚本已通过 Python 语法检查；本地 Markdown 链接、锚点与 Python 示例命令参数/配置路径检查结果见下方记录。文档静态检查不包含远端链接持续可用性或正式训练执行。2026-12-09另外完成共享cs231n的依赖、环境交互和提供网络检查，详见[环境实测记录](study/experiments/environment_check.json)与[指南环境段](LEARNING_GUIDE.md#environment)。
 
 复核命令均在仓库根执行：
 
@@ -139,4 +139,4 @@ python scripts/check_docs.py
 
 可解析全部 PDF 的检查需要已安装 pypdf 的解释器：`/home/owl/miniconda3/envs/rag_hw/bin/python scripts/audit_pdfs.py`。资源 SHA/大小见 [状态记录](sources/metadata/download_status.json)，页数与解析警告见 [PDF 记录](sources/metadata/pdf_inventory.json)，源码与工作副本比对见 [工作区检查](sources/metadata/workspace_checks.json)，链接/命令检查见 [文档检查](sources/metadata/document_checks.json)。`fetch_resources.py` 只在文件缺失时下载；人工导入题面缺失时会报人工补充，不会把网盘分享网页当作 PDF。
 
-无第三方依赖的 [五状态链入门实验](study/experiments/bootcamp.json) 已实际运行，三个种子均得到最优动作序列，起点 Q 与解析值 0.857375 一致。正式作业 TODO、五套依赖安装、Gym/MuJoCo 训练、PPO、进阶和最终项目尚未执行；资源完整与学习完成分别验收。
+无第三方依赖的 [五状态链入门实验](study/experiments/bootcamp.json) 已实际运行，三个种子均得到最优动作序列，起点 Q 与解析值 0.857375 一致。正式作业 TODO、长时间 Gym/MuJoCo 训练、PPO、进阶和最终项目尚未执行；共享 `cs231n` 的依赖/环境 smoke check 已通过，资源完整与学习完成分别验收。

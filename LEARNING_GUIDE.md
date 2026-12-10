@@ -1,6 +1,6 @@
 # CS285：不看视频的完整实战学习指南
 
-这是一份从准备环境到课程项目的单一执行手册。你已经学过《强化学习的数学原理》，因此只在诊断暴露问题时补基础，学习主线直接进入实现、对照实验和论文。公式、命令、调试规范与验收条件都放在对应阶段，不需要在多份指南之间跳转。
+这是一份从准备环境到课程项目的单一执行手册。你已经学过《强化学习的数学原理》，因此只在诊断暴露问题时补基础，学习主线直接进入实现、对照实验和论文。公式、命令、调试规范与验收条件都放在对应阶段，不需要在多份指南之间跳转。2026-12-09 更新：从HW1起按编号执行；每步给出阅读、修改、验证与继续条件，环境统一复用cs231n。
 
 **阅读顺序：** [开始与环境](#start) → [统一实验规范](#protocol) → [HW1](#hw1) → [HW2](#hw2) → [HW3](#hw3) → [PPO](#ppo) → [HW4](#hw4) → [HW5](#hw5) → [课程进阶](#advanced) → [最终项目](#project) → [结课验收](#assessment)。课件、题面和论文的本地入口只查 [资源索引](RESOURCES.md)，完成情况只记 [进度表](study/PROGRESS.md)。
 
@@ -10,7 +10,7 @@
 
 目标是能独立实现关键更新、解释每个估计量与梯度、用公平实验判断成败、设计可复现项目。下面按证据验收；未达标就补对应环节，不用重新听整门视频。课程知识覆盖与开放研究能力都有明确练习，研究方向的所有变体不要求逐一复现。
 
-建议每周 12–18 小时，约 **18–24 周、220–380 小时主动学习**。五次作业是主要投入，进阶约 35–55 小时，最终项目约 35–50 小时。长训练等待和环境排错另外计；按验收推进，不按周数强行结束。
+建议每周 12–18 小时，原路线约 **18–24 周、220–380 小时主动学习**；本版新增逐函数排错与完整进阶实践，时间可能明显增加。五次作业是主要投入，进阶约 35–55 小时，最终项目约 35–50 小时。长训练等待和环境排错另外计；按验收推进，不按周数强行结束。
 
 | 顺序 | 阅读范围 | 主要产出 |
 |---|---|---|
@@ -40,7 +40,7 @@
 2. 从仓库根运行 `python scripts/bootcamp.py`，打开 `study/experiments/bootcamp.json`。
 3. 阅读脚本的 `step`、`target` 和评估循环。手算最优起点价值 `0.95^3=0.857375`，解释训练回报、无折扣评估回报与 Q 值的区别。
 4. 临时将探索率下限、训练回合数各改一次，分别用不同输出文件运行；观察训练数据覆盖与最终策略，不直接把更大训练次数称为算法改进。
-5. 依照下面的环境步骤创建正式作业环境。运行环境检查，保存结果；若检查失败先修环境。
+5. 依照下面的步骤激活并检查现有 cs231n 环境。运行环境检查，保存结果；若检查失败先修环境。
 6. 在 `study/notes/day01.md` 写下：何时终止、何时 bootstrap、日志怎样重跑，以及自己的三个不确定点。
 
 ### 基础诊断：无需长篇复习
@@ -70,81 +70,92 @@
 
 **出关条件：** 环境可 reset/step；张量形状解释准确；知道梯度更新了谁；能从 JSON 复现实验。此阶段不要求实现深度 RL。
 
-### 安装正式作业环境
+<a id="environment"></a>
 
-主线保留旧版 `gym==0.25.2`，使用 **Python 3.10 + NumPy 1.x**。当前系统默认 Python 3.14 不适合安装这套旧依赖；它只用于无第三方依赖的仓库工具。Gymnasium 的 reset/step、MuJoCo-v5 等接口不能直接替换原作业。先完成一条稳定旧环境链，再考虑现代化移植。
+### 直接复用 cs231n：本次唯一环境方案
 
-每个作业使用独立虚拟环境：五个目录里的包都叫 `cs285`，把它们同时 editable 安装到同一个环境会导入错误版本。下面用已存在的 Python 3.10 解释器创建工作区内环境，不修改你已有的课程环境。
+**按你最新要求，不创建任何 venv 或新 conda 环境。** 此前试建的 `.venvs/` 已删除，下载缓存已清理。所有后续步骤使用现有 `/home/owl/miniconda3/envs/cs231n/bin/python`，不再给每个作业复制 PyTorch，也不执行官方旧 requirements 的整套降级。
 
-#### HW1 安装
+2026-12-09 实测初始环境：Python 3.10.22、NumPy 2.2.5、PyTorch 2.14.1+cpu、matplotlib 3.10.9、SciPy 1.15.3、PyYAML 6.0.3、Pillow 12.3.0。PyTorch autograd 和原有 `pip check` 通过；这是 CPU 构建，`torch.cuda.is_available()` 为 False。Gym、MuJoCo、Box2D、tensorboardX 初始缺失，因此最初的环境不能直接启动作业。最终安装/交互实测结果记录在本节末的核验表和 `study/experiments/environment_check.json`，不把安装成功等同于完成算法。
 
-在根目录执行：
+#### 第 1 步：激活已有环境，确认解释器
 
 ```bash
 cd /home/owl/cs285
-/home/owl/miniconda3/envs/cs231n/bin/python --version
-/home/owl/miniconda3/envs/cs231n/bin/python -m venv .venvs/hw1
-source .venvs/hw1/bin/activate
-python -m pip install pip==23.3.2 setuptools==65.5.0 wheel==0.38.4
-python -m pip install numpy==1.23.5 protobuf==3.19.6 Pillow==9.5.0
-python -m pip install torch==1.12.1 --index-url https://download.pytorch.org/whl/cpu
-cd assignments/hw1
-python -m pip install swig==4.0.2
-python -m pip install -r requirements.txt
-python -m pip install -e .
-cd /home/owl/cs285
-python scripts/env_doctor.py --mujoco
+source /home/owl/miniconda3/etc/profile.d/conda.sh
+conda activate cs231n
+python -c "import sys, torch, numpy; print(sys.executable); print(torch.__version__, numpy.__version__)"
 python -m pip check
-python -m pip freeze > study/experiments/hw1_environment.txt
 ```
 
-这些是按官方依赖和已知旧版兼容性整理的安装步骤，尚未在本次会话完成全部包的安装。`pip check` 与 doctor 通过后才记录“环境通过”。CPU 包适合先学习，不需要 CUDA。`--index-url` 这一步仅用于 torch，随后 requirements 使用默认包源；如 GPU 已可用且需要加速，按机器的驱动与对应 torch 版本选择其兼容构建，记录完整版本，不直接照搬其它年份的 CUDA 命令。
+解释器必须是 `.../envs/cs231n/bin/python`。这套实战环境保留 NumPy 2 和现有 torch，属于经过兼容检查的自学方案，与 2023 官方依赖锁定值有区别。报告保存实际版本，不宣称严格复现旧软件栈。
 
-#### HW2–HW5 安装
+#### 第 2 步：只补原来缺的运行组件
 
-每个作业重复独立环境步骤，torch 使用 `1.13.1`，例如：
+下列是可重放的安装命令；本次已安装的包会显示 satisfied，不会复制环境。`--no-cache-dir` 避免另存下载缓存。不执行作业内 `pip install -r requirements.txt`，否则会把已有 torch/NumPy/绘图库降级。MuJoCo 2.2.0 当前包源不可用，本次选择相近的 2.2.2 并实测 v4 环境；记录这项版本差异。
+
+```bash
+python -m pip install --no-cache-dir gym==0.25.2 tensorboardX==2.6.4 mujoco==2.2.2 pygame==2.6.1
+```
+
+这些包支持非视频作业路径（CV导入已经按需延迟）：Gym 提供环境；MuJoCo 支持连续控制；pygame 是部分 classic-control/Box2D 模块的导入依赖；tensorboardX 写事件日志。它不包含 TensorBoard 网页服务，先按后面的事件读取方法画图，想使用网页时再按需补 `tensorboard`。不预装 CUDA、TensorFlow、moviepy、Xvfb、另一套 Jupyter 或 Atari ROM。
+
+HW2/HW3 的 LunarLander 还需 Box2D。本次已安装兼容 wheel `Box2D==2.3.10`（并非官方旧 `box2d-py==2.3.8`），无需再装 SWIG 或编译器；复现安装命令为 `python -m pip install --no-cache-dir Box2D==2.3.10`，再运行 `python scripts/env_doctor.py --box2d`。渲染/视频使用独立可选步骤；先用 `--video_log_freq -1` 或 `--num_render_trajectories 0`。CPU 可以完成小环境，Atari/Humanoid 的训练成本需先测量。
+
+#### 第 3 步：统一用启动器选择作业，避免同名 cs285 冲突
+
+五次作业都叫 `cs285`，但不必安装五套 editable 包。根目录的 [run_homework.py](scripts/run_homework.py) 在**一个新进程**中只加入选中作业路径、切换到该作业目录，再执行原 runner。退出后环境和其它作业的导入路径不受影响。
+
+它还只在当前进程补 `np.bool8 = np.bool_`，让 Gym 0.25 的 checker 在 NumPy 2 下工作；没有关闭 checker，也没有把 `terminated/truncated` 混为一谈。原版 Gym 会显示“不支持 NumPy 2/建议迁移”提示；本方案只验证了本仓库实际用到的路径，不将它推广为 Gym 全功能兼容声明。
+
+| 当前任务 | 在仓库根运行的前缀 |
+|---|---|
+| HW1 | `python scripts/run_homework.py hw1 --` |
+| HW2 | `python scripts/run_homework.py hw2 --` |
+| HW3 DQN / SAC | `python scripts/run_homework.py dqn --` / `sac --` |
+| HW4 | `python scripts/run_homework.py hw4 --` |
+| HW5 采集 / 离线 / 微调 | `python scripts/run_homework.py explore --` / `offline --` / `finetune --` |
+
+例如，检查 HW3 参数：
 
 ```bash
 cd /home/owl/cs285
-deactivate
-/home/owl/miniconda3/envs/cs231n/bin/python -m venv .venvs/hw2
-source .venvs/hw2/bin/activate
-python -m pip install pip==23.3.2 setuptools==65.5.0 wheel==0.38.4
-python -m pip install numpy==1.23.5 protobuf==3.19.6 Pillow==9.5.0
-python -m pip install torch==1.13.1 --index-url https://download.pytorch.org/whl/cpu
-cd assignments/hw2
-python -m pip install swig==4.0.2
-python -m pip install -r requirements.txt
-python -m pip install -e .
+python scripts/run_homework.py dqn -- --help
+```
+
+后面新增的实操步骤都用这个启动器；原有“正式实验命令”区保留原 argparse 以便对照题面，已统一转换成同样的启动方式。启动器切入作业目录后，`-cfg experiments/...`、`cs285/expert_data/...` 仍按作业根解析，不加第二个 `assignments/hwN`。
+
+#### 第 4 步：逐阶段验证、保存版本
+
+```bash
 cd /home/owl/cs285
-python scripts/env_doctor.py --mujoco
+python scripts/env_doctor.py --all --output study/experiments/environment_check.json
 python -m pip check
-python -m pip freeze > study/experiments/hw2_environment.txt
+python -m pip freeze > study/experiments/cs231n_environment.txt
 ```
 
-将上面所有 `hw2` 一致换为 `hw3`、`hw4`、`hw5`。如果尚未激活环境，不执行 `deactivate` 即可。Atari ROM、Box2D 和渲染是额外的可选环境检查，doctor 不覆盖它们。
+每次运行前先 `conda activate cs231n`。你已经写的 `study/experiments/tensor_lab.py` 保留，运行并检查它与自己的预期是否一致；本次不改动你的练习和进度勾选。
 
-### 每次开始做作业
+**已实测（2026-12-09，同一个 `cs231n` 环境）：** `pip check` 通过；Python 3.10.22、NumPy 2.2.5、PyTorch 2.14.1+cpu、Gym 0.25.2、MuJoCo 2.2.2、Box2D 2.3.10、tensorboardX 2.6.4。CartPole、Pendulum 和 6 个 MuJoCo v4 环境均完成 5 步 reset/step；LunarLander-v2 和三个 Pointmass 难度也完成 5 步；HW1 专家策略/示范加载、HW3 分布/critic 梯度、HW4 自定义环境、HW5 注册分别通过。CPU 无 CUDA；这些是导入/环境 smoke checks，不是作业 TODO 或训练收敛结果。逐项记录汇总在 [environment_check.json](study/experiments/environment_check.json)。Gym 会提示其不支持 NumPy 2，本仓库启动器只提供实际路径所需的 `np.bool8` 兼容别名。
 
-以 HW3 为例：
+| 本次核验范围 | 实际结果 | 尚未覆盖 |
+|---|---|---|
+| 现有核心包 | Python/NumPy/torch/torchvision/matplotlib/SciPy/Pillow/pip/setuptools原版本保留，pip check通过 | 其它课程的全部训练没有重跑 |
+| 环境step | CartPole、Pendulum、6个MuJoCo v4、LunarLander、3个HW4环境、3个Pointmass均通过5步检查 | 长episode、训练收敛、图像质量 |
+| HW1/HW3提供代码 | 专家与示范批量动作、tanh分布/log_prob/critic动作梯度通过 | 尚未填写的策略/learner TODO |
+| 作业启动参数 | HW1/HW2/DQN/SAC/explore/offline/finetune七个runner帮助能加载 | HW4 runner要求先迁入自己的HW3 SAC，当前占位文件主动报错 |
+| YAML与日志 | HW3/HW5共32份现有YAML构造通过；事件写入/CSV导出与截断事件报错检查通过 | 新配置的训练结果 |
+| 可选依赖 | Box2D使用2.3.10 wheel，不需要SWIG；OpenCV按需延迟导入后卸载 | Atari/ALE/ROM、视频/渲染/CUDA未验证 |
 
-```bash
-cd /home/owl/cs285
-source .venvs/hw3/bin/activate
-cd assignments/hw3
-python -c "import cs285; print(list(cs285.__path__))"
-python cs285/scripts/run_hw3_dqn.py --help
-```
-
-打印路径必须指向 `assignments/hw3/cs285`。切换作业时先 `deactivate` 再激活对应环境。用脚本的 `--help` 检查参数；不要用环境外的 `pip`，始终用 `python -m pip`。
+**空间优化：** 原始PyTorch、NumPy、绘图库均复用，不复制环境。为避免安装约135 MiB的OpenCV，本次把五份 `utils.py` 的 `import cv2` 移入 `if render`，默认非视频采样不需要OpenCV；试装的headless OpenCV已卸载。最终新增运行包约74 MiB（不含共享库原件），试建环境约38 MiB和pip缓存约248 MB已清理。视频路径尚未验证；如果后续确需视频，再按需安装兼容NumPy2的OpenCV与其它视频依赖，不把它们当成训练前置。
 
 ### 常见环境问题
 
 | 症状 | 检查与处理 |
 |---|---|
-| torch/matplotlib 没有匹配 wheel | 确认是 Python 3.10，不是系统 3.14 |
-| NumPy 2、`np.bool8`、旧二进制 ABI 报错 | 回到 NumPy 1.23.5，重装受影响包并 `pip check` |
-| tensorboard/protobuf 报错 | 确认 protobuf 3.19.6，避免无上限升级旧 TensorBoard |
+| torch/matplotlib 没有匹配 wheel | 确认是现有 cs231n 的 Python 3.10，不是系统 3.14 |
+| NumPy 2、`np.bool8`、旧二进制 ABI 报错 | 从统一启动器启动；若仍有 ABI 错误，记录具体库并换其 NumPy 2 兼容构建，不直接降级共享环境 |
+| tensorboard/protobuf 报错 | 本方案使用新版 tensorboardX；检查实际版本和 `pip check`，不要安装旧 TensorBoard 2.10 的依赖组合 |
 | Gym reset 返回 tuple、step 返回五项 | 检查 Gym 版本和 `new_step_api`；按作业旧接口运行，迁移时需集中适配 |
 | 无显示器、GLFW 错误 | 先关闭视频；有可用 EGL 驱动时 `export MUJOCO_GL=egl`，否则尝试 OSMesa 并检查系统库 |
 | Box2D 安装失败 | 检查编译器与 `swig`，原 requirements 的顺序未必保证构建时已安装 SWIG，可先安装其固定版本再重试 |
@@ -153,7 +164,7 @@ python cs285/scripts/run_hw3_dqn.py --help
 | 旧 notebook 下载 mujoco200 / homework_fall2020 | 不执行该过期单元；以本地 `.py` 和 2023 依赖为主 |
 | 安装始终失败 | 保存完整命令、Python/pip 版本和最先出现的错误；先诊断环境，再调算法 |
 
-当前 2023 作业不需要旧商业版 MuJoCo 许可证和 `mujoco-py`；官方依赖使用 `mujoco==2.2.0`。不要因为陈旧 notebook 让自己多走一套安装流程。
+当前作业不需要旧商业版 MuJoCo 许可证和 `mujoco-py`；官方原依赖为 `mujoco==2.2.0`，本次共享环境实测使用2.2.2。不要因为陈旧 notebook 让自己多走一套安装流程。
 
 <a id="protocol"></a>
 
@@ -211,7 +222,7 @@ python cs285/scripts/run_hw3_dqn.py --help
 | MPC one-step 好，rollout 很差 | 反归一化；多步误差累积；训练数据分布；horizon |
 | RND 覆盖没有扩大 | target 是否冻结；bonus 尺度；exploration critic 与真实 reward 是否混用 |
 | offline 训练好但评估差 | 数据覆盖；OOD Q 过高；数据与环境版本错配；评估泄漏 |
-| 不同作业出现奇怪 import | 激活环境与 editable 包是否指向正确 `assignments/hwN` |
+| 不同作业出现奇怪 import | 是否从统一启动器选中了正确 `assignments/hwN`，是否误装了其它 cs285 editable 包 |
 
 ### 自学报告最低结构
 
@@ -255,6 +266,49 @@ tensorboard --logdir data --host 127.0.0.1
 
 资源复核用 `python scripts/verify_resources.py`；文档复核用 `python scripts/check_docs.py`。`prepare_homework.py` 只创建不存在的副本，不覆盖学习成果。恢复网络资源可用 `fetch_resources.py --only <id片段>`；人工导入的网盘题面需要保留原件。不要删除自己的作业副本来“更新”。
 
+### 怎样把本文当成 notebook 使用
+
+每个“HWn-xx”是一个执行单元：先读指定材料/函数，在笔记写输入输出，再只改那一处，做数值/shape/梯度小检查，通过才进入下一步。不要从章末的完整训练命令直接起跑；当前 starter 大量 TODO 本来就会报错。
+
+- 已存在文件用真实本地链接或 `assignments/hwN/cs285/...` 路径指定；`study/experiments/hwN_checks.py`、各进阶实验文件是**你按步骤创建的学习产物**，目前不声称已提供。
+- 在检查文件中写普通 `assert` 或 `np.testing.assert_allclose` 即可，不需要安装测试框架。先确保“输出数值对”，再检查“一次更新改变谁”，最后才验证“多轮训练回报”。
+- 你自己的单文件检查可用下面的开头选择作业，随后继续写相应断言；把1改为2/3/4/5，每个作业单独启动新Python进程。它不安装任何包、不创建环境。
+
+```python
+# 放在 study/experiments/hw1_checks.py 的开头，后续检查由你完成。
+import sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'scripts'))
+from run_homework import activate_homework
+activate_homework(1)
+from cs285.infrastructure import pytorch_util as ptu
+ptu.init_gpu(use_gpu=False)
+# 现在可导入本次作业的 cs285 模块；报告输出请使用 ROOT / 'study/...'。
+```
+
+创建好文件后，在激活cs231n的根目录运行 `python study/experiments/hw1_checks.py`。只想交互检查时，运行 `python -i -c "import sys; sys.path.insert(0,'scripts'); from run_homework import activate_homework; activate_homework(1)"`，然后逐行导入/检查；退出后再做下一作业，避免同一解释器的模块缓存混用。
+
+**建议每次结束留四行记录：** 完成编号；代码diff；小检查实际输出；下次从哪一步继续。执行计划与实际通过记录分开，进度表只在有证据后勾选。
+
+### 怎样导出日志、画图和定位失败
+
+当前只装tensorboardX即可写日志，不必为了看图另装网页服务。[export_scalars.py](scripts/export_scalars.py) 能把事件标量导出CSV（读取writer的simple_value事件；不处理图像/视频/tensor摘要，也不充当CRC完整性验证工具）：
+
+```bash
+cd /home/owl/cs285
+python scripts/export_scalars.py --logdir assignments/hw1/data --output study/experiments/hw1_scalars.csv
+```
+
+先停止或flush训练writer，确保事件完整；日志不存在时会明确报错。把hw1改成对应作业；CSV包含run、event_file、tag、step、wall_time、value。不要把不同run的同名tag混成一条训练曲线。
+
+1. HW1/HW2的event step是iteration，真实环境步在`Train_EnvstepsSoFar` tag；按同run、同iteration对齐它与`Eval_AverageReturn`再画图。
+2. HW3/HW5的`eval_return` step通常已是runner的交互/更新计数；offline只有梯度步，finetune还需要你记录独立online_envsteps。HW4用`total_envsteps`映射iteration。
+3. 先画每个seed原始曲线，再画均值/标准差带；评估episode std与训练seed std不要混用。平滑图与原始数据同时保留，不能用强平滑隐藏崩溃。
+4. 没有曲线时先看退出码/traceback/事件文件大小；有NaN先查第一处非finite量；只有低回报时再按该阶段排错顺序检查。提交报告保留失败命令、原因和修复证据。
+
+想用网页时再按需安装TensorBoard，并从相应作业data目录启动；视频另需moviepy/ffmpeg/渲染链。当前Pillow12已移除旧moviepy某些resize接口，安装旧moviepy不保证视频能跑，所以正式学习先保持视频关闭，绘图与数值验收独立完成。
+
 <a id="hw1"></a>
 
 ## HW1：BC 与 DAgger
@@ -262,6 +316,91 @@ tensorboard --logdir data --host 127.0.0.1
 **先读：** L2；DAgger 第 2–3 节。题面：[assignments/hw1/handout.pdf](assignments/hw1/handout.pdf)。
 
 **本阶段要回答：** 监督误差很小为什么闭环仍失败？数据来自谁的状态分布？DAgger 改变的是哪些样本？
+
+### HW1 逐步操作：从读取一条示范到完整 DAgger
+
+以下按顺序推进，每次只解决一个检查点。步骤里的 `cs285/...` 都相对 `assignments/hw1/`；命令始终在仓库根执行。建议把每步的输出和解释追加到 `study/notes/hw1.md`，最终整理为 `study/reports/hw1.md`。
+
+#### HW1-01：先确认任务和已有数据，暂时不训练
+
+1. 打开 [题面](assignments/hw1/handout.pdf)，顺读第 1–4 节；在笔记中列出理论、BC 两环境、超参数消融、DAgger 曲线四类交付物。
+2. 打开 [L2](sources/slides/lec-2.pdf)，按关键词找 supervised learning of behaviors、distribution shift、DAgger。先回答：“示范状态由谁产生？部署状态由谁产生？哪些数据会随轮次增长？”
+3. 读 [DAgger](sources/papers/DAgger.pdf) 第 2–3 节，画出训练流程，不用先读完全部证明。将论文中专家查询与本作业 `LoadedGaussianPolicy.get_action` 对应。
+4. 打开 `cs285/expert_data/` 和 `cs285/policies/experts/`，先配对 Ant 的轨迹与策略。不要把策略权重 pkl 当作轨迹 pkl。
+5. 在 Python 中用 `pickle.load` 读取**仓库已提供的**专家轨迹，查看 `type(paths)`、轨迹数、每条字典的 keys；对第一条输出每个数组 shape/dtype，再统计总 transition 数、每条回报与长度。不要改原数据。
+6. 记录实际 observation/action 维度。加载专家后，输出其单状态与批量状态的动作 shape，验证维度匹配。专家内部有观测裁剪/补齐逻辑，不能据此忽略自己策略的输入维度。
+
+**继续条件：** 你能解释 `observation/action/reward/next_observation/terminal/image_obs` 六项分别保存什么，能区分一条轨迹长度 T 与一个训练 batch 大小 B。启动检查先运行 `python scripts/run_homework.py hw1 -- --help`；出现缺依赖先处理环境，暂不调学习率。
+
+#### HW1-02：沿一条数据流读代码
+
+按下面顺序读，每个函数先在纸上写“输入 → 输出 → 调用方”，尚未实现的地方留框：
+
+| 顺序 | 文件 / 函数 | 读完要写出的结论 |
+|---|---|---|
+| 1 | `scripts/run_hw1.py::main` | exp_name、logdir、BC 与 DAgger 的 n_iter 约束 |
+| 2 | 同文件 `run_training_loop` | 第 0 轮读专家数据；后续轮采 learner 数据；每轮怎么加 buffer、怎么训练、怎么评估 |
+| 3 | `infrastructure/utils.py::sample_trajectory` | 单状态到单动作的维度变化、一次 step 的记录次序、何时结束 |
+| 4 | `infrastructure/replay_buffer.py::add_rollouts` | paths 怎样变成 obs/acs 数组；max_size 如何截取 |
+| 5 | `policies/MLP_policy.py::MLPPolicySL` | mean_net、logstd、optimizer、forward/update 与 get_action 的关系 |
+| 6 | `policies/loaded_gaussian_policy.py::get_action` | 专家能接受 `[O]` 或 `[B,O]`，统一输出 `[B,A]` |
+| 7 | `infrastructure/logger.py`、`utils.compute_metrics` | Training Loss 与 Eval_AverageReturn 不是同一个目标；日志写到哪里 |
+
+**本版本额外缺口：** `MLPPolicySL` 没有自己的 `get_action`，父类只会抛 `NotImplementedError`。所以只补 forward/update 仍无法评估。你需要在该策略类中增加 get_action，并明确其输出保留 batch 维：单个状态输入 `[O]`，输出 `[1,A]`；批量输入 `[B,O]`，输出 `[B,A]`。不要修改抽象 `BasePolicy` 为所有策略提供错误的默认行为，也不要去实现专家的 update。
+
+#### HW1-03：先实现策略接口，再做张量验证
+
+1. 在 `MLPPolicySL.forward` 选择一种与采样一致的返回契约。推荐先返回动作均值张量并用 MSE 完成确定性 BC；若返回 Distribution，则 update 和 get_action 都显式使用它。笔记写明你的选择，不要一处当 tensor、另一处当 Distribution。
+2. 增加 `get_action`：把 NumPy 观测转换到 ptu.device；单状态加 batch 维；前向推理；转回 NumPy。采样/评估不需要梯度，训练 forward 必须保留梯度。
+3. 在 `update` 中按相同 dtype/device 转换 obs/actions，先断言两个动作张量 shape 完全相等，再计算一个标量监督 loss，执行 optimizer 的清梯度、反传和更新，保留 `'Training Loss'` 键。
+4. 如果采用确定性均值 MSE，logstd 不参与 loss 是你的模型约定，不强迫给它制造梯度；若采用概率 NLL，就说明 logstd 的学习与闭环动作选择。两者的结果不要不加说明混报。
+5. 初始化 ptu 为 CPU，构造小网络 O=3、A=2、B=4；检查 forward 与 get_action 单/批量 shape；再用 B=1 重试，防止 squeeze 丢失维度。
+6. 固定 32 个随机观测及线性标签，连续更新 200–500 次。记录起点/终点 loss 和参数最大变化；要求最终 loss 明显低于起点、所有梯度和输出有限。再用一个真实专家小批次重复。不要求拟合随机噪声的验证集。
+7. 验证 `get_action` 不留下计算图；相同输入在确定性策略下输出相同值。若使用随机策略，记录该行为与种子。
+
+把这些检查保存成你自己的 `study/experiments/hw1_checks.py`。**它是你按步骤创建的练习文件，目前没有预填答案。** 失败时先查输入转换、broadcast、loss 符号、optimizer 参数；不要立刻上完整 Ant 训练。
+
+#### HW1-04：实现采样，先用假环境核对边界
+
+1. 补 `utils.sample_trajectory` 的动作、step 与 rollout_done。已有 `ac=ac[0]`，因此策略 get_action 必须返回 `[1,A]`，而交给环境的动作是 `[A]`。
+2. 每步保存的是 `(ob,action,reward,next_ob)`，最后才把 ob 更新为 next_ob；存入 terminal 的是该作业约定的“本条轨迹结束”。这里尚不做 TD bootstrap。
+3. 构造一个只在第 3 步终止的简单假环境与输出固定动作的假策略：max_path_length=10 时应采 3 步；max_path_length=2 时应采 2 步。核对最后一项 terminal=1、其余为 0，第一条 next_ob 等于第二条 ob，reward/obs/action 记录长度相同。
+4. `sample_trajectories(min_timesteps=5)` 可以返回 6 步，因为它收集完整轨迹；不要截断数组强凑 5。检查实际 envsteps 等于所有轨迹长度之和。
+5. 用真实 Ant 和专家采一条短轨迹，先关闭 render。确认 action 数值有限，返回的 observations/actions 维度与示范一致，再恢复完整 horizon。
+
+**常见症状：** action shape 多一维看 get_action/ac[0]；只有一条 transition 看 rollout_done；长度多 1 看 `>=` 与计数时机；专家能跑而 learner 报 NotImplementedError 看是不是漏了 get_action。
+
+#### HW1-05：接上 BC 的 buffer 和训练循环
+
+1. 先只做第 0 轮：用原专家 paths 填 buffer。查看 `buffer.obs.shape[0]` 与 `buffer.acs.shape[0]` 相等，且对应相同样本。原 `ReplayBuffer.__len__` 用 `if self.obs` 对非空 ndarray 会报真假歧义；先用 `buffer.obs.shape[0]` 检查，若要修 __len__，仅把判断改为 `self.obs is not None` 并单独记录。
+2. 补 minibatch 抽样：使用同一组随机索引取 obs 和 actions，不能各自打乱。先用带样本编号的合成数据验证配对，再换真实数据。
+3. 在同一个固定专家 batch 上调用 actor.update，确认日志字典值是可打印标量；随后接上每轮 num_agent_train_steps_per_iter 次更新。
+4. 做一次**短流程试跑**，它只查连通性，短 horizon 回报不可作为正式结论：
+
+```bash
+cd /home/owl/cs285
+python scripts/run_homework.py hw1 -- --expert_policy_file cs285/policies/experts/Ant.pkl --expert_data cs285/expert_data/expert_data_Ant-v4.pkl --env_name Ant-v4 --exp_name debug_bc_ant --n_iter 1 --num_agent_train_steps_per_iter 20 --eval_batch_size 200 --ep_len 100 --video_log_freq -1 --seed 0 --no_gpu
+```
+
+5. 检查实际输出目录、事件文件、Training Loss/Eval_AverageReturn/Train_EnvstepsSoFar 三项。第 0 轮读离线专家数据，训练交互计数为 0 可以合理；评估步数另记，不能声称没有任何环境成本。
+6. 短流程通过后使用本节后面的完整 BC 命令，去掉 debug 的 ep_len，设置 eval_batch_size 至少 5000，或者明确收集 5–10 个完整回合。保存实际回合数。
+
+#### HW1-06：增加 DAgger，先检查数据而非回报
+
+1. 在 `run_training_loop` 的后续轮，用 learner actor 调 `sample_trajectories` 收状态；不是用 expert 执行动作。
+2. 对每条 path 的 observation 批量查询专家，将**动作标签**替换为专家输出；reward/next_observation 仍是 learner 执行产生的原轨迹数据，不能改成“专家真的执行过”的结果。
+3. 将重标记的路径加入同一个 buffer，保留已有专家数据与历轮标签，继续训练同一个 learner。记录每轮新增状态数、累计样本数、专家查询数。
+4. 测试“同一个观测”的 learner 动作与 expert 标签确实可能不同；确认 buffer 中后来保存的是 expert 标签；第 1 轮累计量大于第 0 轮。buffer 容量用尽后可能截断，需说明。
+5. 先用 n_iter=2、每轮 20 次更新、短评估跑通，再恢复 n_iter=10 和正式 horizon。若标签维度异常，先核对批量专家接口，别逐维拼成错位矩阵。
+6. 训练回报来自 learner 采样的轨迹；监督 loss 来自聚合标签。画 DAgger 迭代—评估回报图，同时加初始 BC 与示范回报水平线，误差带标明样本单位。
+
+#### HW1-07：完成正式矩阵、理论与复盘
+
+按下方已有矩阵跑两个任务；先种子 0 排错，再跑 1/2。BC 调参只改变一个因素，例如训练梯度步数 100/500/1000/5000；保持数据、网络、评估协议不变并独立命名。BC 失败任务也要做 DAgger，解释是否因状态覆盖改善而获益。
+
+理论先在纸上定义错误事件 E_t，再用 union bound 与 coupling 推状态分布差异，最后分别对末奖励和逐步奖励求回报界；用小反例解释“示范平均分类误差”并非“任何状态误差都小”。报告附假设、常数依赖与有限 horizon。
+
+**结束前逐项确认：** 策略/采样小检查；BC 成功与失败任务；一项四档消融；两任务 DAgger；累计标签证据；理论两问；种子/命令/依赖/原始日志；解释失败结果。任一没做，就在报告标明未完成。下面保留完整实验命令、公式和交付标准供执行时核对。
 
 ### 先读什么，改什么
 
@@ -277,14 +416,12 @@ tensorboard --logdir data --host 127.0.0.1
 
 ```bash
 cd /home/owl/cs285
-source .venvs/hw1/bin/activate
-cd assignments/hw1
-python cs285/scripts/run_hw1.py \
+python scripts/run_homework.py hw1 -- \
   --expert_policy_file cs285/policies/experts/Ant.pkl \
   --env_name Ant-v4 --exp_name bc_ant_s0 --n_iter 1 \
   --expert_data cs285/expert_data/expert_data_Ant-v4.pkl \
   --video_log_freq -1 --seed 0
-python cs285/scripts/run_hw1.py \
+python scripts/run_homework.py hw1 -- \
   --expert_policy_file cs285/policies/experts/Ant.pkl \
   --env_name Ant-v4 --exp_name dagger_ant_s0 --n_iter 10 --do_dagger \
   --expert_data cs285/expert_data/expert_data_Ant-v4.pkl \
@@ -327,6 +464,88 @@ BC 数据由专家状态分布产生，部署状态分布由学习策略产生�
 
 **本阶段要回答：** 分别推导整轨迹、reward-to-go、baseline 和 GAE；区分降低方差与引入偏差。
 
+### HW2 逐步操作：先验证估计量，再启动策略梯度
+
+本阶段代码路径相对 `assignments/hw2/`。沿用 `cs231n` 和统一启动器；HW1 的动作接口不能整段复制：**HW2 的 get_action 接收单个 `[O]` 状态，直接返回离散标量或连续 `[A]`，采样函数没有 HW1 的 ac[0]。**
+
+#### HW2-01：把阅读拆成三轮
+
+1. 题面第 2–3 节 + [L5](sources/slides/lec-5.pdf)：第一次只搞清 log-derivative、整轨迹回报、reward-to-go。纸上推 `∇E[R]=E[∇logπ R]`，说明哪些项不对环境求导。
+2. 题面 baseline 部分 + [L6](sources/slides/lec-6.pdf)：第二次推状态 baseline 期望为零，画 actor 与 V 网络两条独立梯度流。
+3. 题面 GAE 部分 + [GAE](sources/papers/GAE.pdf) 的 δ/λ-return：第三次理解 MC—TD 插值。先记正确递推，再看题面勘误。不要在 RTG 还算错时同时打开 baseline、normalization、GAE。
+4. 阅读后面的实验和理论章节，建立 8 组 CartPole、HalfCheetah baseline、LunarLander 五档 λ、InvertedPendulum 默认/调优五种子、分析题清单。Humanoid 是额外加分。
+
+#### HW2-02：先做纯数值函数，完全不用环境
+
+在 `agents/pg_agent.py` 依次实现 `_discounted_return` → `_discounted_reward_to_go` → `_calculate_q_vals`。这两个 helper 原稿只是 `return None`，没有 TODO 注释也必须完成。
+
+把以下预期写进自己的 `study/experiments/hw2_checks.py`：
+
+| 输入 / 选项 | 应得到什么 | 查什么错误 |
+|---|---|---|
+| rewards=[1,2,3], γ=0.9，full return | [5.23,5.23,5.23] | full return 不是 RTG |
+| 同输入，RTG | [5.23,4.7,3] | 从当前步重新计折扣，不多乘 γ^t |
+| γ=0，full / RTG | [1,1,1] / [1,2,3] | 两种定义不同 |
+| γ=1，RTG | [6,5,3] | 末值与逆序边界 |
+| 两轨迹 [1,2] 和 [10]，γ=0.9，RTG | 两数组 [2.8,2]、[10] | 不能在 concatenation 后跨轨迹递推 |
+| 所有奖励为零 | 同长度有限零数组 | 空/短序列和 dtype |
+
+使用 `np.testing.assert_allclose`，float32 可用 atol=1e-5。`_calculate_q_vals` 返回逐轨迹数组列表，直到 update 才拼接；记录 episode 边界，禁止假设所有轨迹同长。
+
+#### HW2-03：补网络的 forward/get_action/update
+
+1. `networks/policies.py::forward`：离散返回 Categorical(logits)，连续返回 Normal 或 Independent Normal。若用逐维 Normal，log_prob 在动作维求和一次；用 Independent 时已经合并，不能重复 sum。
+2. `get_action`：单状态加 batch，采样，再只去掉临时 batch 维。离散动作最终要能被 Gym 接受为合法索引；连续动作保持 `[A]`。评估采样不保留图。
+3. `MLPPolicyPG.update`：obs/actions/advantages 转 tensor，`-mean(log_prob*advantage)` 是标量 loss；advantages 不参与学习。原 ptu.from_numpy 总转 float，离散 action 在 log_prob 前显式转换为正确整型；别把连续动作也转 long。
+4. 固定状态、固定两个离散动作，设优势分别为 +1/-1：一次小步更新后，被赋正优势的样本动作概率应增加。正负优势都用 log_prob，不能在 loss 外先 argmax。
+5. 连续策略用 B=3、O=4、A=2 与 B=1 检查 log_prob shape `[B]`、finite loss、mean_net/logstd 梯度。不要比较一次高噪声环境回报作为梯度正确性测试。
+6. `networks/critics.py::forward`：网络最后 `[B,1]` 只 squeeze(-1)，返回 `[B]`；update 用题面给的 q_values 为固定目标拟合 MSE。固定 32 个样本反复更新，应明显降低 loss。
+7. 记录 actor 与 critic 参数集合不相交；critic.update 不应改变 actor；actor.update 不应改变 critic。
+
+#### HW2-04：完成 advantage 的三种分支
+
+1. 无 baseline：优势就是 q_values；先 normalization=False，做精确数值比较。
+2. 有 baseline、无 GAE：先获得更新前的 V(obs)，detach 后用 q_values−V；必须与 q_values 同 shape。当前 starter 的 critic 拟合**原始 MC q_values**，不要照别的实现擅自改为归一化 Q 或 `GAE+V`。
+3. 有 baseline、GAE：按 starter 的 terminal=轨迹结束和末值=0 约定逆序递推；在每条边界同时停止下一 value 和下一 advantage 的传递。
+4. 精确例子：rewards=[1,2,3]、V=[0.5,1,1.5]、terminals=[0,0,1]、γ=0.9，δ=[1.4,2.35,1.5]。λ=0 输出 δ；λ=1 输出 [4.73,3.7,1.5]，等于 RTG−V；λ=0.5 输出 [2.76125,3.025,1.5]。
+5. 将两条 episode 拼在一起并把第二条奖励放大 100 倍，第一条的 GAE 不得变化。B=1 与所有优势相同也不得因标准差为零而 NaN。
+6. 最后打开 normalize：检查均值近零、标准差约 1（非退化 batch）；使用同一个 batch 的统计量和小 ε。记录 NumPy std 的定义，避免不必要的无偏/有偏比较误判。
+7. 末状态 bootstrap 的严格扩展留到基线完成后：需要 next_obs 和两种 mask，而非只改这一个递推函数。下面公式区保留完整说明。
+
+#### HW2-05：接上 update 与 rollout
+
+1. `PGAgent.update`：先逐轨迹算 q_values，再一致拼接 obs/action/reward/terminal/q_values；验证总长度 B 相同。算优势、actor 更新一次、critic 按 baseline_gradient_steps 更新并合并日志。
+2. baseline_gradient_steps=5 是 critic 在同一批固定目标上的五次拟合，不是重采五批轨迹，也不是 actor 重复五次。下一 iteration 重采 on-policy 数据。
+3. `utils.sample_trajectory` 沿用 HW1 的记录顺序，但按照 HW2 的无 batch 动作接口；用假环境验证 2 步截断与 3 步终止，记录 terminal 的 starter 语义。
+4. `run_hw2.py` 用 sample_trajectories 收至少 batch_size 步，再把轨迹列表交给 agent.update；环境步数取实际返回值。评估轨迹不加入训练 batch。
+5. 检查种子：runner 只显式 seed NumPy/torch，自己给训练/评估环境和 action_space 设种子，避免把 --seed 当成覆盖全部随机源。
+
+#### HW2-06：先跑 CartPole 三轮，再做正式八组
+
+```bash
+cd /home/owl/cs285
+python scripts/run_homework.py hw2 -- --env_name CartPole-v0 --exp_name debug_pg --n_iter 3 --batch_size 200 --eval_batch_size 400 --use_reward_to_go --video_log_freq -1 --seed 0 --no_gpu
+```
+
+确认 Actor Loss、Train_EnvstepsSoFar、Eval_AverageReturn 均出现且 finite；参数变化；每 iteration 数据被重采。三轮未到 200 分很正常。连通后使用下方 100 iterations 正式配置，把 batch=1000/4000 × RTG on/off × norm on/off **八组全部跑齐**。
+
+每个实验写出 4 个字段：batch、RTG、norm、seed；默认的 discount=1.0 与 learning_rate=0.005 不遗漏。使用实际环境步数比较，不把同 iteration 当成同样本量。
+
+#### HW2-07：依次增加 baseline、GAE、调参
+
+- **HalfCheetah：** 用下方 γ=.95、100 iter、batch5000 配置。先无 baseline，再有 baseline，再分别减少 baseline 学习率/更新步数。其余设置固定，不自行加 normalization。比较 critic 拟合误差与 actor 方差/回报；value loss 有量纲，不能只比较绝对大小。
+- **LunarLander：** 先按环境段安装/检查 Box2D；用题面网络、300 iter、batch2000、γ=.99、lr=.001、baseline+RTG。依次扫 λ=0/.95/.98/.99/1，不加 normalization。优先看实现检查而非一口气排五条长任务。
+- **InvertedPendulum：** 默认配置与调优配置都跑五训练种子，目标回报1000；先用一个验证种子小范围搜 batch/lr/网络，再冻结调优值，保留独立种子评估。画达到稳定阈值的真实样本数，没达到记“未达到”，不要用最后一点伪造 crossing。
+- **Humanoid：** 仅在主线完成且预算允许后执行，明确额外加分与本机 CPU 成本。未运行就不勾完整扩展。
+
+**排错次序：** 不动参数先看 return 小例子 → log_prob shape → 梯度符号/adv detach → actor/critic 更新次数 → rollout 边界 → 环境版本/种子 → 才调整 batch、lr、λ。
+
+#### HW2-08：完成分析与输出
+
+第 8 节先定义循环 MDP 的轨迹概率、回报与参数范围；用解析求导和 score-function 两条路得到同一梯度，再写方差与 RTG 方差。数值扫描只取合法区间内部，有限差分避开 θ=1；重要性采样明确 target/behavior 支持和 horizon，画权重分布/有效样本量，而不只写“方差很大”。
+
+报告保存八组图、baseline 对照、五档 λ、五种子效率、理论、失败例子与完整配置。把 log 中以 iteration 为 step 的评估曲线，按同一 iteration 的 Train_EnvstepsSoFar 映射到真实步数。下面保留正式参数、矩阵与公式。
+
 ### 实现顺序
 
 `infrastructure/pytorch_util.py` → `networks/policies.py` / `critics.py` → `agents/pg_agent.py` → `infrastructure/utils.py` → `scripts/run_hw2.py`。先读已提供的函数签名和 shape，再填 TODO。
@@ -337,9 +556,7 @@ BC 数据由专家状态分布产生，部署状态分布由学习策略产生�
 
 ```bash
 cd /home/owl/cs285
-source .venvs/hw2/bin/activate
-cd assignments/hw2
-python cs285/scripts/run_hw2.py \
+python scripts/run_homework.py hw2 -- \
   --env_name CartPole-v0 --exp_name cartpole_rtg_na_s0 \
   --n_iter 100 --batch_size 1000 --learning_rate 0.005 \
   --use_reward_to_go --normalize_advantages --seed 0 --no_gpu
@@ -361,12 +578,12 @@ python cs285/scripts/run_hw2.py \
 ### baseline 与 GAE
 
 ```bash
-python cs285/scripts/run_hw2.py \
+python scripts/run_homework.py hw2 -- \
   --env_name HalfCheetah-v4 --exp_name cheetah_baseline_s0 \
   --n_iter 100 --batch_size 5000 --learning_rate 0.01 \
   --discount 0.95 --use_reward_to_go --use_baseline \
   --baseline_learning_rate 0.01 --baseline_gradient_steps 5 --seed 0
-python cs285/scripts/run_hw2.py \
+python scripts/run_homework.py hw2 -- \
   --env_name LunarLander-v2 --exp_name lunar_gae095_s0 \
   --ep_len 1000 --discount 0.99 --n_iter 300 \
   --n_layers 3 --layer_size 128 --batch_size 2000 --learning_rate 0.001 \
@@ -420,19 +637,113 @@ GAE：`Â_t = δ_t + γλ * continuation_t * Â_(t+1)`。注意有两个 mask：
 
 **本阶段要回答：** 分别追踪 replay、target、actor 与 critic 的数据和梯度；不能只依据 loss 判断控制效果。
 
+### HW3 逐步操作：DQN 完整通过后再开始 SAC
+
+环境仍为 cs231n，路径相对 `assignments/hw3/`。本作业已经提供了网络、buffer、分布类和大部分训练框架；重点是正确连接数据、目标与更新，而非重新搭整个工程。
+
+#### HW3-01：先划定题面范围和阅读任务
+
+1. 打开 [00_main.tex](assignments/hw3/template/hw3_text/00_main.tex)，确认正式引用的是 analysis、DQN、SAC。跳过未引用的 `03_on_policy_ac.tex`，保留 L6 的 actor-critic 理论学习。
+2. DQN 前读 [L7](sources/slides/lec-7.pdf)、[L8](sources/slides/lec-8.pdf)，寻找 Bellman backup、function approximation、replay、target network、overestimation。再读 DQN 算法框和 Double DQN 的选择/评价分离公式。
+3. SAC 前读 L6、SAC 两篇的 policy improvement/soft backup/reparameterization 小节；用纸画出 actor、online critic、target critic、buffer 的参数与梯度箭头。此时不必把自动温度或 REDQ 纳入必做。
+4. 在笔记中分开列 DQN 的五项产出与 SAC 的四类对照，避免只完成 SAC 就忽略 Atari/超参数题。
+
+#### HW3-02：先读配置与 replay，理解程序如何启动
+
+1. `scripts/scripting_utils.py::make_config` 读 YAML、取 base_config、调用 `env_configs.configs`。沿 `experiments/dqn/cartpole.yaml` 到 `env_configs/dqn_basic_config.py::basic_dqn_config`，找 make_critic、make_env、total_steps、learning_starts、batch_size、target_update_period。
+2. `scripts/run_hw3_dqn.py` 中找 env/eval_env/render_env 三个实例，以及 replay_buffer 创建位置。非视频模式不调用 render，但仍可能创建 render_env；这不等于已经测试渲染。
+3. `ReplayBuffer.insert/sample`：输入一条 transition，输出 dict；采样有放回，早期 buffer 小于 batch_size 也可能正常。使用两条带编号数据验证 obs/actions/next_obs 配对；容量设 3 插入 5 条，检查覆盖和有效区间。
+4. `ptu.from_numpy` 会保留部分 dtype；看 actions 是否 long、dones 是否 bool，目标里不要对 bool 直接写 `1-done` 导致新 torch 报错，先按公式显式转为浮点 mask。
+5. 先不要运行 Atari。像素 buffer 有 `on_reset`、next-frame 和 frame history 的额外约定，在后续步骤单独处理。
+
+#### HW3-03：实现最小 DQN learner，不接真实环境
+
+按 `agents/dqn_agent.py` 中顺序完成：
+
+1. **get_action：** ε=0 时取 online Q argmax，返回 Python int；ε=1 时均匀随机动作。内部已有 tensor 转 NumPy/squeeze/item 的返回路径，选择分支必须都满足这个契约。
+2. **update_critic 的 target：** 在 no_grad 下计算 target Q；普通版用 target argmax，再取 target 的值；做 mask 后与 reward 相加。`target_values` 必须 `[B]`。
+3. **prediction/loss：** online Q 输出 `[B,num_actions]`，按数据中的 actions gather 得 `[B]`；MSE 只对 online Q 更新。保留 critic_loss/q_values/target_values/grad_norm 日志。
+4. **update：** 每次调用 critic update，按 target_update_period 执行硬同步，并返回统计；初始化已同步，不能每步都无条件同步。
+5. **Double DQN：** 后加开关，让 online 网络只负责 argmax，target 网络评价选出的动作；不增加第二个独立训练的 DQN critic。
+
+把以下例子放入自己创建的 `study/experiments/hw3_dqn_checks.py`。使用固定输出网络或 mock critic，让数值精确可控：
+
+| 情况 | 预期 |
+|---|---|
+| reward=1、γ=.9、非终止、next online=[10,0]、next target=[0,5] | 普通 target=5.5，Double target=1 |
+| 相同数据但 done=True | 两者 target 都=1 |
+| batch actions=[1,0]，Q=[[2,7],[3,9]] | 被训练预测值=[7,3]，不是每行 max=[7,9] |
+| online 更新一次，尚未到同步时点 | target state_dict 不变 |
+| 到同步时点 | online 与 target 对应参数一致 |
+| target 2、online 6，软同步 τ=.25（给后面 SAC 用） | 新 target=3，核对系数方向 |
+
+另做 B=1、全部终止、全部不终止、reward 为负的检查。loss.backward 后 target 不应收到本次目标的梯度；记录不是只看 loss 可计算。
+
+#### HW3-04：实现 DQN runner，核对 transition 生命周期
+
+1. 用 agent.get_action(observation,epsilon) 选动作，再 env.step。
+2. **reset 条件**用 done；**buffer 的 Bellman done**用 `done and not truncated`。`next_observation` 存 step 返回的真实末状态，而非 reset 的新起点。
+3. 先 insert 后 reset。之后若 done 就调用现有 reset_env_training；否则 observation=next_observation。漏更新会反复基于旧状态选动作。
+4. 到 learning_starts 后 sample、转 tensor、调用 agent.update 并传 step。不要在阈值前对空 buffer 训练，也不要忘了学习率 schedule 已在 learner 更新。
+5. 画一个 3 步假环境时序表，分别模拟自然结束与 time limit；给两种情况检查 buffer done。训练/评估使用独立环境，种子也分别固定。
+6. 用 cartpole YAML 复制出 debug 配置，设 total_steps=2000、learning_starts=100、batch_size=32，独立 exp_name。用 make_config 后打印这些最终值，确认键被实际读取。
+7. 调试时 `eval_interval=500`、`num_eval_trajectories=2`、render=0，只验证 replay 增长、loss/Q 有限、网络变化与日志；此配置不是正式收敛判据。使用启动器的 `-cfg` 指向你刚创建的文件，不引用尚未创建的路径。
+8. 通过后回到原 cartpole 配置，目标接近 500；再做 lr=.05 的不稳定性实验，看 q_values/critic_loss，而非只看回报。
+
+#### HW3-05：执行 DQN 的正式实验与 Atari 检查
+
+- **LunarLander：** 先执行本阶段环境检查 `python scripts/env_doctor.py --box2d`。DQN、Double DQN 各用种子1/2/3；同轴画种子聚合曲线、保留崩溃种子。高回报后崩溃可能正是题目现象，不能删除曲线。
+- **四档消融：** 新建 `experiments/dqn/hyperparameters/`，复制四份同一 base YAML，选 learning_rate 等一个参数改变；把四份 diff 放报告。增加/减少网络宽度属于算力变化，要另报训练耗时。
+- **Atari：** 只有开始该题时才补 ALE/ROM，具体按下方环境说明。先 `gym.make('MsPacman-v0')` reset/step，再检查 wrapper 的输出是堆叠灰度 uint8、形状与卷积输入一致；4帧×84×84 不代表实际环境只走一步。
+- `MemoryEfficientReplayBuffer` 每次新 episode 先 on_reset 存首帧，每次 transition 只传**下一帧**，别把 regular buffer 的 observation 参数原样照搬。用短序列查 frame history、done/reset 不跨局；保持 uint8，避免把 buffer 内存放大4倍。
+- 完成后跑题面100万步配置，保存 train_return/eval_return、交互计数与 elapsed。CPU先跑一小段测吞吐再预估；不足预算的正式任务明确保留待补。
+
+#### Atari 专用依赖：只在做到该题时按顺序补
+
+当前没有安装ALE/ROM，也没有声称MsPacman通过。在现有cs231n中先只检查包和ROM可用性，再考虑安装：旧Gym0.25的Atari接口通常对应`ale-py~=0.7.5`；可选命令为 `python -m pip install --no-cache-dir ale-py==0.7.5 AutoROM==0.6.1`，但这是**尚未实测的旧接口分支**，并不保证旧二进制支持NumPy2。ROM按你有权使用的来源导入，可用AutoROM工具或已有本地ROM路径，不预先下载所有游戏。
+
+顺序是：`import ale_py` → 导入所需ROM → `gym.make('MsPacman-v0')` → 单步 → 题面Atari wrapper → buffer首帧/下一帧检查 → 卷积Q一次forward/backward → 最后才长训练。每步单独记录结果。若出现NumPy1编译的扩展不能在NumPy2运行、注册缺失或ROM缺失，先判定是哪一类；不要为它降级整个cs231n。需要移植时可评估新版ALE/Gymnasium并写集中适配器，把reset/step、frame skip、life-loss、time-limit和预处理全部核对；这条移植路线需要另外实测，不能仅换环境名就声称复现旧100万步/1500分结果。当前未跑的Atari在进度表继续保持未完成，先把其余控制/离线主线完成。
+
+#### HW3-06：先检查 SAC 已有分布，不急着改 actor
+
+1. 顺读 `networks/mlp_policy.py` → `infrastructure/distributions.py` → `networks/state_action_value_critic.py`。本版网络 forward **已有实现**，不按旧题面重新填不存在的网络 TODO。
+2. 构造 B=4、O=3、A=2，验证 actor 返回 Distribution；sample/rsample 得 `[4,2]`；log_prob 得 `[4]`；critic 得 `[4]`。再用 B=1。
+3. tanh 和 Independent 已合并动作维并修正 Jacobian，不再手写减一遍 log(1−a²)。SAC 配置用 RescaleAction 将 [-1,1] 映到实际动作范围。
+4. 状态依赖 std 使用 softplus+1e-2；不要将某个输出当 logstd 再 exp。固定 std 分支源码中把固定值写死为0.1，若使用非默认 fixed_std 实验，先修这个已提供代码的约定并记录，而不是以为传参自动生效。
+5. 对 rsample 动作经过 critic 的标量 loss 反传，确认 actor 参数有梯度；普通 sample 路径不应被误当作 reparameterization。这一步可在任何真实 rollout 前完成。
+
+#### HW3-07：按“target → critic → entropy → 两类 actor”实现 SAC
+
+1. **q_backup_strategy：** 输入/输出 `[K,B]`。mean/min 沿 K 维，若先得 `[B]` 则扩回 K；doubleq 交换两 critic 的 target。测试 next_qs=[[1,4],[3,2]]：mean 两行均[2,3]，min 两行均[1,2]，doubleq 两行依次[3,2]/[1,4]。REDQ是选做，不让未实现分支静默冒充已完成。
+2. **update_critic：** no_grad 下从 next action distribution 采动作、算 target_critic、按 backup 策略合并、必要时加熵，再组 reward/mask；online `critic(obs,action)` 拟合这些 target。多个 critic 的 MSE 如何归约要说明，保持与学习率比较一致。
+3. **entropy：** squashed distribution 未必有解析 entropy，用样本 `-log_prob` 估计。训练 actor 熵项需要可导路径，不能让整个 entropy 都在 no_grad 下。B维输出，更新中取均值。
+4. **REINFORCE actor：** sample 数 S 对应 `[S,B,A]`，Q 是 `[K,S,B]`，按 starter 先在 K 维平均，Q/adv 权重 detach；log_prob `[S,B]` 反传 score-function。不能在 no_grad 内连 log_prob 都算掉。
+5. **重参数化 actor：** 动作使用 rsample，critic 值对动作保留梯度；基础 loss 是负 Q。注意现有 `update_actor` 已统一减 temperature×entropy，**不要在 actor_loss_reparametrize 里再加入一次熵**。starter 的 actor Q 聚合与论文常见 min 变体分别说明，先保持一个约定完成可比基线。
+6. **update：** 按 num_critic_updates 更新 critic，actor一次，硬/软target二选一，非空汇总critic日志。检查函数内部已有 scheduler.step，避免runner重复执行。
+7. **run_hw3_sac.py：** random_steps 内随机，之后 actor；sample buffer → ptu.from_numpy → update；记录done/truncated与真实步数。
+
+先用全终止样本验证 target=reward；再给固定 Q 和 log_prob 验证熵的符号：`-α logπ` 是增加 target 的熵奖励。固定 seed 对actor梯度做 finite-difference 时要复用随机噪声，否则噪声会淹没微小差分。
+
+#### HW3-08：分四关验证 SAC，而不是一次跑 Humanoid
+
+1. **Pendulum critic：** 使用 sanity_pendulum。Q应与奖励/折扣量级一致，观察它是否稳定；随机/未训练actor的回报低并不说明critic错。该配置原本可运行，尚未完成actor时可在自己的debug配置/循环临时只更新critic，记录修改，避免空 actor 分支阻断先验检查。
+2. **熵：** 看有界动作的熵估计能否增加；均匀[-1,1]一维微分熵为log2，不是0，也不是正态无界熵。不将任一采样误差当成严格上界违例。
+3. **InvertedPendulum：** REINFORCE与reparam两份sanity配置都过，争取接近1000；检查梯度再调参。
+4. **HalfCheetah：** S=1/S=10/reparam三条正式曲线；同时报动作采样的额外计算；再做Hopper single/double/min Q对照、Humanoid500K步截断。固定其它配置，不把算法对照和不同网络混为一组。
+
+**结束条件：** analysis五节、DQN矩阵、target/mask证据、SAC分布与梯度检查、三估计器与多critic对照、Humanoid范围如实标记。报告按“理论 → 小检查 → 正式实验 → 失败分析”组织。下面保留完整题面命令和公式。
+
 ### DQN
 
 阅读 `scripts/run_hw3_dqn.py` → `infrastructure/replay_buffer.py` → `agents/dqn_agent.py` → `env_configs/dqn_basic_config.py` → YAML。注意题面有几处把 `_config.py` 文件名写错。
 
 ```bash
 cd /home/owl/cs285
-source .venvs/hw3/bin/activate
-cd assignments/hw3
-python cs285/scripts/run_hw3_dqn.py \
+python scripts/run_homework.py dqn -- \
   -cfg experiments/dqn/cartpole.yaml --seed 0 --no_gpu
-python cs285/scripts/run_hw3_dqn.py \
+python scripts/run_homework.py dqn -- \
   -cfg experiments/dqn/lunarlander.yaml --seed 1 --no_gpu
-python cs285/scripts/run_hw3_dqn.py \
+python scripts/run_homework.py dqn -- \
   -cfg experiments/dqn/lunarlander_doubleq.yaml --seed 1 --no_gpu
 ```
 
@@ -441,7 +752,7 @@ LunarLander 两配置都跑题面 1/2/3 种子。复制 cartpole.yaml 到自己�
 Atari 正式命令：
 
 ```bash
-python cs285/scripts/run_hw3_dqn.py -cfg experiments/dqn/mspacman.yaml --seed 1
+python scripts/run_homework.py dqn -- -cfg experiments/dqn/mspacman.yaml --seed 1
 ```
 
 题面参考约 100 万步 1500 分、GPU 约 3 小时/CPU 约 6 小时，是原课程机器的估计，不是当前硬件性能承诺。报告环境版本、预处理、交互计数口径；未装 ROM 时不应把报错归因于 DQN。
@@ -453,15 +764,15 @@ python cs285/scripts/run_hw3_dqn.py -cfg experiments/dqn/mspacman.yaml --seed 1
 阅读 `scripts/run_hw3_sac.py` → `agents/soft_actor_critic.py` → `networks/mlp_policy.py` / `state_action_value_critic.py` → `infrastructure/distributions.py` → `env_configs/sac_config.py`。
 
 ```bash
-python cs285/scripts/run_hw3_sac.py \
+python scripts/run_homework.py sac -- \
   -cfg experiments/sac/sanity_pendulum.yaml --seed 0 --no_gpu
-python cs285/scripts/run_hw3_sac.py \
+python scripts/run_homework.py sac -- \
   -cfg experiments/sac/sanity_invertedpendulum_reparametrize.yaml --seed 0
-python cs285/scripts/run_hw3_sac.py \
+python scripts/run_homework.py sac -- \
   -cfg experiments/sac/halfcheetah_reinforce1.yaml --seed 1
-python cs285/scripts/run_hw3_sac.py \
+python scripts/run_homework.py sac -- \
   -cfg experiments/sac/halfcheetah_reinforce10.yaml --seed 1
-python cs285/scripts/run_hw3_sac.py \
+python scripts/run_homework.py sac -- \
   -cfg experiments/sac/halfcheetah_reparametrize.yaml --seed 1
 ```
 
@@ -528,6 +839,49 @@ log_std 要合理限制，计算 log/exp 用稳定形式。采样训练需要 `r
 
 **产出：** 一份可独立运行的小实现、至少三种设置和三个种子、两环境曲线、一页 TRPO/PPO/SAC 比较。最少能口头回答：数据何时过时？概率比为什么需要旧策略？优势为什么不能跟 actor 一起反传？
 
+### PPO 逐步操作：给自己建立一份可验证的作业
+
+本单元是额外实战练习，没有上游 TODO。使用同一个 cs231n；自己创建 `study/experiments/ppo/`，不要复制任何环境/第三方源码全库。建议只有 `model.py`、`buffer.py`、`train.py`、`check.py`、`plot.py` 五个小文件和自己的配置；这些名字是待创建的学习产物，不是已经提供的脚手架。
+
+#### PPO-01：读目标并确定最小范围
+
+先读 L9 的 importance sampling、trust region、surrogate；读 TRPO 的约束形式，再读 PPO 的 clipped objective 和 Algorithm 1。写出 π_old 与 πθ 不同的时间点。第一版只支持单环境 CartPole-v0、CPU、固定horizon rollout；连续动作和并行环境等首版通过后再加。
+
+#### PPO-02：先定义模型和 buffer 契约
+
+1. `model.py` 定义 actor distribution 与 scalar V，不复用 HW2 的更新函数；PPO会多次优化同一批数据，必须显式掌控old量。
+2. `buffer.py` 保存 obs、原始action、reward、真实next_obs、terminated、truncated/rollout_cut、old_log_prob、old_value。数值都在采集时冻结，除了模型参数，buffer不携带计算图。
+3. 每次reset另标episode边界；批量尾部仅因rollout预算切断时bootstrap末value。分别实现bootstrap mask与GAE continuation mask，不复用HW2的粗terminal近似。
+4. 写 `finish_rollout` 和 `minibatches`：GAE只算一次，return/adv随后固定；洗牌不打乱同一transition各字段对应。最后不足一个minibatch也应明确保留还是丢弃。
+
+#### PPO-03：先用手工数字验证clip再反传
+
+| advantage | ratio | ε=.2 时 surrogate 应取 |
+|---|---:|---:|
+| +2 | 1.5 | min(3,2.4)=2.4 |
+| +2 | .5 | min(1,1.6)=1 |
+| -2 | 1.5 | min(-3,-2.4)=-3 |
+| -2 | .5 | min(-1,-1.6)=-1.6 |
+
+1. 检查new=old时ratio全1、approx KL约0。clip fraction按 `abs(ratio−1)>ε` 记录；old log_prob不随epoch重算。
+2. policy loss取上述surrogate的负均值；value MSE和entropy分别记录；不把总loss下降当成策略改进证据。
+3. 使用手工两episode数据验证GAE，改变第二条episode不得影响第一条；时间截断时末value保留，但下一episodeadv不接续。
+4. 验证actor只从自己的目标拿梯度，old_value/old_log_prob/adv无梯度；梯度范数有限。V目标可取old_value+adv，固定后不在每轮更新重新估计。
+
+#### PPO-04：再建立最短训练闭环
+
+1. 先随机actor采128–256步，保存buffer统计；只做一次minibatch更新，确认参数变化、old字段不变、loss有限。
+2. 建议初始实验配置：2048 rollout步、64 minibatch、4 epochs、lr3e-4、γ=.99、λ=.95、clip=.2、value系数.5、entropy系数.01。它们是排错起点，不是官方最优超参数。
+3. 先跑几轮记录rollout/评估耗时和步数；评估用独立env和固定策略采样约定。主线和HW2 PG必须统一CartPole版本/horizon。
+4. 达到稳定学习后扩展连续任务，先Pendulum再选一个MuJoCo。明确Normal的raw动作、clip或tanh缩放契约；计算old/new概率时必须针对同一个已记录的随机变量。若环境执行clip动作而日志只保留clip后动作，直接代入未截断Normal log_prob会错。
+5. 完成连续分布边界检查后才做clip=.1/.2/.3、epochs=1/4/10的单因素对照，各三种子。监控KL/clip fraction/entropy/value error，额外epochs增加计算量，报告walltime。
+
+#### PPO-05：读参考、写结论、迁移验证
+
+先用上述小例子排错，再查 [Spinning Up PPO](sources/github/spinningup/spinup/algos/pytorch/ppo/ppo.py) 的buffer/get、compute_loss_pi、update。列出自己实现与参考的三个差异，判断哪些是实现错误、哪些是约定不同。
+
+最终报告 `study/reports/ppo.md`：两环境PG/PPO同预算图；三种子；clip/epochs消融；一次KL异常的诊断；old-policy冻结证据；连续action契约。最后从空白纸写数据采集→GAE→多轮minibatch→丢弃buffer循环。只做CartPole就把连续任务保留为未完成。
+
 ### 公式与实现检查
 
 `ratio = exp(logπ_new(a|s)-logπ_old(a|s))`。
@@ -543,6 +897,79 @@ log_std 要合理限制，计算 log/exp 用稳定形式。采样训练需要 `r
 **先读：** L10–12；Neural Dynamics、PETS、MBPO。题面：[assignments/hw4/handout.pdf](assignments/hw4/handout.pdf)，分析题先查 L17。
 
 **本阶段要回答：** 预测误差小为什么控制仍可能差？规划长短、模型不确定性和真实样本效率怎样取舍？
+
+### HW4 逐步操作：先学会预测，再让模型选择动作
+
+**先处理启动前置：** 当前 `assignments/hw4/cs285/agents/soft_actor_critic.py` 只有一行 `raise NotImplementedError(...)`，而 runner 顶层无条件导入它，所以连纯 MPC 的 `--help` 都会被阻止。完成 HW3 后，把**你自己的已验证 SAC learner**迁入该文件，核对与 HW4 网络/ptu 的接口，再检查帮助。这个报错是课程留给你的依赖任务，不是 cs231n 环境失败；本次没有替你复制未完成或参考答案。
+
+路径相对 `assignments/hw4/`。本次在 `model_based_agent.py` 的空 CEM for-loop 加了 `pass`，修复原稿的 IndentationError，使模块能导入；CEM算法仍由你完成。不要把可导入当作已实现。
+
+#### HW4-01：分三次读材料，建立文件地图
+
+1. 读 [完整题面](assignments/hw4/handout.pdf) 的Introduction、Analysis、Problem1–6；把各题的图/对照抄成自己的清单。
+2. L10读planning、LQR/MPC；L11读学习dynamics、数据聚合、误差；L12读model-based policy learning。先完成下面独立的线性控制桥接实验，再做神经模型。
+3. Neural Dynamics论文看normalization与MPC；PETS看ensemble/概率动力学与规划；MBPO看短rollout与模型偏差。区分本作业“确定性模型均值”和论文完整方法，不把同名算法简化版本说成完整复现。
+4. 代码按 `run_hw4.py` → `env_configs/mpc_config.py` → `agents/model_based_agent.py` → `infrastructure/replay_buffer.py` → `envs/*::get_reward`。在纸上画real buffer、SAC buffer和预测模型的三角关系。
+5. Analysis需要L17/Sampling concentration。先独立推Simulation Lemma的误差传播，再做固定V与数据依赖V的适用条件辨析；不用等待所有训练结束才做理论。
+
+#### HW4-02：检查自定义环境与reward契约
+
+```bash
+cd /home/owl/cs285
+python scripts/env_doctor.py --homework 4
+```
+
+doctor只检查导入、随机step和实际shape，不执行未完成的模型。打开obstacles/reacher/cheetah的`get_reward`，核对输入是预测next_obs和action，返回 `(reward,done)`；不要误套另一仓库的 `(s,a)` 约定。采一个真实transition，将其next_obs/action送get_reward并与step回报比较；有状态内含速度/信息的环境先解释该近似接口。
+
+#### HW4-03：先实现统计与归一化，做人工数据往返检查
+
+1. `update_statistics`：从obs/action拼接计算各维mean/std，从next_obs−obs计算delta统计；保持buffer/tensor所在device和shape。不要跨batch维平均成一个标量。
+2. 处理常量特征：std=0时加ε，检查finite；使用torch.std时固定unbiased/correction约定，单样本尤其避免NaN。题面大批数据正常不代表边界可以不测。
+3. 用人工动力学 `next_obs=obs+2*action`（先令O=A=2）造数据；手算一个小批的统计，将normalize→unnormalize往返，误差应接近数值精度。
+4. `update(i,...)`：只选择第i个网络，输入normalized [obs,acs]，目标normalized delta，输出维O、MSE标量；共享optimizer持有ensemble参数，但本次梯度只应来自选中模型。
+5. `get_dynamics_predictions`：同样normalize输入，网络输出反归一化成delta，再加原obs，返回NumPy `[B,O]`；不要重复加obs、漏std或把delta直接当next_obs。
+6. 固定32条人工transition反复拟合一个模型，one-step误差明显下降；检查其它ensemble成员参数没被该次更新改变。再用不同种子/批次拟合成员，避免所有成员始终完全相同。
+
+#### HW4-04：补runner，先只跑题面Problem1的模型学习
+
+1. iteration0用RandomPolicy采initial_batch_size；之后用actor_agent采batch_size。首次没有拟合好模型前不调用MPC优化。
+2. 真实轨迹通过batched_insert进入real replay；每轮重算**当前有效真实数据**的统计。回绕buffer时不能把未填充区间算进均值。
+3. 每个训练step给ensemble每个成员独立sample(train_batch_size)，依次调用update(i,...)，再汇总step_losses/all_losses。不要所有模型共用同一批、不要把空loss列表取mean。
+4. 用`halfcheetah_0_iter.yaml`跑Problem1；它num_iters=1、eval=0，适合在get_action/CEM没做完前检查拟合。若首次调试需缩预算，只复制debug配置，先不改官方默认。
+5. 保存默认loss曲线，另选两个训练超参数值；按题面比较500更新附近loss。再单独按episode切一部分真实数据做held-out误差，统计量只用训练集；题面自带训练loss不等于泛化检查。
+6. held-out fixed-input one-step与autoregressive 1/5/10/20步误差分开。后者从预测状态继续滚动，不能每步喂真状态还称多步误差。
+
+#### HW4-05：实现action sequence评分，再接random shooting
+
+1. 输入action_sequences `[N,H,A]`，初始obs广播成 `[K,N,O]`。沿H迭代，每次取 `[N,A]`，让第i个模型预测自己的N条rollout。
+2. 将next_obs和动作整理成get_reward需要的二维数组，再恢复 `[K,N]`；按模型维对齐动作，不能把同一N序列错配成另一模型的序列。
+3. 累加每步reward，最后在K维平均得到 `[N]`，不是在候选维平均。先按题面忽略dones；改成终止惩罚是额外实验，不能不说明改规划目标。
+4. 做一个确定性toy模型：`s_next=s+a`、horizon=2、单维动作、两候选 `[+1,+1]` 和 `[−1,−1]`，reward=next_state。起点0时总回报分别3和−3，应该选+1的**第一步**。交换候选顺序结果仍选同一实际动作。
+5. 用两个完全相同的toy模型验证ensemble均值不使回报翻倍；用H=1/N=1检查squeeze问题。
+6. `get_action` random分支已有采样和argmax框架，完成score后验证输出 `[A]` 且在bounds内；每次真实step之后重新规划，不能开环执行整个序列。
+7. 先跑obstacles_1_iter，确认评估回报变化；再跑三环境multi_iter。看real buffer增长、模型loss/评估回报分别记录。MPC每个envstep计算很多模型步，CPU先测候选数和horizon对耗时的影响。
+
+#### HW4-06：再实现CEM，验证分布而不只看最终回报
+
+1. 在get_action的cem分支从已有uniform样本评分开始；选num_elites条最高分序列，逐horizon/动作维算均值和std。精英数在1..N内，std有下限。
+2. 后续轮从当前均值/std采样，按action_space边界clip，再评分/更新。cem_alpha的平滑新旧权重先在笔记定义，与代码一致；不要把0.1的含义前后颠倒。
+3. 每轮记录best/mean score、elite std、clip比例。toy二次代价的最优动作已知，可核对mean是否靠近最优；B/N/H边界都能运行。
+4. 最终返回你明确定义的最佳序列首动作或elite mean首动作，并在报告写明；返回整条 `[H,A]` 是接口错误。
+5. CEM迭代2/4与random shooting比较时，记录N×H×K×迭代数的近似模型评估量。更多迭代更高回报不自动说明同算力更优。
+
+#### HW4-07：迁移SAC并完成MBPO模型rollout
+
+1. 与完成的HW3逐函数diff `agents/soft_actor_critic.py`，只迁移兼容的TODO；先检查actor/distribution/critic签名，不整目录覆盖HW4。
+2. `collect_mbpo_rollout`从real buffer的真实状态起步；SAC出动作，各模型预测next_obs后按题目直接平均，env.get_reward计算预测奖励，保存正确的下一状态并递推rollout_len次。
+3. 返回各数组leading维必须等于rollout_len；先测1步，再测10步，不跨真实env.step。报告这不是PETS的粒子传播，也不是论文MBPO所有细节。
+4. synthetic transition只进SAC buffer；real buffer保持纯真实数据用于dynamics训练和起点采样。真实数据也进SAC buffer。测试加10条synthetic后real buffer长度不变。
+5. **现有run_hw4.py传给SAC update的是NumPy batch**，而HW3 learner接tensor；补runner时在这里也做 `ptu.from_numpy(batch)`，不要只复制learner后期待自动转换。
+6. 用同一基础配置设rollout_len=0/1/10，独立命名。rollout0时不得进入synthetic采样分支；1和10实际插入量分别核对。原SAC YAML重复定义batch_size，PyYAML默认后值1500生效；自己复制时只保留一个键，先打印resolved配置再跑。
+7. target同步step需要明确是局部每轮的i还是全局优化计数。若统一成全局计数，用同样规则跑三组；否则写出starter的原约定，不能三组混用。
+
+#### HW4-08：按Problem1–6核对证据
+
+保留默认+两种训练曲线；单轮obstacles；三环境多轮；Reacher默认+三个因素升降共7组；CEM2/4；MBPO0/1/10。每个实验独立配置、相同真实数据预算、三种子主比较和walltime。报告同时含one-step/multi-step误差、控制回报、规划预算、理论题。遇到“loss下降但回报恶化”先查反归一化/reward/rollout分布，再增加训练规模。
 
 ### 实现入口
 
@@ -566,25 +993,33 @@ log_std 要合理限制，计算 log/exp 用稳定形式。采样训练需要 `r
 
 将推导与图放进 HW4 报告。LQR 是理解控制的最小练习，不能把它当成完成了非线性 iLQR 或完整 PETS。
 
+#### 线性控制桥接的具体检查点
+
+在上面建议的 `linear_control.py` 中先固定 `A=[[1,.1],[0,1]]`、`B=[[0],[.1]]`、Q=I、R=[[.1]]、Q_f=I、horizon20、x0=[1,0]。不设置动作clip的首版能与无约束优化精确比较。
+
+1. 先只写dynamics与rollout：零动作下位置保持1、速度0；给一拍动作1，下个速度增加.1。保证列向量和批次维不相互broadcast。
+2. 逆序实现Riccati，P_T=Q_f，`K_t=solve(R+BᵀP_next B, BᵀP_next A)`，`P_t=Q+AᵀP_next A−AᵀP_next B K_t`。每步检查P对称、finite，优先solve而非显式inverse。
+3. 正序执行u=−K_t x，累计stage cost与terminal cost；检查总代价约等于`x0ᵀP_0x0`。比较零动作代价，控制不应更差。
+4. 用SciPy对20维动作序列做直接数值优化，检查最优代价与Riccati一致（例如相对误差1e-4量级，注明优化容差）；若不符先查末端cost、索引与二次项系数。
+5. 然后才加动作clip或A/B扰动，画状态/动作/累计代价与horizon变化；说明这些变体已不满足首版全部最优性假设。把结果归入HW4报告而非另造重复文档。
+
 ### 运行顺序
 
 ```bash
 cd /home/owl/cs285
-source .venvs/hw4/bin/activate
-cd assignments/hw4
-python cs285/scripts/run_hw4.py \
+python scripts/run_homework.py hw4 -- \
   -cfg experiments/mpc/halfcheetah_0_iter.yaml --seed 0
-python cs285/scripts/run_hw4.py \
+python scripts/run_homework.py hw4 -- \
   -cfg experiments/mpc/obstacles_1_iter.yaml --seed 0 --no_gpu
-python cs285/scripts/run_hw4.py \
+python scripts/run_homework.py hw4 -- \
   -cfg experiments/mpc/obstacles_multi_iter.yaml --seed 0 --no_gpu
-python cs285/scripts/run_hw4.py \
+python scripts/run_homework.py hw4 -- \
   -cfg experiments/mpc/reacher_multi_iter.yaml --seed 0
-python cs285/scripts/run_hw4.py \
+python scripts/run_homework.py hw4 -- \
   -cfg experiments/mpc/halfcheetah_multi_iter.yaml --seed 0
-python cs285/scripts/run_hw4.py \
+python scripts/run_homework.py hw4 -- \
   -cfg experiments/mpc/halfcheetah_cem.yaml --seed 0
-python cs285/scripts/run_hw4.py \
+python scripts/run_homework.py hw4 -- \
   -cfg experiments/mpc/halfcheetah_mbpo.yaml \
   --sac_config_file experiments/sac/halfcheetah_clipq.yaml --seed 0
 ```
@@ -640,28 +1075,130 @@ MBPO：真实数据训练 dynamics；从真实 buffer 状态启动短模型 roll
 
 **本阶段要回答：** 探索数据质量和 OOD 估计如何共同决定策略效果？离线训练是否真正固定了数据？
 
+### HW5 逐步操作：先把数据管住，再比较离线算法
+
+路径相对 `assignments/hw5/`。Pointmass无需MuJoCo/Box2D；现有环境加Gym、tensorboardX即可进入本作业。不要为了它重复安装所有历史requirements，也不要先下载D4RL。
+
+#### HW5-01：阅读与入口，先认识这份代码的实际简化
+
+1. 题面先读Coding/Environments，再读Exploration、Offline、Finetune，列出各节产物；Analysis留独立纸笔时间。
+2. [L13–14](sources/slides/lec-13.pdf)对照RND的固定target/predictor；[L15–16](sources/slides/lec-15.pdf)对照离线分布偏移。依次读RND、CQL、AWAC、IQL算法框，每读一篇就回代码找对应loss，不先读完所有附录。
+3. 文件顺序：`envs/pointmass.py` → `env_configs/__init__.py`与YAML → `agents/random_agent.py` → `scripts/run_hw5_explore.py` → `infrastructure/replay_buffer.py` → `run_hw5_offline.py` → 四个learner → `run_hw5_finetune.py`。
+4. 实际动作是Discrete(5)，obs是归一化二维位置；不是二维连续动作。环境里ac_dim=2等旧属性不应覆盖真正的action_space.n。
+5. 原RND说明讲过两个critic，但**当前starter只有继承的一个DQN critic**，按给它的奖励学习探索。不要凭PDF扩写不存在的exploitation critic；离线阶段再用保存的真实奖励学习任务。
+6. 初始环境检查：
+
+```bash
+cd /home/owl/cs285
+python scripts/env_doctor.py --homework 5
+```
+
+检查三难度reset/step、坐标范围、reward、终止条件；用固定合法动作短跑，确认step不是把动作索引当连续向量。Pointmass reset(seed=0)里`if seed`不会触发seed，需显式设置NumPy/action_space seed，别依赖这个条件。
+
+#### HW5-02：先实现随机策略和最小数据集
+
+1. `RandomAgent.get_action`只在0..num_actions−1间均匀取Python整数；做1000次采样看动作覆盖，不要求每个桶精确相等。
+2. 在HW5工作目录创建datasets与exploration_visualization。启动器自动cd，可在仓库根用明确路径建目录。
+3. 复制easy_random配置为自己的debug版：total_steps=200、dataset_name独立、exp_name独立，输出目录也用debug子目录。先跑采集，不用任何未实现DQN loss。
+4. 读取生成pkl（保存对象是ReplayBuffer，不是list），检查len、size、capacity、observations/actions/rewards/next_observations/dones。只用 `[:len(dataset)]` 的有效区间，未填充np.empty部分不是数据。
+5. 检查actions均在0..4、obs维2且finite、reward保留真实值，随机探索没有外在奖励学习不表示磁盘数据reward应该被置零。
+6. 保存dataset SHA256、实际N、采集seed、环境difficulty、配置和覆盖图。复制配置后明确dataset_name如何被offline引用，先不要用easy数据训练hard。
+
+#### HW5-03：从HW3迁移DQN，先验证接口变更
+
+1. `agents/dqn_agent.py::get_action/update`迁移HW3逻辑；本作业将loss计算拆为`compute_critic_loss`，不能整文件覆盖成HW3版。
+2. `compute_critic_loss`返回 `(loss,metrics,variables)`，其中variables必须包含当前online `[B,A]` 的qa_values与实际数据动作 `[B]` 的q_values，CQL会用它继续反传。别在这儿detach两个变量。
+3. 复用HW3的普通/Double精确target、done mask、gather、硬同步检查；再验证`update_critic`已有optimizer/scheduler逻辑，不能额外更新两次。
+4. 用固定buffer做一次offline DQN update，确认len和SHA不变，parameters改变且指标finite。离线runner只dataset.sample，不调用env.step采训练数据；评估与训练分开。
+5. easy随机数据上的回报低可以是覆盖不足，不等同于算法代码错误；先检查loss/target小例子。
+
+#### HW5-04：实现RND，先固定观测批次验证
+
+1. `RNDAgent.__init__`已将rnd_target_net随机初始化并冻结。保存target state_dict摘要、predictor摘要；一次更新后只有predictor改变。
+2. `update_rnd`输入obs，计算target与predictor输出误差，并只更新rnd_optimizer。选择L2 norm或squared-L2要与bonus/可视化对齐，按题面和代码shape确定；不要只因为论文常用平方就把已有heatmap的量纲混用。
+3. 固定32个位置反复训练，误差下降；另一组未见位置误差不要求精确大于全部训练样本，但应检查整体分布。target不重新采样、不开dropout随机化。
+4. `update`在no_grad下算逐样本bonus `[B]`，结合rnd_weight修改**传给探索Q的奖励**；这里采集runner默认把外在reward乘0。写清用obs还是next_obs：论文描述next-state novelty，当前starter的predictor更新调用observations，若改为next_observations需一致改训练/bonus并记录，而非两处用不同变量却不解释。
+5. 先取一个batch记录raw error均值/std、bonus均值、TD target尺度，必要时明确归一化公式和running stats；不在最后一维全部sum把batch也消掉。
+6. 先easy debug跑通，查看访问轨迹和RND error热图；再按正式easy/medium/hard配置采集。比较random/RND使用相同transition数，种子/数据名各自独立，不只展示一张好看的热图。
+7. **代码现有问题：** explore runner评估也复用训练env，会reset环境却留下旧observation。应创建独立eval_env，并把评估轨迹限制在其中；finetune同样修。否则下次插入的transition可能是旧observation配新episode的next_observation，这是数据错误而非RL噪声。
+8. RND图只用于诊断，墙内高误差不表示“应当探索墙内”；覆盖图核对可达区域。关闭不必要的高频图，及时`plt.close(fig)`，避免长跑攒图内存。
+
+#### HW5-05：实现CQL，先让α=0退回同一DQN
+
+1. 调用super.compute_critic_loss取得TD loss和**可导**qa_values/q_values；计算离散正则，不重新取target Q冒充online Q。
+2. 若cql_temperature=1，正则为batch平均 `logsumexp_a(Q)−Q_data`。其它温度用一致的 `T*logsumexp(Q/T)−Q_data` 定义，并记录；α与温度不是同一个开关。
+3. 精确例子：所有动作Q都=0、动作数5、T=1，正则应为log5；把数据动作的Q从0提高，其余固定，正则应下降。用稳定logsumexp，不手写exp后再log。
+4. α=0时，在相同初始参数、batch、target、optimizer状态下，CQL与DQN的loss和一步更新应一致。随机初始化不同的两次训练不能用于这个严格检查。
+5. 同一个冻结medium数据跑DQN/CQL与α=0/.1/1/10；画Q与回报，保存每次数据SHA和梯度步。看保守性与性能的取舍，不以“Q越低越好”作为验收。
+6. 日志要区分TD loss、CQL penalty、total loss；super返回的critic_loss原本可能只代表TD部分，自己增加明确键，不能让图名与实际量不符。
+
+#### HW5-06：实现AWAC的critic、advantage和加权actor
+
+1. `AWACAgent.compute_critic_loss`：Categorical action概率与target Q对所有离散动作求精确期望 `[B]`，TD target用reward与done mask；不是DQN argmax备份。
+2. `compute_advantage`：取数据动作Q减当前策略下动作Q期望。若policy在五动作上uniform、Q=[0,1,2,3,4]，数据动作4的adv=2，动作0的adv=−2。
+3. `update_actor`：Categorical log_prob(data action)×detach后的指数adv权重，取负均值；权重先用temperature约定检查，推荐明确其对应论文λ并记录上限/稳定化。
+4. 固定Q与正/负adv检查概率移动方向；adv全0时权重全1，应退化普通BC。actor梯度不更新Q；critic梯度不更新actor。
+5. **现有类继承缺口：** AWAC未重写get_action，继承DQN会按Q argmax评估，而非actor。为AWAC/IQL补actor的采样或argmax动作接口，并声明评估方式；否则你画的是critic greedy策略，无法证明加权actor学会了。
+6. **变量缺口：** AWAC的compute_critic_loss返回variables引用qa_values，但原稿TODO区没给出完整定义；补loss时也给出正确online `[B,A]` qa_values，避免末尾NameError。
+7. 使用hard同数据CQL/AWAC/IQL正式配置，AWAC exp_name原误为dqn，复制后修名；medium配置需自己从hard同步改环境/数据名。还要看resolved log_name：AWAC config会重写log_name，若同秒并发不同seed要额外加seed避免日志目录碰撞。
+
+#### HW5-07：再实现IQL，先检查expectile符号
+
+1. `iql_expectile_loss(expectile,vs,target_qs)`令u=target_qs−vs。τ=.7、u=[+2,−2]时，逐项loss=[2.8,1.2]，mean=2；τ=.5时为0.5×MSE，注意这个固定比例不等于无系数MSE数值相等。
+2. `update_v`用固定target Q(s,a_dataset)拟合expectile V；输出网络可能为`[B,1]`，显式squeeze(-1)，别与`[B]`广播。target detach，Q参数不被value_optimizer更新。
+3. `update_q`用target_value_critic(next_obs)加reward/mask形成目标；无需查询数据外动作。不把AWAC的动作期望或DQN max继续用在这里。
+4. `compute_advantage`返回Q_data−V，供继承的AWAC actor更新；adv/weight detach。先核对SAC/熵目标不要漏混入这个算法。
+5. 当前IQL.update先Q/V、actor，再按周期同时同步Q/V target；逐一检查两个target状态。跑一步/周期前/周期后三种情况，记录哪个网络被哪个loss更新。
+6. 复用刚补好的AWAC actor动作接口。对expectile=.5/.7/.9做一个可选小消融，必做主比较使用题面配置，计算预算一致。
+
+#### HW5-08：正式数据量消融与数据完整性
+
+在medium或hard新建四份RND采集配置，total_steps=1000/5000/10000/20000，分别保存数据。对每份用**CQL**相同training_steps训练。注意total_steps控制采集，offline的training_steps控制梯度更新，改错键可能完全不生效。所有配置打印resolved值和实际len。
+
+离线pickle只保存buffer的dones，原Pointmass时间耗尽会done=True但没有TimeLimit.truncated；如果严格区分有限horizon或外部时间限制，需按任务定义处理并保留额外字段。不要在后续序列模型中未经检查就将所有dones当作完整episode标签；对固定采集预算切断的末轨迹和环形buffer被覆盖的开头，尤其要单独记录。
+
+#### HW5-09：完成offline-to-online，明确补全部缺失环节
+
+`run_hw5_finetune.py`不是“只缺一行在线采样”：它没有加载离线数据，epsilon、recent_observations、reward开关、评估env等都需要你接好。
+
+1. 参照offline runner按dataset_name读pkl，检查环境/动作/奖励/长度与SHA；建足够容量的新buffer，把**有效离线transition**逐条或按批插入，保留数据，不取np.empty未填充区。
+2. 在0≤step<offline_steps时只从buffer.sample训练，**不执行训练env.step**。允许单独eval_env评估，但评估数据不回流。
+3. epsilon在所有分支都有定义；离线阶段无探索schedule时设None。探索阶段按明确online计数取schedule，而非不经思考用含100K离线步的全局step。
+4. step达到offline_steps时reset训练env作为新在线起点；使用actor/critic对应策略采一个真实动作、step、保存transition到原buffer、处理终止，再从混合buffer更新。不清空旧数据，不让加载量超过buffer容量立刻被意外覆盖。
+5. **外在reward开关：** 当前代码读取`config.get('use_reward',False)`，CLI `--use_reward`未自动合入config，默认微调YAML也没有use_reward。应在配置/runner中明确微调使用真实reward并实际打印；只在命令行加flag不保证有效，否则会零奖励训练。
+6. 建独立eval_env；每步加入recent_observations只在真正在线阶段，离线阶段没有在线轨迹时跳过`np.stack([])`和对应图。绘图用到的env_pointmass在保存前明确初始化；最终目录是`exploration/`而非exploration_visualization，统一或创建它。
+7. target update和buffer/dataset输出文件不要覆盖输入原数据；新名字加finetuned和seed。输出横轴拆offline_updates与online_envsteps，新增环境步从0起计，标出切换点。
+8. 短验证：复制配置使offline_steps=10、total_steps=30、batch小。计数器应显示前10次没有训练环境step，后20次恰好20步；离线数据保留，online计数20，评估轨迹未插入。
+9. 连通后恢复正式预算，hard目标稳定约−20，使用相同离线起点比较不同在线预算；没达到就保存失败分析而非挑选最高点。
+
+#### HW5-10：按问题交付，做一次数据审计
+
+报告至少含随机/RND三难度覆盖、medium的α与Q/回报、同数据AWAC/IQL actor曲线、CQL四数据量、微调切换图。附数据路径与SHA、采集/优化/评估种子、总真实交互、梯度步和walltime。
+
+Analysis三问分别推KL奖励bonus、一般f-divergence换测度、状态轨迹分布KL；用有限MDP可枚举样例核对平均bonus与约束项的关系，写明行为策略支持、初始分布/动力学相同等假设。它们不能简单用“多加熵”代替。
+
+最后挑一条具体transition从采集pkl追踪到TD target与actor样本，解释每个字段的来源。离线训练期间输入SHA不变、len不变、在线后真实步明确，这些证据比单条高分曲线更能说明你理解了完整pipeline。
+
 ### 先处理文件和数据流
 
 先读 `assignments/hw5/handout.pdf`，再对照作业内的 `template/hw5.tex`、`scripts/run_hw5_explore.py`、`run_hw5_offline.py`、`run_hw5_finetune.py`、`envs/pointmass.py`、`env_configs/`。新代码没有某些旧说明中的 `ArgmaxPolicy` 类，按 agent 的 `get_action` 接口实现。
 
 ```bash
 cd /home/owl/cs285
-source .venvs/hw5/bin/activate
-cd assignments/hw5
-mkdir -p datasets exploration_visualization
-python cs285/scripts/run_hw5_explore.py \
+mkdir -p assignments/hw5/datasets assignments/hw5/exploration_visualization assignments/hw5/exploration
+python scripts/run_homework.py explore -- \
   -cfg experiments/exploration/pointmass_medium_random.yaml \
   --dataset_dir datasets --seed 0 --no_gpu
-python cs285/scripts/run_hw5_explore.py \
+python scripts/run_homework.py explore -- \
   -cfg experiments/exploration/pointmass_medium_rnd.yaml \
   --dataset_dir datasets --seed 0 --no_gpu
-python cs285/scripts/run_hw5_offline.py \
+python scripts/run_homework.py offline -- \
   -cfg experiments/offline/pointmass_medium_dqn.yaml \
   --dataset_dir datasets --seed 0 --no_gpu
-python cs285/scripts/run_hw5_offline.py \
+python scripts/run_homework.py offline -- \
   -cfg experiments/offline/pointmass_medium_cql.yaml \
   --dataset_dir datasets --seed 0 --no_gpu
-python cs285/scripts/run_hw5_offline.py \
+python scripts/run_homework.py offline -- \
   -cfg experiments/offline/pointmass_medium_iql.yaml \
   --dataset_dir datasets --seed 0 --no_gpu
 ```
@@ -669,13 +1206,13 @@ python cs285/scripts/run_hw5_offline.py \
 easy/hard 用对应现有 YAML。AWAC 仓库提供的是 hard 配置，先采集 hard RND 数据，再运行：
 
 ```bash
-python cs285/scripts/run_hw5_explore.py \
+python scripts/run_homework.py explore -- \
   -cfg experiments/exploration/pointmass_hard_rnd.yaml \
   --dataset_dir datasets --seed 0 --no_gpu
-python cs285/scripts/run_hw5_offline.py \
+python scripts/run_homework.py offline -- \
   -cfg experiments/offline/pointmass_hard_awac.yaml \
   --dataset_dir datasets --seed 0 --no_gpu
-python cs285/scripts/run_hw5_finetune.py \
+python scripts/run_homework.py finetune -- \
   -cfg experiments/finetuning/pointmass_hard_cql_finetune.yaml \
   --dataset_dir datasets --seed 0 --no_gpu
 ```
@@ -685,6 +1222,10 @@ python cs285/scripts/run_hw5_finetune.py \
 ### 探索方法的原理对照（L13–14）
 
 在五状态链或小网格固定同一真实交互预算，比较 ε-greedy 与 count bonus `β/sqrt(N(s)+1)`，各跑三个种子，画覆盖和外在回报；解释状态离散化对计数的影响。再读课件，做一张表区分：乐观奖励/UCB、posterior sampling、prediction error（RND）、information gain。预测误差高不一定意味着可减少的认知不确定性；用含随机观测的状态说明 noisy-TV 问题。说明 pseudo-count 的密度模型假设、后验采样如何产生时间一致的探索，以及为何仅增大动作噪声不能保证深度探索。将此对照和下面的 RND 结果放在同一报告，不额外复现所有大规模探索论文。
+
+#### 计数探索桥接的具体检查点
+
+复用五状态链，单独保存 `study/experiments/exploration_lab.py`，不改bootcamp原记录。先用计数N(s)计算bonus，规定是访问前还是访问后计数：若按访问前、初始N=0，β=1时同状态连续访问的bonus依次为1、1/√2、1/√3。TD训练使用外在reward+bonus，评估只报外在reward；另记录coverage，不把带bonus的训练return当任务成功率。固定环境步预算，用同样三个seed比较ε-greedy与count bonus，再加入随机观测状态验证prediction-error与information-gain的区别；状态离散化固定后再比较。输出覆盖、回报、bonus尺度三图，解释访问次数、不可约随机性与可减少认知不确定性。
 
 ### 必做矩阵
 
@@ -750,6 +1291,16 @@ L17–23 对应理论、推断、IRL、迁移与研究问题。下面的小实�
 
 **验收：** `study/reports/theory.md` 包含 contraction 推导、反例转移表、误差图和一段对 HW3/HW5 的解释。能够说清“表格条件下收敛”不能自动推出神经网络离线训练收敛。
 
+#### L17 操作顺序：先建精确答案，再看有限数据
+
+1. 创建自己的 `study/experiments/theory_lab.py`，只用NumPy；定义`P[S,A,S]`、`R[S,A]`、`gamma=.9`。先断言P每行和为1、奖励有界，注明吸收终止状态的转移/奖励。
+2. 写`bellman_optimality(V)`与`evaluate_policy(pi)`；后一项可解线性方程 `(I−γP_pi)V=r_pi`，作为独立参考，不让两个方法调用同一段出错递推。
+3. 随机取100对V/W，比较 `||TV−TW||∞` 与 `γ||V−W||∞`，允许小数误差；再用迭代与线性方程核对一个固定策略的价值。终止奖励不能被吸收状态无限重复计算。
+4. 用精确V*人为加扰动，计算Bellman residual和实际误差，检查后面的误差界。然后构造只在部分状态拟合很好、其它状态很差的V，解释为何训练平均TD误差不能替代sup-norm residual。
+5. 建起点安全/未知两动作的两环境，日志只采安全动作；打印两份日志完全相同却有不同最优策略的证据。把它画成转移表，明确不可识别源于数据而非算力。
+6. 对固定策略采N=10/100/1000轨迹，各重复20次估计价值，画绝对误差分布；改变N时保持策略/环境不变。不要用一条随训练变化的策略混入采样误差实验。
+7. 报告逐项对应：contraction的条件、residual界的适用范围、覆盖反例、估计曲线、HW3/HW5中观察的关联。闭卷用一个“假设不成立”的例子反驳过度泛化结论。
+
 ### L18：变分推断与表示学习
 
 **读什么：** L18 课件的概率模型、ELBO、KL 与重参数化部分。深度学习背景薄弱时先补 encoder/decoder、交叉熵与高斯对数似然。
@@ -764,6 +1315,17 @@ L17–23 对应理论、推断、IRL、迁移与研究问题。下面的小实�
 
 **验收：** `study/reports/inference.md` 包含手推 ELBO、网络输入输出 shape、两项 loss 曲线与三种 β 的图。能指出哪些样本经过随机节点，哪些参数从哪个 loss 得到梯度。若只完成离散潜变量的精确枚举版本，要明确记录未做神经 VAE。
 
+#### L18 操作顺序：把ELBO写成可检查的训练目标
+
+1. 创建 `study/experiments/inference_lab.py`，在cs231n直接用NumPy/torch生成两簇二维高斯数据；先固定seed、训练/验证划分，例如2000/500，不下载MNIST。
+2. 先做纸笔推导：在同一页写 `log p(x)`、ELBO、`KL(q||posterior)`，每个期望注明采样来自哪个分布。把重建项和KL项的正负与“最大ELBO/最小negative ELBO”对应。
+3. encoder可用2→32→32→2输出一维μ/logvar，decoder用1→32→32→2输出观测均值，先固定观测σ=.2。用连续高斯NLL而非图像BCE；记录对batch和特征维的sum/mean方式。
+4. 写reparameterize、analytic_prior_kl、reconstruction_nll三函数。μ=0/logvar=0时KL应=0；任意有限输入KL≥0（数值误差除外）；用同一epsilon多次计算做梯度检查，重建loss要能传到encoder。
+5. 先固定一个小batch过拟合，确认decoder输出/梯度有限；再按固定预算训练β=0/.1/1。分别记录reconstruction、KL、验证ELBO，不只画总loss。
+6. 画原始/重建点、z均值与簇标签的关系、标准正态先验采样经decoder的分布；β=0可能重建好但先验采样坏，解释目标变化。
+7. 人为关闭重参数梯度或把z detach一次，观察encoder梯度改变后恢复；记录你验证梯度路径的证据。将本练习和SAC的rsample区别讲清：后者还通过Q评价动作。
+8. 报告列出模型/目标/shape/三β结果、posterior collapse诊断。仅跑精确离散latent替代时保持“神经VAE未完成”，不要混写。
+
 ### L19：Control as Inference 与最大熵 RL
 
 **读什么：** L19、[Control as Inference](sources/papers/Control_as_Inference.pdf)，然后回看 SAC。
@@ -777,6 +1339,15 @@ L17–23 对应理论、推断、IRL、迁移与研究问题。下面的小实�
 
 **验收：** `study/reports/control_as_inference.md` 含普通/soft 的表格、温度扫描、公式到 SAC 的对应图；能区分策略随机性、环境随机性与探索需要。
 
+#### L19 操作顺序：用表格结果核对soft Bellman
+
+1. 复用L17的P/R，另建 `study/experiments/soft_control.py`，实现hard backup与soft backup，两者只改变动作聚合项。保留gamma<1，终止状态按同一约定处理。
+2. 对Q=[0,0]，soft V应为αlog2，策略[.5,.5]；对Q=[0,1]，核对π2/π1=exp(1/α)，检查稳定logsumexp和softmax。
+3. α=.01/.1/1迭代至明确residual容差，比较普通V*与soft V；soft值含熵，不能拿它直接当环境回报说“超过最优”。
+4. 固定得到的策略分别算原始reward return、累计entropy、二者正则目标，数值核对目标分解。α趋0时策略靠近greedy，但平局动作可以保持随机。
+5. 阅读Control as Inference论文最优性变量与变分推断部分，写清随机动力学的处理。将推导每一项对应到HW3target、actor、temperature，解释为什么不是直接拟合一个任意后验就解决控制。
+6. 在报告给出温度扫图、精确target例子、soft策略评估与SAC公式映射。所有图必须标明环境回报还是regularized objective。
+
 ### L20：IRL、奖励不可辨识与对抗模仿
 
 **读什么：** L20 的 MaxEnt IRL；[Deep MaxEnt IRL](sources/papers/Deep_MaxEnt_IRL.pdf)、[GAIL](sources/papers/GAIL.pdf)、[AIRL](sources/papers/AIRL.pdf) 选关键目标。以下采用**有限 horizon、轨迹分布**的 MaxEnt 小实验；不与无限 horizon MaxCausalEnt 的递推混用。
@@ -789,6 +1360,17 @@ L17–23 对应理论、推断、IRL、迁移与研究问题。下面的小实�
 6. 在纸上画 GAIL discriminator/occupancy matching 的循环，与 HW1 的 BC、DAgger 比较：谁提供动作标签，谁需要环境交互，学到的是策略还是奖励。
 
 **验收：** `study/reports/irl.md` 有梯度数值核对、奖励/访问热图、两种数据条件、不可辨识例子。完整神经 GAIL 可选，不把读懂公式标作已实现。
+
+#### L20 操作顺序：先在可枚举轨迹上把梯度做对
+
+1. 创建 `study/experiments/irl_lab.py`；定义网格合法动作、越界规则、固定horizon5、状态访问特征。用itertools.product枚举4^5动作序列，逐条rollout记录φ(τ)。不按访问去重删除动作序列，否则会改变基准轨迹分布。
+2. 设一个已知w，计算score=φw，用logsumexp得logZ，再归一化概率；断言非负且sum=1。确定性环境与固定初始状态下，每条动作序列的基准权重一致，解释这一设定。
+3. 根据分布采示范，按完整轨迹切训练/验证。首先用所有轨迹的精确期望特征代替采样示范，测试理论梯度在真实w附近的行为；再加入有限示范噪声。
+4. 定义negative log likelihood及其梯度，在float64下用中心有限差分epsilon1e-5检查每个w维；目标至少在约1e-4量级相对/绝对容差内一致，失败先查sum/mean和符号。
+5. 用梯度下降学w；比较10/100/1000示范、少量错误示范及特征缺失条件。保存验证NLL/特征匹配误差/访问图/学得奖励下策略回报。
+6. 给每条等长轨迹加同一奖励常数，验证概率不变；对奖励平移或potential shaping的条件作解释，不能要求w逐元素等于生成值才算成功。
+7. 接着读GAIL/AIRL的目标函数：画discriminator与policy循环，标出专家状态/动作、learner交互、reward来源；解释occupancy matching与可迁移reward识别的差别。
+8. 基础验收为可枚举MaxEnt+理论比较。若选做神经GAIL，另立预算/稳定性检查，不能只画框图就称已实现GAIL/AIRL。
 
 ### 序列模型：补上官网 L21 错配的内容
 
@@ -806,6 +1388,19 @@ L17–23 对应理论、推断、IRL、迁移与研究问题。下面的小实�
 
 **验收：** `study/reports/sequence.md` 含数据切分、mask 检查、目标 RTG 扫描、同数据基线和一项 context-length 消融。若仅完成条件 MLP，序列 Transformer 项仍保持未完成。
 
+#### 序列模型操作顺序：先补轨迹边界，再训练Transformer
+
+1. 阅读DT的token顺序/return conditioning/causal训练和TT的建模/搜索区别。先只用现有Pointmass数据，环境与离线baseline全部复用HW5。
+2. **先检查数据可用性：** 只含环形ReplayBuffer的文件可能没有完整episode边界、预算末尾截断标记和原始采集顺序。创建 `study/experiments/sequence/data.py` 时，不可用“数组相邻”推断同一轨迹。最好从采集阶段另外保存episode_id、timestep、terminated、truncated、真实next_obs到小型npz；若原数据不够，就明确重新采集，而非凭空补RTG。
+3. 按完整episode拆train/validation/test，同源切片不跨集合；去掉无法重建的首尾残片，记录实际剩余N。逐轨迹逆序undiscounted累计，手查rewards=[−1,−1,0]的RTG=[−2,−1,0]。
+4. 先创建state-only BC，固定held-out cross entropy与闭环回报基线；接 `(s,RTG,t)` MLP，验证改变目标RTG会改变输出，标签仍是实际数据动作。
+5. Transformer自己创建 `model.py`，先用小配置：embedding64、2层、4 heads、context10、dropout0便于mask检查；离散动作交叉熵，不引入不必要的连续预测head。建立RTG/state/action三token嵌入与timestep编码，state token位置预测当前action。
+6. 做四个检查：改变未来token不改当前预测；改变当前action token不影响预测该action的state位置；padding不计入loss；新的episode清空context。eval模式dropout关闭后再精确比较mask。
+7. 固定16条序列过拟合到明显低loss；然后同预算训练BC/条件MLP/Transformer。测试对padding长度/上下文K的消融，不只扩大模型。
+8. rollout时设置目标RTG，每步扣实际reward更新RTG；保存完整历史，不把未来真实action传入模型。目标取数据回报分位数25/50/75，再另列超出支持范围的失败。
+9. 对同数据CQL/IQL比较环境步与更新预算、模型容量和walltime。报告必须同时含supervised指标与闭环结果；高likelihood不保证满足目标RTG。
+10. 最后才对照 [DT参考模型](sources/github/decision-transformer/gym/decision_transformer/models/decision_transformer.py) 的stacked_inputs、attention_mask和action_preds；不安装其整套旧benchmark依赖。TT先完成算法比较，完整TT实现为进阶选做。
+
 ### L21–L22：迁移、多任务、元学习
 
 **读什么：** 实际 L21 与 L22；[MAML](sources/papers/MAML.pdf)、[PEARL](sources/papers/PEARL.pdf)。
@@ -821,17 +1416,82 @@ L17–23 对应理论、推断、IRL、迁移与研究问题。下面的小实�
 
 **验收：** `study/reports/transfer_meta.md` 有任务划分表、zero-shot/适应曲线、相同预算、失败任务；能区分多任务、迁移、meta-learning 和普通 warm start。
 
+#### 迁移/元学习操作顺序：先检查任务定义，再谈泛化
+
+1. 阅读实际L21中的negative transfer/task conditioning与L22的inner/outer loop；MAML读梯度目标，PEARL读context与任务后验。先写下“适应数据从哪里来”，不要把普通fine-tune改名meta-learning。
+2. 在 `study/experiments/transfer/` 创建Pointmass任务工厂；沿用相同墙图、状态/动作维度，仅改变可达goal或明确的动力学参数。goal改变时同步reward、成功阈值、最短路/专家接口；原 `get_optimal_action` 内用fixed_goal，不能只改某个展示属性。
+3. 预先列8训练/4验证/4测试任务，固定任务ID和goal坐标，画可达性图；用独立规划/专家确认不是在墙里、不可达或超horizon。
+4. 先在每任务独立训练BC得到基线；再比较参数共享无goal、输入goal的多任务策略。无goal可能是部分可观测，不把它的失败直接叫负迁移。
+5. 用相同测试任务和0/10/50/100条适应transition，比较scratch与pretrained fine-tune；训练/验证任务用于选lr，测试任务不调参。画适应样本—回报而非只报最终值，预训练成本另表。
+6. 做监督BC的first-order元学习桥接：每任务分support/query、从共同初始化独立做inner更新、只用query做outer目标；先在两个任务上检查inner不污染另一任务状态、support不进入query评估。
+7. 如实现完整MAML，用create_graph与函数化参数检查meta-gradient非零；first-order省去二阶时在报告明说。PEARL阶段先解释latent context怎样从transition推断，不要求把此监督练习称meta-RL。
+8. 记录三类失败：任务不可辨识、训练/测试覆盖不足、适应过拟合。报告包括任务划分、zero-shot/适应曲线、统一预算与inner/outer梯度示意。完整MAML-RL/PEARL复现仍须单独实现并验证，不能用桥接替代。
+
 ### L23：把结课变成可研究的问题
 
 阅读 L23，列出三项真实部署挑战：奖励设计与投机、分布变化、数据与安全成本。每项写一个你自己实验中观察到的实例、一个可量化指标和一个尚不能解决的限制。
 
 原始 PDF 还提到 A2C/A3C、DDPG/TD3、Prioritized Replay、Rainbow 和 RLHF。这些不是五次作业全部直接覆盖的算法，做一张比较表：目标函数、数据分布、梯度估计、稳定化措施、计算预算。最低要求阅读本地 A3C/DDPG/TD3/PER/Rainbow 的算法框；选一个实现消融（建议 PER 或 TD3），其余标明“已阅读/未实现”。本仓库不再附加大模型训练路线，集中完成 CS285 的控制与决策主线。
 
+#### L23 与算法比较操作顺序
+
+1. 读L23，每个挑战关联一项自己已保存的失败实验，写“现象—证据—可能机制—尚不能排除的解释”；没有实际证据的列为待测假设。
+2. 为A3C/DDPG/TD3/PER/Rainbow各读本地论文的算法框与一张核心实验图，在 `study/reports/algorithm_comparison.md` 写目标、数据分布、稳定化措施和新增预算。TRPO/PPO/SAC也作为参照。
+3. 选PER时：在自己完成的DQN副本里新增按TD-error优先级抽样与importance权重；先在3条transition手算采样概率，α=0应退均匀；β=1时加权估计按定义纠正偏差；训练时只回传loss，不对采样概率反传。最后与同预算均匀buffer比较，记录额外时间。
+4. 选TD3时：在自己SAC衍生的确定性actor副本做双Q min、target policy smoothing、delayed actor update；先核对延迟计数、噪声clip/action bounds、target冻结；不要保留SAC熵项后仍称标准TD3。对照Spinning Up TD3逐项查差异。
+5. 两条实现选一条即可，另一个保留已阅读/未实现标记；未实现A3C/Rainbow不声称全部算法掌握到工程复现程度。课程核心与研究变体的深度在报告里区分清楚。
+
 <a id="project"></a>
 
 ## 最终项目：覆盖不足如何影响离线学习与在线适应
 
 使用已经完成的 HW5 与小环境，研究一个清晰问题：**在相同离线数据量下，数据覆盖和算法保守性怎样共同决定离线回报与少量在线微调收益？** 这条路线复用最多已有能力，避免把项目时间全部花在安装新 benchmark。
+
+### 项目逐步操作：将前面作业变成一个可复现研究结果
+
+#### 项目-01：先审查已有成果，选一个可完成的问题
+
+建立 `study/experiments/project/`，将已完成HW5的算法实现以明确版本/commit引用，避免复制整个sources/环境。列出“已通过小检查/已有baseline/缺数据/未测试”的四列；如果核心算法还没通过，就回到对应作业，而不是增加模型复杂度。
+
+复制现有proposal模板，填写：问题一句话、可证伪假设、主要因变量、对照组、固定条件、可能混杂、最大训练小时、磁盘上限。示例假设要同时写可能推翻它的结果。研究题不以“跑出CQL曲线”为终点。
+
+#### 项目-02：先造一个完整pilot，不铺全矩阵
+
+1. 只选medium、一个固定数据量、一份random与一份RND数据、DQN/CQL/IQL中两种算法、一个seed，跑完整采集→离线→短在线→评估→图。
+2. 输出数据/配置/代码SHA，确认同一份数据被各算法使用；检查离线step从不插入新transition；在线目标reward非零、actor评估正确。
+3. 测每次采集/1000updates/1000online steps/评估的walltime和磁盘增量；用实测估主矩阵预算。CPU遇到不可接受的耗时，先减少无必要绘图/并行任务，再缩研究范围并说明。
+4. 规定最低成功运行条件：finite指标、数据不泄漏、可重复输出图；它不是要求假设一定被支持。
+
+#### 项目-03：冻结数据与实验表
+
+在registry中逐行列任务ID、环境、采集方式、N、数据seed、算法、超参数、训练seed、online预算、输出目录、状态。示例主矩阵为2环境×2覆盖×3算法×3训练seed=36次；这些训练种子共享固定数据时只估计训练随机性，若要估采集随机性，另设多数据seed且明确新增预算。
+
+选择验证seed/环境调α或lr，保留测试seed；主矩阵前冻结值。把调参运行也计入成本。BC是额外基线时，写清它的模型容量/更新预算，不要只比较不可靠的离线DQN以制造收益。
+
+#### 项目-04：跑主实验，审查每条曲线再聚合
+
+每条完成后立刻登记退出状态、N、actual updates/online envsteps、日志路径与异常。保留负结果；NaN/crash单列实现失败，不悄悄替换成更好的seed。三seed都完成才画均值，未完成的运行不按0填补。
+
+同图只在共有的横轴范围比较；每seed先把iteration映射真实步数或直接读取online计数，再在相同网格做明确的插值。不要跨越缺失大段插值，不用均值曲线的最后一项混合不同实际预算。
+
+#### 项目-05：做能支持机制解释的消融
+
+1. 固定N比较random/RND覆盖，至少记录占用网格数/到达关键通道比例，而不是只用收集方法的名字当覆盖指标。
+2. 固定数据扫α，记录OOD与dataset动作Q及实际回报；“Q更保守”与“回报更高”的因果解释要对照其它配置。
+3. 固定离线起点做少量在线预算，x=0保留离线评估；观察同样新增步数下是否改善。换算法的同时换数据就无法单独归因。
+4. 对一项失败做最小复现，至少排除数据错误、评估策略错误和reward开关错误，再讨论理论限制。
+
+#### 项目-06：从新输出目录复现，不复制整个环境
+
+保存 `python -m pip freeze`、解释器路径、配置、代码diff/commit、数据SHA与绘图脚本；新建的是**实验输出目录**，不是venv/conda。选择一条主run，在同一个cs231n中从空输出开始重跑，确保不读旧checkpoint/buffer。比较离线起点、步数、图形生成流程；非确定性数值差异记录容差。
+
+只保留必要checkpoint和原始标量；视频少量采样，重复权重可删前先确认索引/图不依赖它。数据用一份只读冻结文件供多个算法引用，不复制36份。
+
+#### 项目-07：写报告并进行独立答辩
+
+按下方6–10页结构写，所有图注含样本单位、seeds、预算、环境/依赖版本；图表数字由脚本生成，能追到raw data。附一个从根目录开始的命令序列，清楚列出哪些脚本是自己创建的，哪些来自官方runner。
+
+答辩随机抽一个结论，依次展示数据来源、实现目标、对照、公平预算、统计局限和反证条件。研究假设被否定也可以完整通过；关键是结果能被复现且解释不超出证据。
 
 ### 第 1–2 天：冻结问题与协议
 
@@ -881,5 +1541,14 @@ L17–23 对应理论、推断、IRL、迁移与研究问题。下面的小实�
 5. 抽一篇没读过的相关论文，90 分钟内写出问题、方法、关键假设、实验缺口和可做的小复现。
 6. 在新环境上迁移一种算法，不通过读取参考实现直接完成第一次修改。
 7. 从全新实验目录重现最终项目主图；检查结论有没有依赖挑选种子、挑选 checkpoint 或不同预算。
+
+### 最后的执行检查：把“读完”换成四轮证据
+
+1. **第一轮，索引审查（30分钟）：** 打开进度表，每个已勾项目给出代码、配置、原始日志/图、报告四类路径。缺一项就写补做计划，不让“我记得跑过”代替证据。
+2. **第二轮，闭卷（约60分钟）：** 从BC/PG/DQN/SAC/PPO/MPC/CQL/IQL中随机抽三种，每种写目标、伪代码、shape、梯度边界与一次失败。对照报告纠正后，第二天重新写错的部分。
+3. **第三轮，修改（1–2天）：** 换一个规模相近的未用环境或数据质量条件，先写预期、补接口、做小检查，再跑单seed。记录哪些理解能迁移、哪些依赖调参记忆；不要先查参考实现再说独立迁移。
+4. **第四轮，复现与回访：** 按项目-06重跑主图；一周后抽HW2的GAE边界、HW3的DoubleQ例子、HW5的offline数据流各解释一次。说不清的回到对应编号步骤补，不重学已过的全部内容。
+
+掌握标准是独立实现、定位错误、解释数据/梯度、设计公平实验和迁移知识。文档给出训练路径与验收，不承诺仅依靠阅读就自动获得全部研究能力。
 
 五次作业报告、PPO 补充、进阶小实验、最终项目和这次答辩共同构成掌握证据。薄弱项进入下一轮针对性训练，不用重头听整门课。

@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-12-07T08:30:49.375950+00:00",
+  "checked_at_utc": "2026-12-09T09:24:12.225896+00:00",
   "resource_count": 67,
   "resource_bytes": 209643500,
   "homework_commit": "f401a13ce9139d633c1d242c2557ae29506a7e05",
@@ -24,7 +24,14 @@
     }
   ],
   "assignment_files_compared": 187,
-  "assignment_files_changed": [],
+  "assignment_files_changed": [
+    "hw1/cs285/infrastructure/utils.py",
+    "hw2/cs285/infrastructure/utils.py",
+    "hw3/cs285/infrastructure/utils.py",
+    "hw4/cs285/agents/model_based_agent.py",
+    "hw4/cs285/infrastructure/utils.py",
+    "hw5/cs285/infrastructure/utils.py"
+  ],
   "assignment_files_missing": [],
   "source_pdf_sha256": "63aed6a3dbad52eae410c996b31921a43af5b96ccc470e0993c5e6481b1c4ac6",
   "issues": [],

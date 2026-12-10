@@ -1,7 +1,7 @@
 {
   "markdown_files": 7,
-  "local_links": 120,
-  "commands_checked": 36,
+  "local_links": 140,
+  "commands_checked": 40,
   "issues": [],
   "scope": "Local file targets and Markdown anchors; explicit argparse flags and config/expert paths. No remote URL, dependency or training execution check."
 }

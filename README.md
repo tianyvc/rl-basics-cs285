@@ -16,7 +16,7 @@ python scripts/bootcamp.py
 python scripts/verify_resources.py
 ```
 
-入门实验不依赖 PyTorch。正式作业按指南创建 Python 3.10 独立环境，不能直接使用系统 Python 3.14 安装旧作业依赖。
+入门实验不依赖 PyTorch。正式作业直接复用现有 `cs231n` conda 环境（Python 3.10），不新建任何环境。按 [环境说明](LEARNING_GUIDE.md#environment) 使用统一启动器；不要执行官方旧 requirements 的整套降级。
 
 ```text
 README.md                         仓库入口
@@ -31,7 +31,7 @@ sources/                          只读学习资料
   course_overview.pdf             你最初提供的课程资源说明
   viz.pdf                         绘图 handout
 study/                            进度、笔记、报告、模板与实验记录
-scripts/                          资源维护、环境检查与入门实验
+scripts/                          统一作业启动、日志导出、环境检查与维护
 ```
 
 作业源码固定提交 `f401a13ce9139d633c1d242c2557ae29506a7e05`。HW2、HW4 完整题面已补齐；HW3 PDF 沿用 2022 内容，具体任务以源码快照的主 tex 引用范围为准。原始资料和补充题面内容保留，作业 TODO 未预填。正式训练尚未运行；具体核验范围见资源索引。

@@ -1,0 +1,918 @@
+{
+  "checked_at_utc": "2026-12-09T09:16:24.521673+00:00",
+  "interpreter": "/home/owl/miniconda3/envs/cs231n/bin/python",
+  "packages": {
+    "numpy": "2.2.5",
+    "torch": "2.14.1+cpu",
+    "torchvision": "0.29.2+cpu",
+    "gym": "0.25.2",
+    "mujoco": "2.2.2",
+    "tensorboardX": "2.6.4",
+    "tensorboard": null,
+    "matplotlib": "3.10.9",
+    "protobuf": "7.36.2",
+    "opencv-python-headless": null,
+    "pygame": "2.6.1",
+    "Box2D": "2.3.10",
+    "PyYAML": "6.0.3"
+  },
+  "runs": {
+    "mujoco": {
+      "checked_at_utc": "2026-12-09T09:16:13.012501+00:00",
+      "interpreter": "/home/owl/miniconda3/envs/cs231n/bin/python",
+      "python": "3.10.22 (main, Oct  1 2026, 20:14:04) [GCC 14.3.0]",
+      "checks": [
+        {
+          "name": "tensor_and_numpy_bridge",
+          "status": "ok",
+          "detail": {
+            "numpy": "2.2.5",
+            "torch": "2.14.1+cpu",
+            "cuda": false
+          }
+        },
+        {
+          "name": "CartPole-v0",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              4
+            ],
+            "action_space": "Discrete(2)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "Pendulum-v1",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              3
+            ],
+            "action_space": "Box(-2.0, 2.0, (1,), float32)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "tensorboardX_event_writer",
+          "status": "ok",
+          "detail": "TensorBoard event written; temporary output removed"
+        },
+        {
+          "name": "Ant-v4",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              27
+            ],
+            "action_space": "Box(-1.0, 1.0, (8,), float32)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "HalfCheetah-v4",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              17
+            ],
+            "action_space": "Box(-1.0, 1.0, (6,), float32)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "Hopper-v4",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              11
+            ],
+            "action_space": "Box(-1.0, 1.0, (3,), float32)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "Walker2d-v4",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              17
+            ],
+            "action_space": "Box(-1.0, 1.0, (6,), float32)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "InvertedPendulum-v4",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              4
+            ],
+            "action_space": "Box(-3.0, 3.0, (1,), float32)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "Humanoid-v4",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              376
+            ],
+            "action_space": "Box(-0.4, 0.4, (17,), float32)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "pip_check",
+          "status": "ok",
+          "detail": "No broken requirements found."
+        }
+      ],
+      "packages": {
+        "numpy": "2.2.5",
+        "torch": "2.14.1+cpu",
+        "torchvision": "0.29.2+cpu",
+        "gym": "0.25.2",
+        "mujoco": "2.2.2",
+        "tensorboardX": "2.6.4",
+        "tensorboard": null,
+        "matplotlib": "3.10.9",
+        "protobuf": "7.36.2",
+        "opencv-python-headless": null,
+        "pygame": "2.6.1",
+        "Box2D": "2.3.10",
+        "PyYAML": "6.0.3"
+      },
+      "scope": "Dependencies, tensors, env steps, logger, expert and supplied networks only; no student TODO implementation or learning-performance claim.",
+      "passed": true,
+      "diagnostics": "Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.\nPlease upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.\nSee the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/envs/registration.py:593: UserWarning: \u001b[33mWARN: The environment CartPole-v0 is out of date. You should consider upgrading to version `v1`.\u001b[0m\n  logger.warn(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/core.py:317: DeprecationWarning: \u001b[33mWARN: Initializing wrapper in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/wrappers/step_api_compatibility.py:39: DeprecationWarning: \u001b[33mWARN: Initializing environment in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation("
+    },
+    "box2d": {
+      "checked_at_utc": "2026-12-09T09:16:15.124738+00:00",
+      "interpreter": "/home/owl/miniconda3/envs/cs231n/bin/python",
+      "python": "3.10.22 (main, Oct  1 2026, 20:14:04) [GCC 14.3.0]",
+      "checks": [
+        {
+          "name": "tensor_and_numpy_bridge",
+          "status": "ok",
+          "detail": {
+            "numpy": "2.2.5",
+            "torch": "2.14.1+cpu",
+            "cuda": false
+          }
+        },
+        {
+          "name": "CartPole-v0",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              4
+            ],
+            "action_space": "Discrete(2)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "Pendulum-v1",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              3
+            ],
+            "action_space": "Box(-2.0, 2.0, (1,), float32)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "tensorboardX_event_writer",
+          "status": "ok",
+          "detail": "TensorBoard event written; temporary output removed"
+        },
+        {
+          "name": "LunarLander-v2",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              8
+            ],
+            "action_space": "Discrete(4)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "pip_check",
+          "status": "ok",
+          "detail": "No broken requirements found."
+        }
+      ],
+      "packages": {
+        "numpy": "2.2.5",
+        "torch": "2.14.1+cpu",
+        "torchvision": "0.29.2+cpu",
+        "gym": "0.25.2",
+        "mujoco": "2.2.2",
+        "tensorboardX": "2.6.4",
+        "tensorboard": null,
+        "matplotlib": "3.10.9",
+        "protobuf": "7.36.2",
+        "opencv-python-headless": null,
+        "pygame": "2.6.1",
+        "Box2D": "2.3.10",
+        "PyYAML": "6.0.3"
+      },
+      "scope": "Dependencies, tensors, env steps, logger, expert and supplied networks only; no student TODO implementation or learning-performance claim.",
+      "passed": true,
+      "diagnostics": "Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.\nPlease upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.\nSee the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/envs/registration.py:593: UserWarning: \u001b[33mWARN: The environment CartPole-v0 is out of date. You should consider upgrading to version `v1`.\u001b[0m\n  logger.warn(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/core.py:317: DeprecationWarning: \u001b[33mWARN: Initializing wrapper in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/wrappers/step_api_compatibility.py:39: DeprecationWarning: \u001b[33mWARN: Initializing environment in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation(\n<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute\n<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute\n<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type swigvarlink has no __module__ attribute"
+    },
+    "hw1": {
+      "checked_at_utc": "2026-12-09T09:16:16.620614+00:00",
+      "interpreter": "/home/owl/miniconda3/envs/cs231n/bin/python",
+      "python": "3.10.22 (main, Oct  1 2026, 20:14:04) [GCC 14.3.0]",
+      "checks": [
+        {
+          "name": "tensor_and_numpy_bridge",
+          "status": "ok",
+          "detail": {
+            "numpy": "2.2.5",
+            "torch": "2.14.1+cpu",
+            "cuda": false
+          }
+        },
+        {
+          "name": "CartPole-v0",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              4
+            ],
+            "action_space": "Discrete(2)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "Pendulum-v1",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              3
+            ],
+            "action_space": "Box(-2.0, 2.0, (1,), float32)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "tensorboardX_event_writer",
+          "status": "ok",
+          "detail": "TensorBoard event written; temporary output removed"
+        },
+        {
+          "name": "homework_import_path",
+          "status": "ok",
+          "detail": "/home/owl/cs285/assignments/hw1/cs285"
+        },
+        {
+          "name": "HW1_expert_and_demonstrations",
+          "status": "ok",
+          "detail": {
+            "trajectories": 2,
+            "batch_action_shape": [
+              4,
+              8
+            ]
+          }
+        },
+        {
+          "name": "pip_check",
+          "status": "ok",
+          "detail": "No broken requirements found."
+        }
+      ],
+      "packages": {
+        "numpy": "2.2.5",
+        "torch": "2.14.1+cpu",
+        "torchvision": "0.29.2+cpu",
+        "gym": "0.25.2",
+        "mujoco": "2.2.2",
+        "tensorboardX": "2.6.4",
+        "tensorboard": null,
+        "matplotlib": "3.10.9",
+        "protobuf": "7.36.2",
+        "opencv-python-headless": null,
+        "pygame": "2.6.1",
+        "Box2D": "2.3.10",
+        "PyYAML": "6.0.3"
+      },
+      "scope": "Dependencies, tensors, env steps, logger, expert and supplied networks only; no student TODO implementation or learning-performance claim.",
+      "passed": true,
+      "diagnostics": "Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.\nPlease upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.\nSee the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/envs/registration.py:593: UserWarning: \u001b[33mWARN: The environment CartPole-v0 is out of date. You should consider upgrading to version `v1`.\u001b[0m\n  logger.warn(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/core.py:317: DeprecationWarning: \u001b[33mWARN: Initializing wrapper in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/wrappers/step_api_compatibility.py:39: DeprecationWarning: \u001b[33mWARN: Initializing environment in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation(\n/home/owl/cs285/scripts/env_doctor.py:144: DeprecationWarning: numpy.core.numeric is deprecated and has been renamed to numpy._core.numeric. The numpy._core namespace contains private NumPy internals and its use is discouraged, as NumPy internals can change without warning in any release. In practice, most real-world usage of numpy.core is to access functionality in the public NumPy API. If that is the case, use the public NumPy API. If not, you are using NumPy internals. If you would still like to access an internal attribute, use numpy._core.numeric._frombuffer.\n  paths = pickle.load(handle)"
+    },
+    "hw2": {
+      "checked_at_utc": "2026-12-09T09:16:18.044513+00:00",
+      "interpreter": "/home/owl/miniconda3/envs/cs231n/bin/python",
+      "python": "3.10.22 (main, Oct  1 2026, 20:14:04) [GCC 14.3.0]",
+      "checks": [
+        {
+          "name": "tensor_and_numpy_bridge",
+          "status": "ok",
+          "detail": {
+            "numpy": "2.2.5",
+            "torch": "2.14.1+cpu",
+            "cuda": false
+          }
+        },
+        {
+          "name": "CartPole-v0",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              4
+            ],
+            "action_space": "Discrete(2)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "Pendulum-v1",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              3
+            ],
+            "action_space": "Box(-2.0, 2.0, (1,), float32)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "tensorboardX_event_writer",
+          "status": "ok",
+          "detail": "TensorBoard event written; temporary output removed"
+        },
+        {
+          "name": "homework_import_path",
+          "status": "ok",
+          "detail": "/home/owl/cs285/assignments/hw2/cs285"
+        },
+        {
+          "name": "pip_check",
+          "status": "ok",
+          "detail": "No broken requirements found."
+        }
+      ],
+      "packages": {
+        "numpy": "2.2.5",
+        "torch": "2.14.1+cpu",
+        "torchvision": "0.29.2+cpu",
+        "gym": "0.25.2",
+        "mujoco": "2.2.2",
+        "tensorboardX": "2.6.4",
+        "tensorboard": null,
+        "matplotlib": "3.10.9",
+        "protobuf": "7.36.2",
+        "opencv-python-headless": null,
+        "pygame": "2.6.1",
+        "Box2D": "2.3.10",
+        "PyYAML": "6.0.3"
+      },
+      "scope": "Dependencies, tensors, env steps, logger, expert and supplied networks only; no student TODO implementation or learning-performance claim.",
+      "passed": true,
+      "diagnostics": "Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.\nPlease upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.\nSee the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/envs/registration.py:593: UserWarning: \u001b[33mWARN: The environment CartPole-v0 is out of date. You should consider upgrading to version `v1`.\u001b[0m\n  logger.warn(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/core.py:317: DeprecationWarning: \u001b[33mWARN: Initializing wrapper in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/wrappers/step_api_compatibility.py:39: DeprecationWarning: \u001b[33mWARN: Initializing environment in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation("
+    },
+    "hw3": {
+      "checked_at_utc": "2026-12-09T09:16:19.393670+00:00",
+      "interpreter": "/home/owl/miniconda3/envs/cs231n/bin/python",
+      "python": "3.10.22 (main, Oct  1 2026, 20:14:04) [GCC 14.3.0]",
+      "checks": [
+        {
+          "name": "tensor_and_numpy_bridge",
+          "status": "ok",
+          "detail": {
+            "numpy": "2.2.5",
+            "torch": "2.14.1+cpu",
+            "cuda": false
+          }
+        },
+        {
+          "name": "CartPole-v0",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              4
+            ],
+            "action_space": "Discrete(2)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "Pendulum-v1",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              3
+            ],
+            "action_space": "Box(-2.0, 2.0, (1,), float32)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "tensorboardX_event_writer",
+          "status": "ok",
+          "detail": "TensorBoard event written; temporary output removed"
+        },
+        {
+          "name": "homework_import_path",
+          "status": "ok",
+          "detail": "/home/owl/cs285/assignments/hw3/cs285"
+        },
+        {
+          "name": "HW3_supplied_networks",
+          "status": "ok",
+          "detail": "Supplied tanh distribution, log_prob, critic and action-path autograd passed"
+        },
+        {
+          "name": "pip_check",
+          "status": "ok",
+          "detail": "No broken requirements found."
+        }
+      ],
+      "packages": {
+        "numpy": "2.2.5",
+        "torch": "2.14.1+cpu",
+        "torchvision": "0.29.2+cpu",
+        "gym": "0.25.2",
+        "mujoco": "2.2.2",
+        "tensorboardX": "2.6.4",
+        "tensorboard": null,
+        "matplotlib": "3.10.9",
+        "protobuf": "7.36.2",
+        "opencv-python-headless": null,
+        "pygame": "2.6.1",
+        "Box2D": "2.3.10",
+        "PyYAML": "6.0.3"
+      },
+      "scope": "Dependencies, tensors, env steps, logger, expert and supplied networks only; no student TODO implementation or learning-performance claim.",
+      "passed": true,
+      "diagnostics": "Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.\nPlease upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.\nSee the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/envs/registration.py:593: UserWarning: \u001b[33mWARN: The environment CartPole-v0 is out of date. You should consider upgrading to version `v1`.\u001b[0m\n  logger.warn(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/core.py:317: DeprecationWarning: \u001b[33mWARN: Initializing wrapper in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/wrappers/step_api_compatibility.py:39: DeprecationWarning: \u001b[33mWARN: Initializing environment in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation("
+    },
+    "hw4": {
+      "checked_at_utc": "2026-12-09T09:16:20.742876+00:00",
+      "interpreter": "/home/owl/miniconda3/envs/cs231n/bin/python",
+      "python": "3.10.22 (main, Oct  1 2026, 20:14:04) [GCC 14.3.0]",
+      "checks": [
+        {
+          "name": "tensor_and_numpy_bridge",
+          "status": "ok",
+          "detail": {
+            "numpy": "2.2.5",
+            "torch": "2.14.1+cpu",
+            "cuda": false
+          }
+        },
+        {
+          "name": "CartPole-v0",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              4
+            ],
+            "action_space": "Discrete(2)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "Pendulum-v1",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              3
+            ],
+            "action_space": "Box(-2.0, 2.0, (1,), float32)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "tensorboardX_event_writer",
+          "status": "ok",
+          "detail": "TensorBoard event written; temporary output removed"
+        },
+        {
+          "name": "homework_import_path",
+          "status": "ok",
+          "detail": "/home/owl/cs285/assignments/hw4/cs285"
+        },
+        {
+          "name": "HW4_model_module",
+          "status": "ok",
+          "detail": "Model module imports; CEM TODO still unimplemented"
+        },
+        {
+          "name": "obstacles-cs285-v0",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              4
+            ],
+            "action_space": "Box(-0.99, 0.99, (2,), float32)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "reacher-cs285-v0",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              20
+            ],
+            "action_space": "Box(-1.0, 1.0, (7,), float32)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "cheetah-cs285-v0",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              21
+            ],
+            "action_space": "Box(-1.0, 1.0, (6,), float32)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "pip_check",
+          "status": "ok",
+          "detail": "No broken requirements found."
+        }
+      ],
+      "packages": {
+        "numpy": "2.2.5",
+        "torch": "2.14.1+cpu",
+        "torchvision": "0.29.2+cpu",
+        "gym": "0.25.2",
+        "mujoco": "2.2.2",
+        "tensorboardX": "2.6.4",
+        "tensorboard": null,
+        "matplotlib": "3.10.9",
+        "protobuf": "7.36.2",
+        "opencv-python-headless": null,
+        "pygame": "2.6.1",
+        "Box2D": "2.3.10",
+        "PyYAML": "6.0.3"
+      },
+      "scope": "Dependencies, tensors, env steps, logger, expert and supplied networks only; no student TODO implementation or learning-performance claim.",
+      "passed": true,
+      "diagnostics": "Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.\nPlease upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.\nSee the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/envs/registration.py:593: UserWarning: \u001b[33mWARN: The environment CartPole-v0 is out of date. You should consider upgrading to version `v1`.\u001b[0m\n  logger.warn(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/core.py:317: DeprecationWarning: \u001b[33mWARN: Initializing wrapper in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/wrappers/step_api_compatibility.py:39: DeprecationWarning: \u001b[33mWARN: Initializing environment in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/spaces/box.py:128: UserWarning: \u001b[33mWARN: Box bound precision lowered by casting to float32\u001b[0m\n  logger.warn(f\"Box bound precision lowered by casting to {self.dtype}\")\nFontconfig warning: We will not regenerate the cache because some cache files were generated by a newer version (0x2012003) of Fontconfig. Please regenerate the cache with the latest version of Fontconfig to avoid any unexpected behavior. (current version: 0x2012002)\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/core.py:317: DeprecationWarning: \u001b[33mWARN: Initializing wrapper in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/wrappers/step_api_compatibility.py:39: DeprecationWarning: \u001b[33mWARN: Initializing environment in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:190: UserWarning: \u001b[33mWARN: Future gym versions will require that `Env.reset` can be passed `return_info` to return information from the environment resetting.\u001b[0m\n  logger.warn(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:195: UserWarning: \u001b[33mWARN: Future gym versions will require that `Env.reset` can be passed `options` to allow the environment initialisation to be passed additional information.\u001b[0m\n  logger.warn(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:141: UserWarning: \u001b[33mWARN: The obs returned by the `reset()` method was expecting numpy array dtype to be float32, actual type: float64\u001b[0m\n  logger.warn(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:165: UserWarning: \u001b[33mWARN: The obs returned by the `reset()` method is not within the observation space.\u001b[0m\n  logger.warn(f\"{pre} is not within the observation space.\")\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:227: DeprecationWarning: \u001b[33mWARN: Core environment is written in old step API which returns one bool instead of two. It is recommended to rewrite the environment with new step API. \u001b[0m\n  logger.deprecation(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:234: UserWarning: \u001b[33mWARN: Expects `done` signal to be a boolean, actual type: <class 'numpy.float64'>\u001b[0m\n  logger.warn(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:141: UserWarning: \u001b[33mWARN: The obs returned by the `step()` method was expecting numpy array dtype to be float32, actual type: float64\u001b[0m\n  logger.warn(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:165: UserWarning: \u001b[33mWARN: The obs returned by the `step()` method is not within the observation space.\u001b[0m\n  logger.warn(f\"{pre} is not within the observation space.\")\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/utils/seeding.py:53: DeprecationWarning: \u001b[33mWARN: Function `rng.randn(*size)` is marked as deprecated and will be removed in the future. Please use `rng.standard_normal(size)` instead.\u001b[0m\n  deprecation("
+    },
+    "hw5": {
+      "checked_at_utc": "2026-12-09T09:16:22.829803+00:00",
+      "interpreter": "/home/owl/miniconda3/envs/cs231n/bin/python",
+      "python": "3.10.22 (main, Oct  1 2026, 20:14:04) [GCC 14.3.0]",
+      "checks": [
+        {
+          "name": "tensor_and_numpy_bridge",
+          "status": "ok",
+          "detail": {
+            "numpy": "2.2.5",
+            "torch": "2.14.1+cpu",
+            "cuda": false
+          }
+        },
+        {
+          "name": "CartPole-v0",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              4
+            ],
+            "action_space": "Discrete(2)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "Pendulum-v1",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              3
+            ],
+            "action_space": "Box(-2.0, 2.0, (1,), float32)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "tensorboardX_event_writer",
+          "status": "ok",
+          "detail": "TensorBoard event written; temporary output removed"
+        },
+        {
+          "name": "homework_import_path",
+          "status": "ok",
+          "detail": "/home/owl/cs285/assignments/hw5/cs285"
+        },
+        {
+          "name": "HW5_registration",
+          "status": "ok",
+          "detail": "Pointmass registration imported"
+        },
+        {
+          "name": "PointmassEasy-v0",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              2
+            ],
+            "action_space": "Discrete(5)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "PointmassMedium-v0",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              2
+            ],
+            "action_space": "Discrete(5)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "PointmassHard-v0",
+          "status": "ok",
+          "detail": {
+            "observation_shape": [
+              2
+            ],
+            "action_space": "Discrete(5)",
+            "steps": 5
+          }
+        },
+        {
+          "name": "pip_check",
+          "status": "ok",
+          "detail": "No broken requirements found."
+        }
+      ],
+      "packages": {
+        "numpy": "2.2.5",
+        "torch": "2.14.1+cpu",
+        "torchvision": "0.29.2+cpu",
+        "gym": "0.25.2",
+        "mujoco": "2.2.2",
+        "tensorboardX": "2.6.4",
+        "tensorboard": null,
+        "matplotlib": "3.10.9",
+        "protobuf": "7.36.2",
+        "opencv-python-headless": null,
+        "pygame": "2.6.1",
+        "Box2D": "2.3.10",
+        "PyYAML": "6.0.3"
+      },
+      "scope": "Dependencies, tensors, env steps, logger, expert and supplied networks only; no student TODO implementation or learning-performance claim.",
+      "passed": true,
+      "diagnostics": "Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.\nPlease upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.\nSee the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/envs/registration.py:593: UserWarning: \u001b[33mWARN: The environment CartPole-v0 is out of date. You should consider upgrading to version `v1`.\u001b[0m\n  logger.warn(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/core.py:317: DeprecationWarning: \u001b[33mWARN: Initializing wrapper in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/wrappers/step_api_compatibility.py:39: DeprecationWarning: \u001b[33mWARN: Initializing environment in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/spaces/box.py:128: UserWarning: \u001b[33mWARN: Box bound precision lowered by casting to float64\u001b[0m\n  logger.warn(f\"Box bound precision lowered by casting to {self.dtype}\")\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/core.py:317: DeprecationWarning: \u001b[33mWARN: Initializing wrapper in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/wrappers/step_api_compatibility.py:39: DeprecationWarning: \u001b[33mWARN: Initializing environment in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.\u001b[0m\n  deprecation(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:190: UserWarning: \u001b[33mWARN: Future gym versions will require that `Env.reset` can be passed `return_info` to return information from the environment resetting.\u001b[0m\n  logger.warn(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:195: UserWarning: \u001b[33mWARN: Future gym versions will require that `Env.reset` can be passed `options` to allow the environment initialisation to be passed additional information.\u001b[0m\n  logger.warn(\n/home/owl/miniconda3/envs/cs231n/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:227: DeprecationWarning: \u001b[33mWARN: Core environment is written in old step API which returns one bool instead of two. It is recommended to rewrite the environment with new step API. \u001b[0m\n  logger.deprecation("
+    }
+  },
+  "passed": true,
+  "scope": "All-stage dependency, tensor and environment smoke checks; not official TODO or training verification.",
+  "cli_help": [
+    {
+      "runner": "hw1",
+      "returncode": 0,
+      "help_ok": true,
+      "error": ""
+    },
+    {
+      "runner": "hw2",
+      "returncode": 0,
+      "help_ok": true,
+      "error": ""
+    },
+    {
+      "runner": "dqn",
+      "returncode": 0,
+      "help_ok": true,
+      "error": ""
+    },
+    {
+      "runner": "sac",
+      "returncode": 0,
+      "help_ok": true,
+      "error": ""
+    },
+    {
+      "runner": "hw4",
+      "returncode": 1,
+      "help_ok": false,
+      "error": " support NumPy 2.0 amongst other critical functionality.\nPlease upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.\nSee the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.\nTraceback (most recent call last):\n  File \"/home/owl/cs285/scripts/run_homework.py\", line 46, in <module>\n    main()\n  File \"/home/owl/cs285/scripts/run_homework.py\", line 42, in main\n    runpy.run_path(str(script), run_name='__main__')\n  File \"/home/owl/miniconda3/envs/cs231n/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/home/owl/miniconda3/envs/cs231n/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/home/owl/miniconda3/envs/cs231n/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"cs285/scripts/run_hw4.py\", line 9, in <module>\n    from cs285.agents.soft_actor_critic import SoftActorCritic\n  File \"/home/owl/cs285/assignments/hw4/cs285/agents/soft_actor_critic.py\", line 1, in <module>\n    raise NotImplementedError(\"Copy in your SAC implementation from HW3 to proceed. A reference implementation will be released after the end of the HW3 late deadline.\")\nNotImplementedError: Copy in your SAC implementation from HW3 to proceed. A reference implementation will be released after the end of the HW3 late deadline.\n",
+      "expected_student_prerequisite": "Replace HW4 SAC placeholder with the learner you complete in HW3 before launching HW4."
+    },
+    {
+      "runner": "explore",
+      "returncode": 0,
+      "help_ok": true,
+      "error": ""
+    },
+    {
+      "runner": "offline",
+      "returncode": 0,
+      "help_ok": true,
+      "error": ""
+    },
+    {
+      "runner": "finetune",
+      "returncode": 0,
+      "help_ok": true,
+      "error": ""
+    }
+  ],
+  "configs_checked": [
+    {
+      "homework": 3,
+      "path": "experiments/sac/humanoid.yaml",
+      "ok": true
+    },
+    {
+      "homework": 3,
+      "path": "experiments/sac/halfcheetah_reinforce1.yaml",
+      "ok": true
+    },
+    {
+      "homework": 3,
+      "path": "experiments/sac/sanity_pendulum.yaml",
+      "ok": true
+    },
+    {
+      "homework": 3,
+      "path": "experiments/sac/sanity_invertedpendulum_reparametrize.yaml",
+      "ok": true
+    },
+    {
+      "homework": 3,
+      "path": "experiments/sac/halfcheetah_doubleq.yaml",
+      "ok": true
+    },
+    {
+      "homework": 3,
+      "path": "experiments/sac/halfcheetah_clipq.yaml",
+      "ok": true
+    },
+    {
+      "homework": 3,
+      "path": "experiments/sac/sanity_invertedpendulum_reinforce.yaml",
+      "ok": true
+    },
+    {
+      "homework": 3,
+      "path": "experiments/sac/halfcheetah_reinforce10.yaml",
+      "ok": true
+    },
+    {
+      "homework": 3,
+      "path": "experiments/sac/halfcheetah_reparametrize.yaml",
+      "ok": true
+    },
+    {
+      "homework": 3,
+      "path": "experiments/sac/hopper.yaml",
+      "ok": true
+    },
+    {
+      "homework": 3,
+      "path": "experiments/sac/hopper_doubleq.yaml",
+      "ok": true
+    },
+    {
+      "homework": 3,
+      "path": "experiments/sac/hopper_clipq.yaml",
+      "ok": true
+    },
+    {
+      "homework": 3,
+      "path": "experiments/dqn/lunarlander.yaml",
+      "ok": true
+    },
+    {
+      "homework": 3,
+      "path": "experiments/dqn/lunarlander_doubleq.yaml",
+      "ok": true
+    },
+    {
+      "homework": 3,
+      "path": "experiments/dqn/cartpole.yaml",
+      "ok": true
+    },
+    {
+      "homework": 3,
+      "path": "experiments/dqn/mspacman.yaml",
+      "ok": true
+    },
+    {
+      "homework": 5,
+      "path": "experiments/exploration/pointmass_hard_rnd.yaml",
+      "ok": true
+    },
+    {
+      "homework": 5,
+      "path": "experiments/exploration/pointmass_easy_random.yaml",
+      "ok": true
+    },
+    {
+      "homework": 5,
+      "path": "experiments/exploration/pointmass_medium_rnd.yaml",
+      "ok": true
+    },
+    {
+      "homework": 5,
+      "path": "experiments/exploration/pointmass_hard_random.yaml",
+      "ok": true
+    },
+    {
+      "homework": 5,
+      "path": "experiments/exploration/pointmass_easy_rnd.yaml",
+      "ok": true
+    },
+    {
+      "homework": 5,
+      "path": "experiments/exploration/pointmass_medium_random.yaml",
+      "ok": true
+    },
+    {
+      "homework": 5,
+      "path": "experiments/finetuning/pointmass_hard_cql_finetune.yaml",
+      "ok": true
+    },
+    {
+      "homework": 5,
+      "path": "experiments/offline/pointmass_easy_dqn.yaml",
+      "ok": true
+    },
+    {
+      "homework": 5,
+      "path": "experiments/offline/pointmass_medium_cql.yaml",
+      "ok": true
+    },
+    {
+      "homework": 5,
+      "path": "experiments/offline/pointmass_hard_cql.yaml",
+      "ok": true
+    },
+    {
+      "homework": 5,
+      "path": "experiments/offline/pointmass_easy_cql.yaml",
+      "ok": true
+    },
+    {
+      "homework": 5,
+      "path": "experiments/offline/pointmass_hard_iql.yaml",
+      "ok": true
+    },
+    {
+      "homework": 5,
+      "path": "experiments/offline/pointmass_medium_dqn.yaml",
+      "ok": true
+    },
+    {
+      "homework": 5,
+      "path": "experiments/offline/pointmass_hard_dqn.yaml",
+      "ok": true
+    },
+    {
+      "homework": 5,
+      "path": "experiments/offline/pointmass_hard_awac.yaml",
+      "ok": true
+    },
+    {
+      "homework": 5,
+      "path": "experiments/offline/pointmass_medium_iql.yaml",
+      "ok": true
+    }
+  ],
+  "preexisting_core_versions": {
+    "numpy": "2.2.5",
+    "torch": "2.14.1+cpu",
+    "torchvision": "0.29.2+cpu",
+    "matplotlib": "3.10.9",
+    "scipy": "1.15.3",
+    "Pillow": "12.3.0",
+    "setuptools": "84.0.0",
+    "pip": "26.2.2",
+    "gym": null,
+    "mujoco": null
+  },
+  "storage_notes": {
+    "new_environment_created": false,
+    "temporary_venv_deleted": true,
+    "temporary_venv_approx_MiB": 38,
+    "initial_pip_cache_cleared_MB": 248.2,
+    "additional_packages_approx_MiB": 74.2,
+    "opencv_removed": true,
+    "training_video_path_tested": false
+  },
+  "source_edits": [
+    "five utils.py files: move cv2 import into render branch",
+    "HW4 ModelBasedAgent CEM placeholder: add pass to make starter parseable"
+  ],
+  "training_executed": false
+}

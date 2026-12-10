@@ -6,7 +6,6 @@ Functions to edit:
 """
 
 from collections import OrderedDict
-import cv2
 import numpy as np
 import time
 
@@ -26,6 +25,7 @@ def sample_trajectory(env, policy, max_path_length, render=False):
 
         # render image of the simulated env
         if render:
+            import cv2  # Optional dependency: needed only for video frames.
             if hasattr(env, 'sim'):
                 img = env.sim.render(camera_name='track', height=500, width=500)[::-1]
             else:
