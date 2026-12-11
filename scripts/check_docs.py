@@ -29,7 +29,9 @@ def main():
     docs += sorted((ROOT / 'study').rglob('*.md'))
     issues, links, command_count = [], 0, 0
     for doc in docs:
-        for _, url in re.findall(r'\[([^\]]*)\]\(([^\s)]+)\)', doc.read_text()):
+        # Python indexing/calls inside examples can resemble Markdown links.
+        prose = re.sub(r'```.*?```', '', doc.read_text(), flags=re.S)
+        for _, url in re.findall(r'\[([^\]]*)\]\(([^\s)]+)\)', prose):
             if url.startswith(('https:', 'http:', 'mailto:')):
                 continue
             links += 1

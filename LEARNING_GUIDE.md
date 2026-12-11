@@ -234,7 +234,7 @@ python -m pip freeze > study/experiments/cs231n_environment.txt
 
 ### 统一 shape 与更新循环
 
-记号：批量大小 B、观测维度 O、连续动作维度 A、critic 数 K；γ 是折扣；公式中的 `terminal` 表示 MDP 真终止，实际 starter 的同名变量必须另查语义。以下是实现检查材料，不是官方作业完整答案。
+记号：批量大小 B、观测维度 O、连续动作维度 A、critic 数 K；γ 是折扣；公式中的 `terminal` 表示 MDP 真终止，实际 starter 的同名变量必须另查语义。以下公式与参考实现相互对应；代码需由你在作业副本中自行实现。
 
 | 对象 | 推荐 shape | 典型错误 |
 |---|---|---|
@@ -266,6 +266,18 @@ tensorboard --logdir data --host 127.0.0.1
 
 资源复核用 `python scripts/verify_resources.py`；文档复核用 `python scripts/check_docs.py`。`prepare_homework.py` 只创建不存在的副本，不覆盖学习成果。恢复网络资源可用 `fetch_resources.py --only <id片段>`；人工导入的网盘题面需要保留原件。不要删除自己的作业副本来“更新”。
 
+### 如何使用本版参考实现
+
+2026-12-11新增：每个需编程的执行单元后面都有可展开的“参考实现与解释”。**先自己写几行，再展开对照，读懂后关闭代码重新实现，最后跑检查**。所有参考都在本文；本次不替你填写 `assignments/`、不改你已经写的练习和进度。现有环境仍为cs231n，不创建环境、不下载新依赖。
+
+参考块先标明**文件、类/函数、原占位代码、替换范围**。标“完整方法”时用它替换整个同名方法（包括原来的raise/return），代码块为了阅读从def顶格展示，放回类内时整体缩进4空格，不能留两个同名方法；标“局部片段”时按注释放到各自原TODO处，不是把整块顺序粘进一个位置。已有import由原文件提供，额外需要的import会明确列出。新增自学脚本是待你创建的文件，所以用普通路径描述，不假装链接已存在。
+
+代码中除明确标出的选做未实现分支/视频分支以外，参考算法主体不以 `...` 省略。确定性BC、SAC actor的mean-Q、RND bonus形式、AWAC权重裁剪等约定已逐条解释；这些是可学习、可核对的实现选择，不是唯一正确写法，也不是跑出题面分数的保证。正式实验仍按原矩阵完成；短数值检查不能替代多种子曲线。
+
+你当前到 **[HW1-03](#hw1-03)**：先只做该处三个策略方法和固定批检查；MSE下降、单/批shape正确后再看HW1-04采样，不用一次读完后面答案。检查失败先核对参考给出的输入/输出/梯度，而不是继续往下复制。
+
+**本版代码核验（2026-12-11）：** 58组参考代码均已做Python语法检查。主要完整方法从本文原样提取到临时作业副本，实际检查了HW1固定批过拟合/轨迹边界、HW2回报与GAE及离散/连续更新、DQN目标与同步、SAC两种梯度及多critic、MPC/CEM/模型rollout、五种HW5 learner与离线转在线计数。PPO的离散/连续单轮更新、LQR/IRL/soft Bellman、VAE、DT mask/三种序列基线、监督元学习和PER/TD3等小核也做了对应检查。局部runner片段仍需你按标注位置接入并执行各阶段的短流程；这些检查不代表正式作业长训练达到题面分数。你的`assignments/`和`study/`文件未被改动，也没有新建环境。
+
 ### 怎样把本文当成 notebook 使用
 
 每个“HWn-xx”是一个执行单元：先读指定材料/函数，在笔记写输入输出，再只改那一处，做数值/shape/梯度小检查，通过才进入下一步。不要从章末的完整训练命令直接起跑；当前 starter 大量 TODO 本来就会报错。
@@ -275,7 +287,7 @@ tensorboard --logdir data --host 127.0.0.1
 - 你自己的单文件检查可用下面的开头选择作业，随后继续写相应断言；把1改为2/3/4/5，每个作业单独启动新Python进程。它不安装任何包、不创建环境。
 
 ```python
-# 放在 study/experiments/hw1_checks.py 的开头，后续检查由你完成。
+# 放在 study/experiments/hw1_checks.py 的开头，后续按该阶段参考检查逐项实现。
 import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
@@ -321,6 +333,8 @@ python scripts/export_scalars.py --logdir assignments/hw1/data --output study/ex
 
 以下按顺序推进，每次只解决一个检查点。步骤里的 `cs285/...` 都相对 `assignments/hw1/`；命令始终在仓库根执行。建议把每步的输出和解释追加到 `study/notes/hw1.md`，最终整理为 `study/reports/hw1.md`。
 
+<a id="hw1-01"></a>
+
 #### HW1-01：先确认任务和已有数据，暂时不训练
 
 1. 打开 [题面](assignments/hw1/handout.pdf)，顺读第 1–4 节；在笔记中列出理论、BC 两环境、超参数消融、DAgger 曲线四类交付物。
@@ -331,6 +345,38 @@ python scripts/export_scalars.py --logdir assignments/hw1/data --output study/ex
 6. 记录实际 observation/action 维度。加载专家后，输出其单状态与批量状态的动作 shape，验证维度匹配。专家内部有观测裁剪/补齐逻辑，不能据此忽略自己策略的输入维度。
 
 **继续条件：** 你能解释 `observation/action/reward/next_observation/terminal/image_obs` 六项分别保存什么，能区分一条轨迹长度 T 与一个训练 batch 大小 B。启动检查先运行 `python scripts/run_homework.py hw1 -- --help`；出现缺依赖先处理环境，暂不调学习率。
+
+
+<details>
+<summary>参考实现 hw1_data：只读检查：把 pkl 里的内容打印出来</summary>
+
+**改哪里：** `study/experiments/hw1_checks.py`（你新建）。在前面“选择作业1、初始化ptu”的检查脚本开头之后添加。
+
+<!-- reference:hw1_data -->
+```python
+import pickle
+import numpy as np
+from cs285.policies.loaded_gaussian_policy import LoadedGaussianPolicy
+with open('cs285/expert_data/expert_data_Ant-v4.pkl', 'rb') as f:
+    paths = pickle.load(f)
+print('轨迹数:', len(paths))
+for key, value in paths[0].items():
+    print(key, np.asarray(value).shape, np.asarray(value).dtype)
+expert = LoadedGaussianPolicy('cs285/policies/experts/Ant.pkl')
+obs = paths[0]['observation'][:4]
+labels = expert.get_action(obs)
+assert labels.shape == paths[0]['action'][:4].shape
+print('批量专家动作:', labels.shape)
+print('总步数:', sum(len(p['reward']) for p in paths))
+```
+
+**为什么这样写：** pickle里是轨迹列表，列表中的每个字典是一条episode；切[:4]是在时间/样本维取四个状态，不是取四个观测特征。专家输出动作只是标签，还没有调用环境step。
+
+**怎样验证：** 运行检查脚本，逐个解释输出shape；确认labels为[4,8]。
+
+</details>
+
+<a id="hw1-02"></a>
 
 #### HW1-02：沿一条数据流读代码
 
@@ -348,6 +394,8 @@ python scripts/export_scalars.py --logdir assignments/hw1/data --output study/ex
 
 **本版本额外缺口：** `MLPPolicySL` 没有自己的 `get_action`，父类只会抛 `NotImplementedError`。所以只补 forward/update 仍无法评估。你需要在该策略类中增加 get_action，并明确其输出保留 batch 维：单个状态输入 `[O]`，输出 `[1,A]`；批量输入 `[B,O]`，输出 `[B,A]`。不要修改抽象 `BasePolicy` 为所有策略提供错误的默认行为，也不要去实现专家的 update。
 
+<a id="hw1-03"></a>
+
 #### HW1-03：先实现策略接口，再做张量验证
 
 1. 在 `MLPPolicySL.forward` 选择一种与采样一致的返回契约。推荐先返回动作均值张量并用 MSE 完成确定性 BC；若返回 Distribution，则 update 和 get_action 都显式使用它。笔记写明你的选择，不要一处当 tensor、另一处当 Distribution。
@@ -358,7 +406,95 @@ python scripts/export_scalars.py --logdir assignments/hw1/data --output study/ex
 6. 固定 32 个随机观测及线性标签，连续更新 200–500 次。记录起点/终点 loss 和参数最大变化；要求最终 loss 明显低于起点、所有梯度和输出有限。再用一个真实专家小批次重复。不要求拟合随机噪声的验证集。
 7. 验证 `get_action` 不留下计算图；相同输入在确定性策略下输出相同值。若使用随机策略，记录该行为与种子。
 
-把这些检查保存成你自己的 `study/experiments/hw1_checks.py`。**它是你按步骤创建的练习文件，目前没有预填答案。** 失败时先查输入转换、broadcast、loss 符号、optimizer 参数；不要立刻上完整 Ant 训练。
+把这些检查保存成你自己的 `study/experiments/hw1_checks.py`。**它是你按步骤创建的练习文件，下方给出可对照的检查代码。** 失败时先查输入转换、broadcast、loss 符号、optimizer 参数；不要立刻上完整 Ant 训练。
+
+
+<details>
+<summary>参考实现 hw1_policy：完整方法：先选确定性均值 BC，避免同时调两种接口</summary>
+
+**改哪里：** [assignments/hw1/cs285/policies/MLP_policy.py](assignments/hw1/cs285/policies/MLP_policy.py)。MLPPolicySL.forward 的 raise NotImplementedError；同类新增 get_action；完整替换 update（含 loss=TODO）。
+
+<!-- reference:hw1_policy -->
+```python
+def forward(self, observation):
+    return self.mean_net(observation)          # [B,O] -> [B,A]
+
+@torch.no_grad()
+def get_action(self, obs):
+    obs = np.asarray(obs, dtype=np.float32)
+    if obs.ndim == 1:
+        obs = obs[None, :]                    # [O] -> [1,O]
+    assert obs.ndim == 2 and obs.shape[1] == self.ob_dim
+    action = self(ptu.from_numpy(obs))        # self(...) 调用 forward
+    return ptu.to_numpy(action)              # [B,A]，保留 batch 维
+
+def update(self, observations, actions):
+    observations = ptu.from_numpy(np.asarray(observations, dtype=np.float32))
+    actions = ptu.from_numpy(np.asarray(actions, dtype=np.float32))
+    prediction = self(observations)          # 保留梯度图
+    assert prediction.shape == actions.shape
+    loss = F.mse_loss(prediction, actions)   # 各动作维和样本共同求均值
+    self.optimizer.zero_grad()
+    loss.backward()
+    self.optimizer.step()
+    return {'Training Loss': ptu.to_numpy(loss)}
+```
+
+**为什么这样写：** 把三个方法放进现有MLPPolicySL类，缩进4个空格；不要新建第二个同名类。forward只描述“用当前参数算什么”，update才描述“怎么改参数”。self.mean_net由__init__构造，它不是要自己再写的一层网络；self(observations)由nn.Module转发到forward。get_action是环境边界，输入NumPy、输出NumPy且不需要导数；update是训练边界，loss必须连着mean_net。zero_grad清除上次累积梯度，backward计算导数，step使用optimizer已有的学习率改权重。这版不用随机采样，因此logstd.grad为None是合理的，保留原参数以兼容构造函数。
+
+**如果这几行还读不顺，按这个顺序理解：**
+
+1. `self`就是“当前这个策略对象”，`self.mean_net`是构造函数已经创建好的网络；你只需要把输入交给它，不再创建新网络。每次forward重建网络会把学习到的参数丢掉。
+2. `observation`在forward中已经是torch张量；`obs`在get_action外部是NumPy数组。两个接口处理不同边界，所以转换放在get_action/update，而不是在forward里一律转NumPy。
+3. `obs[None, :]`只是加一维：长度O的一维状态变成1行O列；它不是多采了一条状态。HW1的采样器随后用`ac[0]`取回单条动作，所以此处不能再squeeze掉那一维。
+4. `self(observations)`相当于通过PyTorch的模块入口调用`self.forward(observations)`，保留框架的hooks等机制；它不会自动训练。
+5. `prediction-actions`表示每个动作分量的误差，MSE平方后平均为单个loss；两张量必须同形，否则PyTorch可能悄悄广播出错误的大矩阵。
+6. optimizer在构造函数里已经记住了哪些参数可更新。`zero_grad`清旧导数，`backward`算新导数，`step`改参数；三者不是同一件事，只有forward不会学会模仿。
+7. `@torch.no_grad()`只修饰get_action，避免与环境交互时积累计算图；update不能加它。`ptu.to_numpy(loss)`是在反传/更新完成后取日志值，不会阻止刚才已经发生的训练。
+8. `model.eval()`主要切换Dropout/BatchNorm的行为，本身不会关闭梯度；这份小网络没有这两种层，所以不要用eval代替no_grad，也不要为了“训练”把forward叫多遍。
+
+**怎样验证：** 完成后马上运行下一条固定批检查，暂不启动Ant；能口述每行shape和梯度再继续。
+
+</details>
+
+
+<details>
+<summary>参考实现 hw1_check：可运行检查：一次只验证策略这三个方法</summary>
+
+**改哪里：** `study/experiments/hw1_checks.py`（你新建）。初始化作业1/ptu之后添加；这是独立检查，不改训练脚本。
+
+<!-- reference:hw1_check -->
+```python
+import numpy as np
+import torch
+from cs285.policies.MLP_policy import MLPPolicySL
+np.random.seed(0)
+torch.manual_seed(0)
+policy = MLPPolicySL(ac_dim=2, ob_dim=3, n_layers=1, size=32,
+                     learning_rate=1e-2)
+x = np.random.uniform(-1, 1, (32, 3)).astype(np.float32)
+y = np.stack([x[:, 0] + .3*x[:, 1], -x[:, 2]], axis=1)
+assert policy.get_action(x[0]).shape == (1, 2)
+assert policy.get_action(x).shape == (32, 2)
+with torch.no_grad():
+    before = ((policy(ptu.from_numpy(x)) - ptu.from_numpy(y))**2).mean().item()
+for _ in range(300):
+    info = policy.update(x, y)
+with torch.no_grad():
+    after = ((policy(ptu.from_numpy(x)) - ptu.from_numpy(y))**2).mean().item()
+assert np.isfinite(after) and after < before * .2, (before, after)
+assert all(p.grad is None or torch.isfinite(p.grad).all()
+           for p in policy.parameters())
+print('固定批 MSE:', before, '->', after)
+```
+
+**为什么这样写：** 不只比较update返回的最后一个训练loss，而是在训练前后用同一个目标独立算MSE；300次只是便宜的接口检查，不是BC实验预算。no_grad只包评估，不能包训练。linear标签确保小网络确实能拟合，排除随机标签太难的问题。
+
+**怎样验证：** 预期两项shape正确、MSE显著下降；还可以把get_action中的obs[None,:]删一次观察为何shape契约破坏，再恢复。
+
+</details>
+
+<a id="hw1-04"></a>
 
 #### HW1-04：实现采样，先用假环境核对边界
 
@@ -369,6 +505,81 @@ python scripts/export_scalars.py --logdir assignments/hw1/data --output study/ex
 5. 用真实 Ant 和专家采一条短轨迹，先关闭 render。确认 action 数值有限，返回的 observations/actions 维度与示范一致，再恢复完整 horizon。
 
 **常见症状：** action shape 多一维看 get_action/ac[0]；只有一条 transition 看 rollout_done；长度多 1 看 `>=` 与计数时机；专家能跑而 learner 报 NotImplementedError 看是不是漏了 get_action。
+
+
+<details>
+<summary>参考实现 hw1_sample：完整函数：非视频采样基线</summary>
+
+**改哪里：** [assignments/hw1/cs285/infrastructure/utils.py](assignments/hw1/cs285/infrastructure/utils.py)。完整替换 sample_trajectory；对应 ac=TODO、env.step=TODO、rollout_done=TODO。
+
+<!-- reference:hw1_sample -->
+```python
+def sample_trajectory(env, policy, max_path_length, render=False):
+    if render:
+        raise NotImplementedError('先完成非视频基线；视频使用原有render分支单独适配')
+    ob = env.reset()
+    obs, acs, rewards, next_obs, terminals = [], [], [], [], []
+    for step in range(max_path_length):
+        ac = policy.get_action(np.asarray(ob))[0]  # [1,A] -> [A]
+        next_ob, reward, done, info = env.step(ac)
+        end = bool(done or step + 1 == max_path_length)
+        obs.append(np.asarray(ob).copy())
+        acs.append(np.asarray(ac).copy())
+        rewards.append(reward)
+        next_obs.append(np.asarray(next_ob).copy())
+        terminals.append(end)
+        ob = next_ob
+        if end:
+            break
+    return dict(observation=np.asarray(obs, dtype=np.float32),
+                action=np.asarray(acs, dtype=np.float32),
+                reward=np.asarray(rewards, dtype=np.float32),
+                next_observation=np.asarray(next_obs, dtype=np.float32),
+                terminal=np.asarray(terminals, dtype=np.float32),
+                image_obs=np.empty((0,), dtype=np.uint8))
+```
+
+**为什么这样写：** 完整函数版替代三个局部TODO，方便直接对照；采用for循环保证最多采max_path_length步。copy防止环境复用同一观测数组而令历史全部变成最后一个状态。保存ob/action之后才把ob更新为next_ob。这里terminal是HW1轨迹结束标记；不要搬去DQN直接当真终止mask。这条参考明确仅支持render=False，与当前关闭视频的路线一致；要保留视频功能可以只把动作/step/end逻辑移入原循环，并保留原render分支。
+
+**怎样验证：** 使用下面假环境分别采自然终止和长度截断；无需MuJoCo验证循环。
+
+</details>
+
+
+<details>
+<summary>参考实现 hw1_fake：检查代码：不用物理模拟器就看清每一步记录</summary>
+
+**改哪里：** `study/experiments/hw1_checks.py`（你新建）。同一检查文件中、作业1导入后添加。
+
+<!-- reference:hw1_fake -->
+```python
+from cs285.infrastructure.utils import sample_trajectory
+class ThreeStepEnv:
+    def reset(self):
+        self.t = 0
+        return np.array([0.], dtype=np.float32)
+    def step(self, action):
+        self.t += 1
+        return np.array([self.t], dtype=np.float32), 1., self.t == 3, {}
+class ZeroPolicy:
+    def get_action(self, obs):
+        return np.zeros((1, 1), dtype=np.float32)
+for limit, expected in [(10, 3), (2, 2)]:
+    path = sample_trajectory(ThreeStepEnv(), ZeroPolicy(), limit)
+    assert len(path['reward']) == expected
+    np.testing.assert_array_equal(path['terminal'], [0.]*(expected-1)+[1.])
+    np.testing.assert_array_equal(path['observation'][1:],
+                                  path['next_observation'][:-1])
+print('采样边界通过')
+```
+
+**为什么这样写：** 环境状态就是步数，因而可直接观察ob和next_ob错位；ZeroPolicy保留[1,A]维度模拟HW1的策略接口。
+
+**怎样验证：** 两种limit均通过；再手写期望的ob=[0,1,2]和next_ob=[1,2,3]核对。
+
+</details>
+
+<a id="hw1-05"></a>
 
 #### HW1-05：接上 BC 的 buffer 和训练循环
 
@@ -385,6 +596,47 @@ python scripts/run_homework.py hw1 -- --expert_policy_file cs285/policies/expert
 5. 检查实际输出目录、事件文件、Training Loss/Eval_AverageReturn/Train_EnvstepsSoFar 三项。第 0 轮读离线专家数据，训练交互计数为 0 可以合理；评估步数另记，不能声称没有任何环境成本。
 6. 短流程通过后使用本节后面的完整 BC 命令，去掉 debug 的 ep_len，设置 eval_batch_size 至少 5000，或者明确收集 5–10 个完整回合。保存实际回合数。
 
+
+<details>
+<summary>参考实现 hw1_len：一行条件修正：buffer长度</summary>
+
+**改哪里：** [assignments/hw1/cs285/infrastructure/replay_buffer.py](assignments/hw1/cs285/infrastructure/replay_buffer.py)。ReplayBuffer.__len__，原 if self.obs（非TODO，NumPy真假歧义）。
+
+<!-- reference:hw1_len -->
+```python
+def __len__(self):
+    return 0 if self.obs is None else self.obs.shape[0]
+```
+
+**为什么这样写：** None表示尚未装入数据；非空ndarray不能当成一个bool来判断。这里返回transition数，不是episode数。
+
+**怎样验证：** 空buffer长度0；add_rollouts后长度等于obs数组leading维。
+
+</details>
+
+
+<details>
+<summary>参考实现 hw1_batch：局部替换：用同一组索引取训练对</summary>
+
+**改哪里：** [assignments/hw1/cs285/scripts/run_hw1.py](assignments/hw1/cs285/scripts/run_hw1.py)。训练小循环中的 ob_batch, ac_batch = TODO，保留下一行 actor.update。
+
+<!-- reference:hw1_batch -->
+```python
+n = replay_buffer.obs.shape[0]
+assert n > 0
+indices = np.random.permutation(n)[:params['train_batch_size']]
+ob_batch = replay_buffer.obs[indices]
+ac_batch = replay_buffer.acs[indices]
+```
+
+**为什么这样写：** permutation先打乱样本编号，再同时索引obs和动作，标签不会错位。若可用数据少于batch，此版返回全部样本；需要固定batch大小时可用np.random.randint有放回抽样并记录差异。不要再对ac_batch单独shuffle。
+
+**怎样验证：** 给obs首列与action首列编码同一编号，抽样后编号仍逐行一致。
+
+</details>
+
+<a id="hw1-06"></a>
+
 #### HW1-06：增加 DAgger，先检查数据而非回报
 
 1. 在 `run_training_loop` 的后续轮，用 learner actor 调 `sample_trajectories` 收状态；不是用 expert 执行动作。
@@ -393,6 +645,34 @@ python scripts/run_homework.py hw1 -- --expert_policy_file cs285/policies/expert
 4. 测试“同一个观测”的 learner 动作与 expert 标签确实可能不同；确认 buffer 中后来保存的是 expert 标签；第 1 轮累计量大于第 0 轮。buffer 容量用尽后可能截断，需说明。
 5. 先用 n_iter=2、每轮 20 次更新、短评估跑通，再恢复 n_iter=10 和正式 horizon。若标签维度异常，先核对批量专家接口，别逐维拼成错位矩阵。
 6. 训练回报来自 learner 采样的轨迹；监督 loss 来自聚合标签。画 DAgger 迭代—评估回报图，同时加初始 BC 与示范回报水平线，误差带标明样本单位。
+
+
+<details>
+<summary>参考实现 hw1_dagger：两个局部TODO：先执行learner，再查询专家标签</summary>
+
+**改哪里：** [assignments/hw1/cs285/scripts/run_hw1.py](assignments/hw1/cs285/scripts/run_hw1.py)。后续轮 paths/envsteps=TODO 与 paths=TODO；放在各自原分支，不能在第0轮重收数据。
+
+<!-- reference:hw1_dagger -->
+```python
+# 对应“collect transitions”处：
+paths, envsteps_this_batch = utils.sample_trajectories(
+    env, actor, params['batch_size'], params['ep_len'])
+
+# 对应其后“relabel observations”处：
+for path in paths:
+    labels = expert_policy.get_action(path['observation'])
+    assert labels.shape == path['action'].shape
+    path['action'] = labels.astype(np.float32)
+# 删除原 paths = TODO；paths列表已经原地修改。
+```
+
+**为什么这样写：** 第一段用learner得到它实际会遇到的状态；第二段只替换监督动作标签，不再step环境。保留原来的replay_buffer.add_rollouts(paths)和训练循环，所以新旧数据自然聚合。两段中间原有do_dagger条件保留；别把二者复制到for train step内。
+
+**怎样验证：** 第0轮buffer大小为示范N；第1轮新增量等于envsteps_this_batch；检查后来的path动作等于专家在同一obs的输出。
+
+</details>
+
+<a id="hw1-07"></a>
 
 #### HW1-07：完成正式矩阵、理论与复盘
 
@@ -468,12 +748,16 @@ BC 数据由专家状态分布产生，部署状态分布由学习策略产生�
 
 本阶段代码路径相对 `assignments/hw2/`。沿用 `cs231n` 和统一启动器；HW1 的动作接口不能整段复制：**HW2 的 get_action 接收单个 `[O]` 状态，直接返回离散标量或连续 `[A]`，采样函数没有 HW1 的 ac[0]。**
 
+<a id="hw2-01"></a>
+
 #### HW2-01：把阅读拆成三轮
 
 1. 题面第 2–3 节 + [L5](sources/slides/lec-5.pdf)：第一次只搞清 log-derivative、整轨迹回报、reward-to-go。纸上推 `∇E[R]=E[∇logπ R]`，说明哪些项不对环境求导。
 2. 题面 baseline 部分 + [L6](sources/slides/lec-6.pdf)：第二次推状态 baseline 期望为零，画 actor 与 V 网络两条独立梯度流。
 3. 题面 GAE 部分 + [GAE](sources/papers/GAE.pdf) 的 δ/λ-return：第三次理解 MC—TD 插值。先记正确递推，再看题面勘误。不要在 RTG 还算错时同时打开 baseline、normalization、GAE。
 4. 阅读后面的实验和理论章节，建立 8 组 CartPole、HalfCheetah baseline、LunarLander 五档 λ、InvertedPendulum 默认/调优五种子、分析题清单。Humanoid 是额外加分。
+
+<a id="hw2-02"></a>
 
 #### HW2-02：先做纯数值函数，完全不用环境
 
@@ -492,6 +776,41 @@ BC 数据由专家状态分布产生，部署状态分布由学习策略产生�
 
 使用 `np.testing.assert_allclose`，float32 可用 atol=1e-5。`_calculate_q_vals` 返回逐轨迹数组列表，直到 update 才拼接；记录 episode 边界，禁止假设所有轨迹同长。
 
+
+<details>
+<summary>参考实现 hw2_returns：完整方法：先把回报数值算正确</summary>
+
+**改哪里：** [assignments/hw2/cs285/agents/pg_agent.py](assignments/hw2/cs285/agents/pg_agent.py)。PGAgent._discounted_return/_discounted_reward_to_go 的 return None；_calculate_q_vals的两个None分支。
+
+<!-- reference:hw2_returns -->
+```python
+def _discounted_reward_to_go(self, rewards):
+    rewards = np.asarray(rewards, dtype=np.float32)
+    out = np.zeros_like(rewards)
+    running = 0.0
+    for t in reversed(range(len(rewards))):
+        running = float(rewards[t]) + self.gamma * running
+        out[t] = running
+    return out
+
+def _discounted_return(self, rewards):
+    rtg = self._discounted_reward_to_go(rewards)
+    return np.full(len(rtg), rtg[0], dtype=np.float32)
+
+def _calculate_q_vals(self, rewards):
+    fn = (self._discounted_reward_to_go if self.use_reward_to_go
+          else self._discounted_return)
+    return [fn(episode_rewards) for episode_rewards in rewards]
+```
+
+**为什么这样写：** running表示“下一时刻开始的折扣回报”，逆序走到t时乘γ再加当前奖励。full-return使用第0步总回报填满同一episode；每条episode单独调用fn，不在拼接后跨边界递推。这里轨迹应非空，若自己的采样器会生成空轨迹应先修采样器。
+
+**怎样验证：** 沿用上面的表：[1,2,3],γ=.9得到RTG=[5.23,4.7,3]、full=[5.23]*3；两episode分别计算。
+
+</details>
+
+<a id="hw2-03"></a>
+
 #### HW2-03：补网络的 forward/get_action/update
 
 1. `networks/policies.py::forward`：离散返回 Categorical(logits)，连续返回 Normal 或 Independent Normal。若用逐维 Normal，log_prob 在动作维求和一次；用 Independent 时已经合并，不能重复 sum。
@@ -501,6 +820,81 @@ BC 数据由专家状态分布产生，部署状态分布由学习策略产生�
 5. 连续策略用 B=3、O=4、A=2 与 B=1 检查 log_prob shape `[B]`、finite loss、mean_net/logstd 梯度。不要比较一次高噪声环境回报作为梯度正确性测试。
 6. `networks/critics.py::forward`：网络最后 `[B,1]` 只 squeeze(-1)，返回 `[B]`；update 用题面给的 q_values 为固定目标拟合 MSE。固定 32 个样本反复更新，应明显降低 loss。
 7. 记录 actor 与 critic 参数集合不相交；critic.update 不应改变 actor；actor.update 不应改变 critic。
+
+
+<details>
+<summary>参考实现 hw2_policy：完整方法：分布、采样和策略梯度loss</summary>
+
+**改哪里：** [assignments/hw2/cs285/networks/policies.py](assignments/hw2/cs285/networks/policies.py)。MLPPolicy.forward/get_action；MLPPolicyPG.update（不要替换基类的抽象update）。
+
+<!-- reference:hw2_policy -->
+```python
+# 放在 MLPPolicy 类中：
+def forward(self, obs):
+    if self.discrete:
+        return distributions.Categorical(logits=self.logits_net(obs))
+    mean = self.mean_net(obs)
+    std = self.logstd.exp().expand_as(mean)
+    return distributions.Independent(distributions.Normal(mean, std), 1)
+
+@torch.no_grad()
+def get_action(self, obs):
+    x = ptu.from_numpy(np.asarray(obs, dtype=np.float32))[None]
+    action = self(x).sample()[0]
+    return int(action.item()) if self.discrete else ptu.to_numpy(action)
+
+# 只放在 MLPPolicyPG 子类中：
+def update(self, obs, actions, advantages):
+    obs = ptu.from_numpy(np.asarray(obs, dtype=np.float32))
+    actions = ptu.from_numpy(np.asarray(actions))
+    if self.discrete:
+        actions = actions.long()
+    advantages = ptu.from_numpy(np.asarray(advantages, dtype=np.float32)).detach()
+    log_prob = self(obs).log_prob(actions)
+    assert log_prob.shape == advantages.shape
+    loss = -(log_prob * advantages).mean()
+    self.optimizer.zero_grad()
+    loss.backward()
+    self.optimizer.step()
+    return {'Actor Loss': ptu.to_numpy(loss)}
+```
+
+**为什么这样写：** Categorical输入logits而非先softmax；Independent把A个连续动作维视为同一个事件，log_prob已是[B]。get_action在此返回单动作，与HW1保留batch维不同。负号把最大化期望回报变为最小化loss；advantages是这轮估计的固定权重，不是跟actor同时优化的变量。不要在log_prob前sample新动作，训练使用实际轨迹中的actions。
+
+**怎样验证：** 离散log_prob和连续log_prob均[B]；B=1不变；给单个状态的指定动作正adv，一小步后该动作概率应增加。
+
+</details>
+
+
+<details>
+<summary>参考实现 hw2_critic：完整方法：baseline拟合固定MC目标</summary>
+
+**改哪里：** [assignments/hw2/cs285/networks/critics.py](assignments/hw2/cs285/networks/critics.py)。ValueCritic.forward 的 pass 与 update的loss=None。
+
+<!-- reference:hw2_critic -->
+```python
+def forward(self, obs):
+    return self.network(obs).squeeze(-1)
+
+def update(self, obs, q_values):
+    obs = ptu.from_numpy(np.asarray(obs, dtype=np.float32))
+    target = ptu.from_numpy(np.asarray(q_values, dtype=np.float32)).detach()
+    prediction = self(obs)
+    assert prediction.shape == target.shape
+    loss = F.mse_loss(prediction, target)
+    self.optimizer.zero_grad()
+    loss.backward()
+    self.optimizer.step()
+    return {'Baseline Loss': ptu.to_numpy(loss)}
+```
+
+**为什么这样写：** squeeze(-1)只去掉value的单输出维，保留B=1。target原始MC q_values，按当前starter约定不使用GAE+V，也不重写目标归一化。
+
+**怎样验证：** 固定32条数据重复拟合loss下降；actor参数不变；baseline输出shape为[B]。
+
+</details>
+
+<a id="hw2-04"></a>
 
 #### HW2-04：完成 advantage 的三种分支
 
@@ -512,6 +906,86 @@ BC 数据由专家状态分布产生，部署状态分布由学习策略产生�
 6. 最后打开 normalize：检查均值近零、标准差约 1（非退化 batch）；使用同一个 batch 的统计量和小 ε。记录 NumPy std 的定义，避免不必要的无偏/有偏比较误判。
 7. 末状态 bootstrap 的严格扩展留到基线完成后：需要 next_obs 和两种 mask，而非只改这一个递推函数。下面公式区保留完整说明。
 
+
+<details>
+<summary>参考实现 hw2_adv：完整方法：三个优势分支和边界</summary>
+
+**改哪里：** [assignments/hw2/cs285/agents/pg_agent.py](assignments/hw2/cs285/agents/pg_agent.py)。PGAgent._estimate_advantage 内所有None/pass，整方法替换。
+
+<!-- reference:hw2_adv -->
+```python
+def _estimate_advantage(self, obs, rewards, q_values, terminals):
+    if self.critic is None:
+        advantages = np.asarray(q_values, dtype=np.float32).copy()
+    else:
+        with torch.no_grad():
+            values = ptu.to_numpy(self.critic(ptu.from_numpy(obs)))
+        assert values.shape == q_values.shape
+        if self.gae_lambda is None:
+            advantages = q_values - values
+        else:
+            advantages = np.zeros_like(q_values, dtype=np.float32)
+            carry = 0.0
+            for i in reversed(range(len(rewards))):
+                continuation = 1.0 - float(terminals[i])
+                next_value = values[i+1] if i+1 < len(values) else 0.0
+                delta = rewards[i] + self.gamma*continuation*next_value - values[i]
+                carry = delta + self.gamma*self.gae_lambda*continuation*carry
+                advantages[i] = carry
+    if self.normalize_advantages:
+        advantages = (advantages - advantages.mean()) / (advantages.std() + 1e-8)
+    return advantages
+```
+
+**为什么这样写：** 按starter粗粒度terminal约定，轨迹末端同时挡住下一value和下一adv，不串episode；这是兼容原接口的实现，严格time-limit bootstrap需改采样字段，不能仅改此函数。critic在更新前取value，用no_grad变成优势估计的固定参照。标准差加ε避免常数优势NaN。
+
+**怎样验证：** 用前述δ=[1.4,2.35,1.5]核对λ=0/0.5/1，第二条episode奖励改大后第一条优势不变。
+
+</details>
+
+
+<details>
+<summary>参考实现 checks_common：检查模板：梯度边界、参数变化和两个mask</summary>
+
+**改哪里：** `study/experiments/hw2_checks.py`（你新建）。在公共作业选择模板后添加；其它作业复用这几个辅助函数，不复制环境。
+
+<!-- reference:checks_common -->
+```python
+import numpy as np
+import torch
+
+def snapshot(module):
+    return {name:p.detach().clone() for name,p in module.named_parameters()}
+
+def changed(module,before):
+    return any(not torch.equal(p.detach(),before[name])
+               for name,p in module.named_parameters())
+
+def check_all_finite(info):
+    assert all(np.isfinite(float(value)) for value in info.values()),info
+
+def gae_with_two_masks(reward,value,next_value,terminated,episode_end,gamma=.9,lam=.95):
+    # 独立桥接函数：不是直接替换HW2现有接口。
+    delta=reward+gamma*(1-terminated.astype(np.float32))*next_value-value
+    out=np.zeros_like(reward,dtype=np.float32);carry=0.
+    for t in reversed(range(len(reward))):
+        carry=delta[t]+gamma*lam*(not episode_end[t])*carry
+        out[t]=carry
+    return out
+# 时间截断：允许末状态bootstrap，但不接上下一episode的adv。
+adv=gae_with_two_masks(np.array([1.,100.]),np.zeros(2),np.array([2.,0.]),
+                      np.array([False,True]),np.array([True,True]))
+np.testing.assert_allclose(adv,[2.8,100.])
+```
+
+**为什么这样写：** 检查网络更新时先snapshot，再调用一次对应update，比较该变的与不该变的模块；不能要求每个参数元素都变化。两个mask函数帮助理解严格time-limit bootstrap，接入HW2还需同时传next_obs/terminated/episode_end，本文HW2主实现仍遵从原接口。
+
+**怎样验证：** 对actor更新，actor changed=True、critic参数changed=False；critic可能有残余grad但参数没step与参数被更新是两回事。
+
+</details>
+
+<a id="hw2-05"></a>
+
 #### HW2-05：接上 update 与 rollout
 
 1. `PGAgent.update`：先逐轨迹算 q_values，再一致拼接 obs/action/reward/terminal/q_values；验证总长度 B 相同。算优势、actor 更新一次、critic 按 baseline_gradient_steps 更新并合并日志。
@@ -519,6 +993,98 @@ BC 数据由专家状态分布产生，部署状态分布由学习策略产生�
 3. `utils.sample_trajectory` 沿用 HW1 的记录顺序，但按照 HW2 的无 batch 动作接口；用假环境验证 2 步截断与 3 步终止，记录 terminal 的 starter 语义。
 4. `run_hw2.py` 用 sample_trajectories 收至少 batch_size 步，再把轨迹列表交给 agent.update；环境步数取实际返回值。评估轨迹不加入训练 batch。
 5. 检查种子：runner 只显式 seed NumPy/torch，自己给训练/评估环境和 action_space 设种子，避免把 --seed 当成覆盖全部随机源。
+
+
+<details>
+<summary>参考实现 hw2_update：完整方法：把列表拼成batch，再分别更新两网络</summary>
+
+**改哪里：** [assignments/hw2/cs285/agents/pg_agent.py](assignments/hw2/cs285/agents/pg_agent.py)。PGAgent.update 中flatten、actor、critic三个TODO，整方法替换。
+
+<!-- reference:hw2_update -->
+```python
+def update(self, obs, actions, rewards, terminals):
+    q_values = self._calculate_q_vals(rewards)
+    obs = np.concatenate(obs).astype(np.float32)
+    actions = np.concatenate(actions)
+    rewards = np.concatenate(rewards).astype(np.float32)
+    terminals = np.concatenate(terminals).astype(np.float32)
+    q_values = np.concatenate(q_values).astype(np.float32)
+    assert len(obs) == len(actions) == len(rewards) == len(terminals) == len(q_values)
+    advantages = self._estimate_advantage(obs, rewards, q_values, terminals)
+    info = self.actor.update(obs, actions, advantages)
+    if self.critic is not None:
+        for _ in range(self.baseline_gradient_steps):
+            critic_info = self.critic.update(obs, q_values)
+            info.update(critic_info)
+    return info
+```
+
+**为什么这样写：** 在拼接前算q_values保留episode边界；拼接时所有字段采用相同轨迹次序。每轮actor一步，critic可多步拟合同一固定目标；下轮必须重新收on-policy数据。
+
+**怎样验证：** 输入两条长度不同的轨迹，检查sum长度和返回日志；baseline关闭时没有Baseline Loss键，有baseline时有。
+
+</details>
+
+
+<details>
+<summary>参考实现 hw2_sample：完整函数：HW2单动作接口与采样记录</summary>
+
+**改哪里：** [assignments/hw2/cs285/infrastructure/utils.py](assignments/hw2/cs285/infrastructure/utils.py)。sample_trajectory 三处None，完整替换为非视频版本。
+
+<!-- reference:hw2_sample -->
+```python
+def sample_trajectory(env, policy, max_length, render=False):
+    if render:
+        raise NotImplementedError('本参考先验证非视频路径')
+    ob = env.reset()
+    rows = []
+    for t in range(max_length):
+        ac = policy.get_action(np.asarray(ob))  # 没有HW1的[0]
+        next_ob, reward, done, info = env.step(ac)
+        end = bool(done or t+1 == max_length)
+        rows.append((np.asarray(ob).copy(), np.asarray(ac).copy(), reward,
+                     np.asarray(next_ob).copy(), float(end)))
+        ob = next_ob
+        if end:
+            break
+    keys = ['observation', 'action', 'reward', 'next_observation', 'terminal']
+    path = {k: np.asarray([r[i] for r in rows], dtype=np.float32)
+            for i, k in enumerate(keys)}
+    path['image_obs'] = np.empty((0,), dtype=np.uint8)
+    return path
+```
+
+**为什么这样写：** 此处离散action存成float与原starter一致，actor update前再long；env.step拿到的仍是Python int。使用同一个rollout结束标记支撑HW2 GAE近似，不直接用于off-policy TD。
+
+**怎样验证：** 把HW1的假策略改为返回np.zeros(1)或int，重复2步/3步边界检查。
+
+</details>
+
+
+<details>
+<summary>参考实现 hw2_runner：局部TODO：收轨迹，取字段，交给agent</summary>
+
+**改哪里：** [assignments/hw2/cs285/scripts/run_hw2.py](assignments/hw2/cs285/scripts/run_hw2.py)。trajs/envsteps=None与train_info=None，两处分别替换，已有total_envsteps累加/trajs_dict转换保留。
+
+<!-- reference:hw2_runner -->
+```python
+# 采样处：
+trajs, envsteps_this_batch = utils.sample_trajectories(
+    env, agent.actor, args.batch_size, max_ep_len)
+
+# 原来的 trajs_dict = ... 行之后，替换 train_info = None：
+train_info = agent.update(
+    obs=trajs_dict['observation'], actions=trajs_dict['action'],
+    rewards=trajs_dict['reward'], terminals=trajs_dict['terminal'])
+```
+
+**为什么这样写：** 传入的是逐轨迹数组列表，而非整个轨迹dict列表；字典参数名与PGAgent.update完全对应。保留原total_envsteps更新，别在这里多加一次步数。
+
+**怎样验证：** 短CartPole三轮跑通后再八组；可先打印每个trajs_dict字段的列表长度和第一条shape。
+
+</details>
+
+<a id="hw2-06"></a>
 
 #### HW2-06：先跑 CartPole 三轮，再做正式八组
 
@@ -531,6 +1097,8 @@ python scripts/run_homework.py hw2 -- --env_name CartPole-v0 --exp_name debug_pg
 
 每个实验写出 4 个字段：batch、RTG、norm、seed；默认的 discount=1.0 与 learning_rate=0.005 不遗漏。使用实际环境步数比较，不把同 iteration 当成同样本量。
 
+<a id="hw2-07"></a>
+
 #### HW2-07：依次增加 baseline、GAE、调参
 
 - **HalfCheetah：** 用下方 γ=.95、100 iter、batch5000 配置。先无 baseline，再有 baseline，再分别减少 baseline 学习率/更新步数。其余设置固定，不自行加 normalization。比较 critic 拟合误差与 actor 方差/回报；value loss 有量纲，不能只比较绝对大小。
@@ -539,6 +1107,8 @@ python scripts/run_homework.py hw2 -- --env_name CartPole-v0 --exp_name debug_pg
 - **Humanoid：** 仅在主线完成且预算允许后执行，明确额外加分与本机 CPU 成本。未运行就不勾完整扩展。
 
 **排错次序：** 不动参数先看 return 小例子 → log_prob shape → 梯度符号/adv detach → actor/critic 更新次数 → rollout 边界 → 环境版本/种子 → 才调整 batch、lr、λ。
+
+<a id="hw2-08"></a>
 
 #### HW2-08：完成分析与输出
 
@@ -641,12 +1211,16 @@ GAE：`Â_t = δ_t + γλ * continuation_t * Â_(t+1)`。注意有两个 mask：
 
 环境仍为 cs231n，路径相对 `assignments/hw3/`。本作业已经提供了网络、buffer、分布类和大部分训练框架；重点是正确连接数据、目标与更新，而非重新搭整个工程。
 
+<a id="hw3-01"></a>
+
 #### HW3-01：先划定题面范围和阅读任务
 
 1. 打开 [00_main.tex](assignments/hw3/template/hw3_text/00_main.tex)，确认正式引用的是 analysis、DQN、SAC。跳过未引用的 `03_on_policy_ac.tex`，保留 L6 的 actor-critic 理论学习。
 2. DQN 前读 [L7](sources/slides/lec-7.pdf)、[L8](sources/slides/lec-8.pdf)，寻找 Bellman backup、function approximation、replay、target network、overestimation。再读 DQN 算法框和 Double DQN 的选择/评价分离公式。
 3. SAC 前读 L6、SAC 两篇的 policy improvement/soft backup/reparameterization 小节；用纸画出 actor、online critic、target critic、buffer 的参数与梯度箭头。此时不必把自动温度或 REDQ 纳入必做。
 4. 在笔记中分开列 DQN 的五项产出与 SAC 的四类对照，避免只完成 SAC 就忽略 Atari/超参数题。
+
+<a id="hw3-02"></a>
 
 #### HW3-02：先读配置与 replay，理解程序如何启动
 
@@ -655,6 +1229,30 @@ GAE：`Â_t = δ_t + γλ * continuation_t * Â_(t+1)`。注意有两个 mask：
 3. `ReplayBuffer.insert/sample`：输入一条 transition，输出 dict；采样有放回，早期 buffer 小于 batch_size 也可能正常。使用两条带编号数据验证 obs/actions/next_obs 配对；容量设 3 插入 5 条，检查覆盖和有效区间。
 4. `ptu.from_numpy` 会保留部分 dtype；看 actions 是否 long、dones 是否 bool，目标里不要对 bool 直接写 `1-done` 导致新 torch 报错，先按公式显式转为浮点 mask。
 5. 先不要运行 Atari。像素 buffer 有 `on_reset`、next-frame 和 frame history 的额外约定，在后续步骤单独处理。
+
+
+<details>
+<summary>参考实现 lifecycle：公共修正：环境由runner统一关闭，buffer有效长度要区分</summary>
+
+**改哪里：** [assignments/hw3/cs285/infrastructure/utils.py](assignments/hw3/cs285/infrastructure/utils.py)。HW3/HW4/HW5的sample_trajectory中已有env.close()；ReplayBuffer.__len__返回size累计值（均非学生TODO）。
+
+<!-- reference:lifecycle -->
+```python
+# HW3/HW4/HW5 utils.sample_trajectory：删掉函数内的 env.close() 那一行。
+# 在拥有该env的runner最外层结束后（最好try/finally）关闭env，见微调完整函数。
+
+# 统计buffer有效数据时，不把累计size当成实际可读数组长度：
+valid_n = min(replay_buffer.size, replay_buffer.max_size)
+# 只有统计/dataset审计用这个数；不要改插入函数的累计size计数。
+```
+
+**为什么这样写：** 一个采样helper结束一条轨迹不代表环境生命周期结束；由runner关闭避免评估后重用已关闭环境。buffer.size会累计超过容量，原__len__仍返回size，统计或序列转换必须显式取min。size用来确定下次插入位置，不可简单在insert里截成容量。
+
+**怎样验证：** 容量3插5条，valid_n=3而size=5；sample能运行；评估一次后训练env状态不变。
+
+</details>
+
+<a id="hw3-03"></a>
 
 #### HW3-03：实现最小 DQN learner，不接真实环境
 
@@ -679,6 +1277,71 @@ GAE：`Â_t = δ_t + γλ * continuation_t * Â_(t+1)`。注意有两个 mask：
 
 另做 B=1、全部终止、全部不终止、reward 为负的检查。loss.backward 后 target 不应收到本次目标的梯度；记录不是只看 loss 可计算。
 
+
+<details>
+<summary>参考实现 dqn_get：完整方法：epsilon-greedy输出Python整数</summary>
+
+**改哪里：** [assignments/hw3/cs285/agents/dqn_agent.py](assignments/hw3/cs285/agents/dqn_agent.py)。DQNAgent.get_action 的 action=...；HW5同名方法也可按此实现（默认epsilon用0.0）。
+
+<!-- reference:dqn_get -->
+```python
+@torch.no_grad()
+def get_action(self, observation, epsilon=0.02):
+    if np.random.random() < epsilon:
+        return int(np.random.randint(self.num_actions))
+    obs = ptu.from_numpy(np.asarray(observation))[None]
+    return int(self.critic(obs).argmax(dim=-1).item())
+```
+
+**为什么这样写：** 该整方法版直接return int，删除原函数末尾ptu.to_numpy返回语句，不能把int再按tensor转换。探索随机数由NumPy seed控制；argmax只在动作维做。默认epsilon=.02保留原HW3评估约定，不悄悄换成纯greedy；HW5默认0.0。
+
+**怎样验证：** epsilon=0每次返回最大Q动作；epsilon=1大批采样覆盖所有动作；next_obs与像素dtype不要在此额外压成错误维度。
+
+</details>
+
+
+<details>
+<summary>参考实现 dqn_loss：完整方法：Double Q差异只在选动作的网络</summary>
+
+**改哪里：** [assignments/hw3/cs285/agents/dqn_agent.py](assignments/hw3/cs285/agents/dqn_agent.py)。DQNAgent.update_critic 所有...与Double分支raise，完整替换。
+
+<!-- reference:dqn_loss -->
+```python
+def update_critic(self, obs, action, reward, next_obs, done):
+    with torch.no_grad():
+        next_qa = self.target_critic(next_obs)
+        selecting_qa = self.critic(next_obs) if self.use_double_q else next_qa
+        next_action = selecting_qa.argmax(dim=-1)
+        next_q = next_qa.gather(1, next_action[:, None]).squeeze(1)
+        target = reward + self.discount*(1.0-done.float())*next_q
+    qa = self.critic(obs)
+    q = qa.gather(1, action.long()[:, None]).squeeze(1)
+    assert q.shape == target.shape == reward.shape
+    loss = self.critic_loss(q, target)
+    self.critic_optimizer.zero_grad()
+    loss.backward()
+    grad_norm = torch.nn.utils.clip_grad_norm_(
+        self.critic.parameters(), self.clip_grad_norm or float('inf'))
+    self.critic_optimizer.step()
+    self.lr_scheduler.step()
+    return dict(critic_loss=loss.item(), q_values=q.mean().item(),
+                target_values=target.mean().item(), grad_norm=grad_norm.item())
+
+def update(self, obs, action, reward, next_obs, done, step):
+    stats = self.update_critic(obs, action, reward, next_obs, done)
+    if step % self.target_update_period == 0:
+        self.update_target_critic()
+    return stats
+```
+
+**为什么这样写：** gather的索引要[B,1]，squeeze(1)取回[B]；只对dataset动作的Q回归，不把整行Q都拉向同一target。done.float兼容新torch的bool张量；target无图，online有图。target同步发生在本次critic更新后，与step计数一致。
+
+**怎样验证：** 上一节online=[10,0]/target=[0,5]例子分别得到target5.5与1；全终止target=reward；检查target参数不被optimizer直接改变。
+
+</details>
+
+<a id="hw3-04"></a>
+
 #### HW3-04：实现 DQN runner，核对 transition 生命周期
 
 1. 用 agent.get_action(observation,epsilon) 选动作，再 env.step。
@@ -689,6 +1352,44 @@ GAE：`Â_t = δ_t + γλ * continuation_t * Â_(t+1)`。注意有两个 mask：
 6. 用 cartpole YAML 复制出 debug 配置，设 total_steps=2000、learning_starts=100、batch_size=32，独立 exp_name。用 make_config 后打印这些最终值，确认键被实际读取。
 7. 调试时 `eval_interval=500`、`num_eval_trajectories=2`、render=0，只验证 replay 增长、loss/Q 有限、网络变化与日志；此配置不是正式收敛判据。使用启动器的 `-cfg` 指向你刚创建的文件，不引用尚未创建的路径。
 8. 通过后回到原 cartpole 配置，目标接近 500；再做 lr=.05 的不稳定性实验，看 q_values/critic_loss，而非只看回报。
+
+
+<details>
+<summary>参考实现 dqn_runner：局部TODO：两种buffer的插入方式</summary>
+
+**改哪里：** [assignments/hw3/cs285/scripts/run_hw3_dqn.py](assignments/hw3/cs285/scripts/run_hw3_dqn.py)。Compute action、Step、Add data、Sample、Train五组TODO；分段放回原位置。
+
+<!-- reference:dqn_runner -->
+```python
+# Compute action + Step：
+action = agent.get_action(observation, epsilon)
+next_observation, reward, done, info = env.step(action)
+# 保留原 next_observation=np.asarray(...) 与 truncated=...。
+
+# Add data 分支：
+if isinstance(replay_buffer, MemoryEfficientReplayBuffer):
+    replay_buffer.insert(action=action, reward=reward,
+        next_observation=next_observation[-1],
+        done=bool(done and not truncated))
+else:
+    replay_buffer.insert(observation=observation, action=action, reward=reward,
+        next_observation=next_observation, done=bool(done and not truncated))
+# 保留随后原有done/reset处理。
+
+# learning_starts门槛之后：
+batch = replay_buffer.sample(config['batch_size'])
+batch = ptu.from_numpy(batch)  # 原脚本已有，不再重复一行
+update_info = agent.update(batch['observations'], batch['actions'],
+    batch['rewards'], batch['next_observations'], batch['dones'], step)
+```
+
+**为什么这样写：** 像素buffer存的是最后一帧而非整个stack，首帧由原reset_env_training/on_reset处理。插入先于reset，所以末状态不会被新起点覆盖。示例把已有from_numpy放在一起展示；实现时保留一份。
+
+**怎样验证：** 假环境自然终止buffer.done=True；time limit buffer.done=False但环境仍reset；sample字段一一对应update参数。
+
+</details>
+
+<a id="hw3-05"></a>
 
 #### HW3-05：执行 DQN 的正式实验与 Atari 检查
 
@@ -704,6 +1405,8 @@ GAE：`Â_t = δ_t + γλ * continuation_t * Â_(t+1)`。注意有两个 mask：
 
 顺序是：`import ale_py` → 导入所需ROM → `gym.make('MsPacman-v0')` → 单步 → 题面Atari wrapper → buffer首帧/下一帧检查 → 卷积Q一次forward/backward → 最后才长训练。每步单独记录结果。若出现NumPy1编译的扩展不能在NumPy2运行、注册缺失或ROM缺失，先判定是哪一类；不要为它降级整个cs231n。需要移植时可评估新版ALE/Gymnasium并写集中适配器，把reset/step、frame skip、life-loss、time-limit和预处理全部核对；这条移植路线需要另外实测，不能仅换环境名就声称复现旧100万步/1500分结果。当前未跑的Atari在进度表继续保持未完成，先把其余控制/离线主线完成。
 
+<a id="hw3-06"></a>
+
 #### HW3-06：先检查 SAC 已有分布，不急着改 actor
 
 1. 顺读 `networks/mlp_policy.py` → `infrastructure/distributions.py` → `networks/state_action_value_critic.py`。本版网络 forward **已有实现**，不按旧题面重新填不存在的网络 TODO。
@@ -711,6 +1414,37 @@ GAE：`Â_t = δ_t + γλ * continuation_t * Â_(t+1)`。注意有两个 mask：
 3. tanh 和 Independent 已合并动作维并修正 Jacobian，不再手写减一遍 log(1−a²)。SAC 配置用 RescaleAction 将 [-1,1] 映到实际动作范围。
 4. 状态依赖 std 使用 softplus+1e-2；不要将某个输出当 logstd 再 exp。固定 std 分支源码中把固定值写死为0.1，若使用非默认 fixed_std 实验，先修这个已提供代码的约定并记录，而不是以为传参自动生效。
 5. 对 rsample 动作经过 critic 的标量 loss 反传，确认 actor 参数有梯度；普通 sample 路径不应被误当作 reparameterization。这一步可在任何真实 rollout 前完成。
+
+
+<details>
+<summary>参考实现 sac_distribution：检查现成网络：确认rsample路径</summary>
+
+**改哪里：** `study/experiments/hw3_sac_checks.py`（你新建）。选择作业3并初始化ptu后添加；不修改已提供网络。
+
+<!-- reference:sac_distribution -->
+```python
+import torch
+from cs285.networks.mlp_policy import MLPPolicy
+from cs285.networks.state_action_value_critic import StateActionCritic
+actor = MLPPolicy(2, 3, False, 2, 32, use_tanh=True, state_dependent_std=True)
+critic = StateActionCritic(3, 2, 2, 32)
+obs = torch.zeros(4, 3)
+dist = actor(obs)
+action = dist.rsample()
+assert action.shape == (4, 2)
+assert dist.log_prob(action).shape == (4,)
+loss = -critic(obs, action).mean()
+loss.backward()
+assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in actor.parameters())
+```
+
+**为什么这样写：** 该检查只证明已提供模块能把Q的动作梯度传给actor，不证明你的SAC update正确；sample版本不具备相同的动作梯度。
+
+**怎样验证：** 先清梯度，把rsample换sample重复看actor梯度，再恢复；当前Q网络也可能有梯度，但不应被actor_optimizer更新。
+
+</details>
+
+<a id="hw3-07"></a>
 
 #### HW3-07：按“target → critic → entropy → 两类 actor”实现 SAC
 
@@ -724,6 +1458,141 @@ GAE：`Â_t = δ_t + γλ * continuation_t * Â_(t+1)`。注意有两个 mask：
 
 先用全终止样本验证 target=reward；再给固定 Q 和 log_prob 验证熵的符号：`-α logπ` 是增加 target 的熵奖励。固定 seed 对actor梯度做 finite-difference 时要复用随机噪声，否则噪声会淹没微小差分。
 
+
+<details>
+<summary>参考实现 sac_backup：完整方法：沿critic维合并，再扩回每个critic</summary>
+
+**改哪里：** [assignments/hw3/cs285/agents/soft_actor_critic.py](assignments/hw3/cs285/agents/soft_actor_critic.py)。SoftActorCritic.q_backup_strategy，三处raise与REDQ选做分支。
+
+<!-- reference:sac_backup -->
+```python
+def q_backup_strategy(self, next_qs):
+    k, b = next_qs.shape
+    assert k == self.num_critic_networks
+    mode = self.target_critic_backup_type
+    if mode == 'doubleq':
+        assert k == 2, '交叉double-Q需要两个critic'
+        return next_qs.flip(0)
+    if mode == 'min':
+        reduced = next_qs.min(dim=0).values
+    elif mode == 'mean':
+        reduced = next_qs.mean(dim=0)
+    elif mode == 'redq':
+        raise NotImplementedError('选做REDQ未实现，不静默退化为其它策略')
+    else:
+        raise ValueError(mode)
+    return reduced[None].expand(k, b)
+```
+
+**为什么这样写：** dim=0是critic维；doubleq是每个critic用对方的target，不等于DQN online选动作/target评价。min/mean先得[B]再broadcast成[K,B]。
+
+**怎样验证：** 输入[[1,4],[3,2]]，mean=[[2,3]]扩成两行；min=[[1,2]]扩成两行；doubleq交换行。
+
+</details>
+
+
+<details>
+<summary>参考实现 sac_critic：完整方法：soft target与critic回归</summary>
+
+**改哪里：** [assignments/hw3/cs285/agents/soft_actor_critic.py](assignments/hw3/cs285/agents/soft_actor_critic.py)。SoftActorCritic.update_critic 所有...，完整替换。
+
+<!-- reference:sac_critic -->
+```python
+def update_critic(self, obs, action, reward, next_obs, done):
+    with torch.no_grad():
+        dist = self.actor(next_obs)
+        next_action = dist.sample()
+        next_qs = self.q_backup_strategy(self.target_critic(next_obs, next_action))
+        if self.use_entropy_bonus and self.backup_entropy:
+            next_qs = next_qs - self.temperature * dist.log_prob(next_action)[None]
+        target = reward[None] + self.discount*(1.0-done.float())[None]*next_qs
+    prediction = self.critic(obs, action)
+    assert prediction.shape == target.shape
+    loss = self.critic_loss(prediction, target)
+    self.critic_optimizer.zero_grad()
+    loss.backward()
+    self.critic_optimizer.step()
+    return dict(critic_loss=loss.item(), q_values=prediction.mean().item(),
+                target_values=target.mean().item())
+```
+
+**为什么这样写：** target内actor、target Q和熵不需要导数；next_action的同一随机样本用于Q与log_prob。-αlogπ是熵奖励；actor动作维已由Distribution合并，不再求sum。loss对[K,B]均方平均，保留与当前学习率的对应。
+
+**怎样验证：** 全终止target=reward的K行复制；temperature=0时关闭soft项；输出finite且target网络参数不被critic optimizer更新。
+
+</details>
+
+
+<details>
+<summary>参考实现 sac_actor：完整方法：两种actor估计器与熵，只加一次</summary>
+
+**改哪里：** [assignments/hw3/cs285/agents/soft_actor_critic.py](assignments/hw3/cs285/agents/soft_actor_critic.py)。entropy、actor_loss_reinforce、actor_loss_reparametrize；保留原update_actor。
+
+<!-- reference:sac_actor -->
+```python
+def entropy(self, action_distribution):
+    action = action_distribution.rsample()
+    return -action_distribution.log_prob(action)  # [B]，保留可导路径
+
+def actor_loss_reinforce(self, obs):
+    dist = self.actor(obs)
+    with torch.no_grad():
+        action = dist.sample((self.num_actor_samples,))  # [S,B,A]
+        expanded_obs = obs[None].expand(self.num_actor_samples, -1, -1)
+        qs = self.critic(expanded_obs, action)          # [K,S,B]
+        weight = qs.mean(dim=0)                         # [S,B]
+    log_prob = dist.log_prob(action)                    # [S,B]，此处需要图
+    loss = -(log_prob * weight).mean()
+    return loss, self.entropy(dist).mean()
+
+def actor_loss_reparametrize(self, obs):
+    dist = self.actor(obs)
+    action = dist.rsample()
+    # 与上面的REINFORCE相同，基础版本actor对critic ensemble取mean。
+    loss = -self.critic(obs, action).mean()
+    return loss, self.entropy(dist).mean()
+```
+
+**为什么这样写：** 两者优化的基础Q聚合一致才可比较梯度估计：REINFORCE把Q当固定权重，reparam通过Q对action求导。已有update_actor会减temperature*entropy，这里不再加αlogπ。常见现代SAC actor用min Q是另一变体，本参考保留starter的mean约定并在报告说明。entropy单独采样用rsample，以支持squashed分布；估计有噪声，不要求每一步熵增加。
+
+**怎样验证：** 固定seed用B=1和S=1/10跑，shape正确；actor反传后有梯度。critic可能积累无用梯度，但actor_optimizer只改actor；下次critic update先zero_grad。
+
+</details>
+
+
+<details>
+<summary>参考实现 sac_update：完整方法：调度critic、actor、target与学习率</summary>
+
+**改哪里：** [assignments/hw3/cs285/agents/soft_actor_critic.py](assignments/hw3/cs285/agents/soft_actor_critic.py)。SoftActorCritic.update 的三个TODO，整方法替换。
+
+<!-- reference:sac_update -->
+```python
+def update(self, observations, actions, rewards, next_observations, dones, step):
+    assert self.num_critic_updates >= 1
+    infos = [self.update_critic(observations, actions, rewards, next_observations, dones)
+             for _ in range(self.num_critic_updates)]
+    actor_info = self.update_actor(observations)
+    if self.soft_target_update_rate is not None:
+        self.soft_update_target_critic(self.soft_target_update_rate)
+    elif step % self.target_update_period == 0:
+        self.update_target_critic()
+    self.actor_lr_scheduler.step()
+    self.critic_lr_scheduler.step()
+    critic_info = {key: float(np.mean([info[key] for info in infos]))
+                   for key in infos[0]}
+    return {**actor_info, **critic_info,
+            'actor_lr': self.actor_lr_scheduler.get_last_lr()[0],
+            'critic_lr': self.critic_lr_scheduler.get_last_lr()[0]}
+```
+
+**为什么这样写：** 这是同一batch上多次critic更新的starter语义，不是每次都向环境采样。soft/hard二选一；scheduler在外层update每次一次，与原框架一致。
+
+**怎样验证：** tau=.25,old target2,online6应变3；num_critic_updates=2时critic更新两次、actor一次。
+
+</details>
+
+<a id="hw3-08"></a>
+
 #### HW3-08：分四关验证 SAC，而不是一次跑 Humanoid
 
 1. **Pendulum critic：** 使用 sanity_pendulum。Q应与奖励/折扣量级一致，观察它是否稳定；随机/未训练actor的回报低并不说明critic错。该配置原本可运行，尚未完成actor时可在自己的debug配置/循环临时只更新critic，记录修改，避免空 actor 分支阻断先验检查。
@@ -732,6 +1601,29 @@ GAE：`Â_t = δ_t + γλ * continuation_t * Â_(t+1)`。注意有两个 mask：
 4. **HalfCheetah：** S=1/S=10/reparam三条正式曲线；同时报动作采样的额外计算；再做Hopper single/double/min Q对照、Humanoid500K步截断。固定其它配置，不把算法对照和不同网络混为一组。
 
 **结束条件：** analysis五节、DQN矩阵、target/mask证据、SAC分布与梯度检查、三估计器与多critic对照、Humanoid范围如实标记。报告按“理论 → 小检查 → 正式实验 → 失败分析”组织。下面保留完整题面命令和公式。
+
+
+<details>
+<summary>参考实现 sac_runner：局部TODO：接通SAC训练循环</summary>
+
+**改哪里：** [assignments/hw3/cs285/scripts/run_hw3_sac.py](assignments/hw3/cs285/scripts/run_hw3_sac.py)。random_steps之后action=...；training_starts之后batch/update_info=...。
+
+<!-- reference:sac_runner -->
+```python
+# random_steps之后的else分支：
+action = agent.get_action(observation)
+
+# training_starts之后：
+batch = ptu.from_numpy(replay_buffer.sample(config['batch_size']))
+update_info = agent.update(batch['observations'], batch['actions'],
+    batch['rewards'], batch['next_observations'], batch['dones'], step)
+```
+
+**为什么这样写：** get_action已有no_grad采样逻辑；runner负责从NumPy buffer到tensor，learner只负责更新。原step/insert/reset保持，确保done mask仍排除truncated。
+
+**怎样验证：** sanity环境先查一次update日志，确认finite，再恢复正式预算；不在runner再调用optimizer.step。
+
+</details>
 
 ### DQN
 
@@ -843,9 +1735,13 @@ log_std 要合理限制，计算 log/exp 用稳定形式。采样训练需要 `r
 
 本单元是额外实战练习，没有上游 TODO。使用同一个 cs231n；自己创建 `study/experiments/ppo/`，不要复制任何环境/第三方源码全库。建议只有 `model.py`、`buffer.py`、`train.py`、`check.py`、`plot.py` 五个小文件和自己的配置；这些名字是待创建的学习产物，不是已经提供的脚手架。
 
+<a id="ppo-01"></a>
+
 #### PPO-01：读目标并确定最小范围
 
 先读 L9 的 importance sampling、trust region、surrogate；读 TRPO 的约束形式，再读 PPO 的 clipped objective 和 Algorithm 1。写出 π_old 与 πθ 不同的时间点。第一版只支持单环境 CartPole-v0、CPU、固定horizon rollout；连续动作和并行环境等首版通过后再加。
+
+<a id="ppo-02"></a>
 
 #### PPO-02：先定义模型和 buffer 契约
 
@@ -853,6 +1749,8 @@ log_std 要合理限制，计算 log/exp 用稳定形式。采样训练需要 `r
 2. `buffer.py` 保存 obs、原始action、reward、真实next_obs、terminated、truncated/rollout_cut、old_log_prob、old_value。数值都在采集时冻结，除了模型参数，buffer不携带计算图。
 3. 每次reset另标episode边界；批量尾部仅因rollout预算切断时bootstrap末value。分别实现bootstrap mask与GAE continuation mask，不复用HW2的粗terminal近似。
 4. 写 `finish_rollout` 和 `minibatches`：GAE只算一次，return/adv随后固定；洗牌不打乱同一transition各字段对应。最后不足一个minibatch也应明确保留还是丢弃。
+
+<a id="ppo-03"></a>
 
 #### PPO-03：先用手工数字验证clip再反传
 
@@ -868,6 +1766,8 @@ log_std 要合理限制，计算 log/exp 用稳定形式。采样训练需要 `r
 3. 使用手工两episode数据验证GAE，改变第二条episode不得影响第一条；时间截断时末value保留，但下一episodeadv不接续。
 4. 验证actor只从自己的目标拿梯度，old_value/old_log_prob/adv无梯度；梯度范数有限。V目标可取old_value+adv，固定后不在每轮更新重新估计。
 
+<a id="ppo-04"></a>
+
 #### PPO-04：再建立最短训练闭环
 
 1. 先随机actor采128–256步，保存buffer统计；只做一次minibatch更新，确认参数变化、old字段不变、loss有限。
@@ -875,6 +1775,157 @@ log_std 要合理限制，计算 log/exp 用稳定形式。采样训练需要 `r
 3. 先跑几轮记录rollout/评估耗时和步数；评估用独立env和固定策略采样约定。主线和HW2 PG必须统一CartPole版本/horizon。
 4. 达到稳定学习后扩展连续任务，先Pendulum再选一个MuJoCo。明确Normal的raw动作、clip或tanh缩放契约；计算old/new概率时必须针对同一个已记录的随机变量。若环境执行clip动作而日志只保留clip后动作，直接代入未截断Normal log_prob会错。
 5. 完成连续分布边界检查后才做clip=.1/.2/.3、epochs=1/4/10的单因素对照，各三种子。监控KL/clip fraction/entropy/value error，额外epochs增加计算量，报告walltime。
+
+
+<details>
+<summary>参考实现 ppo_script：完整自建基线：单环境PPO（离散与有界连续动作）</summary>
+
+**改哪里：** `study/experiments/ppo/train.py`（你新建）。新建文件；替代原先五文件建议的单文件首版，不依赖任何作业TODO。
+
+<!-- reference:ppo_script -->
+```python
+import argparse
+import math
+import numpy as np
+import torch
+from torch import nn
+from torch.distributions import Categorical, Normal, Independent
+from torch.nn import functional as F
+if 'bool8' not in np.__dict__:
+    np.bool8 = np.bool_
+import gym
+
+def mlp(input_dim, output_dim):
+    return nn.Sequential(nn.Linear(input_dim, 64), nn.Tanh(),
+                         nn.Linear(64, 64), nn.Tanh(), nn.Linear(64, output_dim))
+
+class ActorCritic(nn.Module):
+    def __init__(self, env):
+        super().__init__()
+        self.discrete = isinstance(env.action_space, gym.spaces.Discrete)
+        dim = env.action_space.n if self.discrete else env.action_space.shape[0]
+        self.actor = mlp(env.observation_space.shape[0], dim)
+        self.value = mlp(env.observation_space.shape[0], 1)
+        if not self.discrete:
+            self.logstd = nn.Parameter(torch.zeros(dim))
+            self.register_buffer('scale', torch.tensor(
+                (env.action_space.high-env.action_space.low)/2, dtype=torch.float32))
+            self.register_buffer('bias', torch.tensor(
+                (env.action_space.high+env.action_space.low)/2, dtype=torch.float32))
+    def distribution(self, obs):
+        output = self.actor(obs)
+        if self.discrete:
+            return Categorical(logits=output)
+        return Independent(Normal(output, self.logstd.exp().expand_as(output)), 1)
+    def log_prob(self, dist, raw):
+        if self.discrete:
+            return dist.log_prob(raw.long())
+        # 原始u经tanh与scale变成环境动作；使用u避免atanh(±1)。
+        correction = (self.scale.log()+2*(math.log(2)-raw-F.softplus(-2*raw))).sum(-1)
+        return dist.log_prob(raw)-correction
+    def to_env_action(self, raw):
+        if self.discrete:
+            return int(raw.item())
+        return (self.bias+self.scale*raw.tanh()).detach().numpy()
+    def entropy(self, dist):
+        if self.discrete:
+            return dist.entropy()
+        return -self.log_prob(dist, dist.rsample())
+    @torch.no_grad()
+    def act(self, observation):
+        obs = torch.as_tensor(observation, dtype=torch.float32)[None]
+        dist = self.distribution(obs)
+        raw = dist.sample()
+        return (self.to_env_action(raw[0]), raw[0].cpu(),
+                self.log_prob(dist, raw)[0].item(), self.value(obs)[0, 0].item())
+
+@torch.no_grad()
+def collect(env, model, observation, count, gamma=.99, lam=.95):
+    rows = []
+    for _ in range(count):
+        action, raw, old_logp, value = model.act(observation)
+        next_ob, reward, done, info = env.step(action)
+        terminated = done and not info.get('TimeLimit.truncated', False)
+        next_value = model.value(torch.as_tensor(next_ob, dtype=torch.float32)[None])[0,0].item()
+        delta = reward+gamma*(not terminated)*next_value-value
+        rows.append((np.asarray(observation).copy(), raw, old_logp, value, delta, done))
+        observation = env.reset() if done else next_ob
+    advantages = np.zeros(count, dtype=np.float32)
+    carry = 0.0
+    for t in reversed(range(count)):
+        # count末尾carry=0，但delta已经含next_value bootstrap。
+        carry = rows[t][4]+gamma*lam*(not rows[t][5])*carry
+        advantages[t] = carry
+    old_values = torch.tensor([r[3] for r in rows], dtype=torch.float32)
+    batch = dict(obs=torch.tensor(np.stack([r[0] for r in rows]), dtype=torch.float32),
+        raw=torch.stack([r[1] for r in rows]),
+        old_logp=torch.tensor([r[2] for r in rows], dtype=torch.float32),
+        returns=old_values+torch.from_numpy(advantages),
+        advantages=torch.from_numpy((advantages-advantages.mean())/(advantages.std()+1e-8)))
+    return observation, batch
+
+def update(model, optimizer, data, epochs=4, minibatch=64, clip=.2):
+    logs = []
+    for _ in range(epochs):
+        for ix in torch.randperm(len(data['obs'])).split(minibatch):
+            dist = model.distribution(data['obs'][ix])
+            logp = model.log_prob(dist, data['raw'][ix])
+            ratio = (logp-data['old_logp'][ix]).exp()
+            adv = data['advantages'][ix]
+            policy_loss = -torch.minimum(ratio*adv, ratio.clamp(1-clip,1+clip)*adv).mean()
+            value_loss = F.mse_loss(model.value(data['obs'][ix]).squeeze(-1), data['returns'][ix])
+            entropy = model.entropy(dist).mean()
+            loss = policy_loss+.5*value_loss-.01*entropy
+            optimizer.zero_grad()
+            loss.backward()
+            nn.utils.clip_grad_norm_(model.parameters(), .5)
+            optimizer.step()
+            with torch.no_grad():
+                log_ratio = logp-data['old_logp'][ix]
+                kl = ((ratio-1)-log_ratio).mean()  # 非负点估计形式
+                fraction = ((ratio-1).abs()>clip).float().mean()
+            logs.append([policy_loss.item(),value_loss.item(),entropy.item(),kl.item(),fraction.item()])
+    return np.mean(logs, axis=0)
+
+@torch.no_grad()
+def evaluate(env, model, episodes=5):
+    returns=[]
+    for _ in range(episodes):
+        obs, done, total=env.reset(), False, 0.
+        while not done:
+            action, _, _, _=model.act(obs)
+            obs, reward, done, info=env.step(action)
+            total+=reward
+        returns.append(total)
+    return float(np.mean(returns))
+
+if __name__ == '__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--env', default='CartPole-v0')
+    parser.add_argument('--seed', type=int, default=0)
+    parser.add_argument('--iterations', type=int, default=20)
+    args=parser.parse_args()
+    np.random.seed(args.seed); torch.manual_seed(args.seed)
+    env, eval_env=gym.make(args.env), gym.make(args.env)
+    obs=env.reset(seed=args.seed); eval_env.reset(seed=args.seed+1000)
+    model=ActorCritic(env); optimizer=torch.optim.Adam(model.parameters(),lr=3e-4)
+    try:
+        for iteration in range(args.iterations):
+            obs, data=collect(env,model,obs,2048)
+            logs=update(model,optimizer,data)
+            print('steps', (iteration+1)*2048, 'eval',evaluate(eval_env,model),
+                  'policy/value/entropy/KL/clipfrac', logs, flush=True)
+    finally:
+        env.close(); eval_env.close()
+```
+
+**为什么这样写：** 此首版单文件把动作原始随机变量raw、old_logp、GAE、update与evaluate串起来，便于逐函数阅读；理解后再拆buffer/model/train文件。count末尾的delta包含next_value，adv递推从0开始；done时阻断GAE但只有真终止才阻断TD bootstrap。连续raw保存未压缩Normal样本，new/old logprob对同一raw及同一变换计算；evaluate采用随机策略，报告保持一致。这里打印日志，正式实验再按公共CSV/registry方法保存，绝不声称20轮就保证收敛。首轮检查只collect32步/update1epoch，确认ratio初值1后再正式2048步。
+
+**怎样验证：** 先读懂ActorCritic/collect/update各自数据契约；将四个clip数字例子用torch.minimum核对。用fake env count8、horizon3验证截断；actor/value均更新、old_logp与returns不变。完整脚本创建后用python运行（该文件需你自行创建），不安装新环境。
+
+</details>
+
+<a id="ppo-05"></a>
 
 #### PPO-05：读参考、写结论、迁移验证
 
@@ -904,6 +1955,8 @@ log_std 要合理限制，计算 log/exp 用稳定形式。采样训练需要 `r
 
 路径相对 `assignments/hw4/`。本次在 `model_based_agent.py` 的空 CEM for-loop 加了 `pass`，修复原稿的 IndentationError，使模块能导入；CEM算法仍由你完成。不要把可导入当作已实现。
 
+<a id="hw4-01"></a>
+
 #### HW4-01：分三次读材料，建立文件地图
 
 1. 读 [完整题面](assignments/hw4/handout.pdf) 的Introduction、Analysis、Problem1–6；把各题的图/对照抄成自己的清单。
@@ -911,6 +1964,8 @@ log_std 要合理限制，计算 log/exp 用稳定形式。采样训练需要 `r
 3. Neural Dynamics论文看normalization与MPC；PETS看ensemble/概率动力学与规划；MBPO看短rollout与模型偏差。区分本作业“确定性模型均值”和论文完整方法，不把同名算法简化版本说成完整复现。
 4. 代码按 `run_hw4.py` → `env_configs/mpc_config.py` → `agents/model_based_agent.py` → `infrastructure/replay_buffer.py` → `envs/*::get_reward`。在纸上画real buffer、SAC buffer和预测模型的三角关系。
 5. Analysis需要L17/Sampling concentration。先独立推Simulation Lemma的误差传播，再做固定V与数据依赖V的适用条件辨析；不用等待所有训练结束才做理论。
+
+<a id="hw4-02"></a>
 
 #### HW4-02：检查自定义环境与reward契约
 
@@ -921,6 +1976,8 @@ python scripts/env_doctor.py --homework 4
 
 doctor只检查导入、随机step和实际shape，不执行未完成的模型。打开obstacles/reacher/cheetah的`get_reward`，核对输入是预测next_obs和action，返回 `(reward,done)`；不要误套另一仓库的 `(s,a)` 约定。采一个真实transition，将其next_obs/action送get_reward并与step回报比较；有状态内含速度/信息的环境先解释该近似接口。
 
+<a id="hw4-03"></a>
+
 #### HW4-03：先实现统计与归一化，做人工数据往返检查
 
 1. `update_statistics`：从obs/action拼接计算各维mean/std，从next_obs−obs计算delta统计；保持buffer/tensor所在device和shape。不要跨batch维平均成一个标量。
@@ -930,6 +1987,52 @@ doctor只检查导入、随机step和实际shape，不执行未完成的模型�
 5. `get_dynamics_predictions`：同样normalize输入，网络输出反归一化成delta，再加原obs，返回NumPy `[B,O]`；不要重复加obs、漏std或把delta直接当next_obs。
 6. 固定32条人工transition反复拟合一个模型，one-step误差明显下降；检查其它ensemble成员参数没被该次更新改变。再用不同种子/批次拟合成员，避免所有成员始终完全相同。
 
+
+<details>
+<summary>参考实现 mb_model：完整方法：统计、归一化训练、预测反变换</summary>
+
+**改哪里：** [assignments/hw4/cs285/agents/model_based_agent.py](assignments/hw4/cs285/agents/model_based_agent.py)。ModelBasedAgent.update_statistics/update/get_dynamics_predictions 中的...与未定义pred_next_obs。
+
+<!-- reference:mb_model -->
+```python
+@torch.no_grad()
+def update_statistics(self, obs, acs, next_obs):
+    obs, acs, next_obs = map(ptu.from_numpy, (obs, acs, next_obs))
+    x = torch.cat([obs, acs], dim=-1)
+    delta = next_obs - obs
+    self.obs_acs_mean.copy_(x.mean(dim=0))
+    self.obs_acs_std.copy_(x.std(dim=0, unbiased=False))
+    self.obs_delta_mean.copy_(delta.mean(dim=0))
+    self.obs_delta_std.copy_(delta.std(dim=0, unbiased=False))
+
+def update(self, i, obs, acs, next_obs):
+    obs, acs, next_obs = map(ptu.from_numpy, (obs, acs, next_obs))
+    x = (torch.cat([obs, acs], dim=-1)-self.obs_acs_mean)/(self.obs_acs_std+1e-6)
+    target = ((next_obs-obs)-self.obs_delta_mean)/(self.obs_delta_std+1e-6)
+    prediction = self.dynamics_models[i](x)
+    loss = self.loss_fn(prediction, target)
+    self.optimizer.zero_grad()
+    loss.backward()
+    self.optimizer.step()
+    return ptu.to_numpy(loss)
+
+@torch.no_grad()
+def get_dynamics_predictions(self, i, obs, acs):
+    obs, acs = map(ptu.from_numpy, (obs, acs))
+    x = (torch.cat([obs, acs], dim=-1)-self.obs_acs_mean)/(self.obs_acs_std+1e-6)
+    predicted_delta_norm = self.dynamics_models[i](x)
+    delta = predicted_delta_norm*(self.obs_delta_std+1e-6)+self.obs_delta_mean
+    return ptu.to_numpy(obs+delta)
+```
+
+**为什么这样写：** unbiased=False避免单样本std变NaN；copy_保留register_buffer的身份。训练和预测使用完全相同的ε与统计，delta反归一化后加obs。共享optimizer含所有模型，但某次loss只依赖第i个网络，zero_grad后其它模型不应更新。
+
+**怎样验证：** 人工next=obs+2*action检查往返；固定小batch拟合loss下降，未选中模型参数不变；常量特征finite。
+
+</details>
+
+<a id="hw4-04"></a>
+
 #### HW4-04：补runner，先只跑题面Problem1的模型学习
 
 1. iteration0用RandomPolicy采initial_batch_size；之后用actor_agent采batch_size。首次没有拟合好模型前不调用MPC优化。
@@ -938,6 +2041,37 @@ doctor只检查导入、随机step和实际shape，不执行未完成的模型�
 4. 用`halfcheetah_0_iter.yaml`跑Problem1；它num_iters=1、eval=0，适合在get_action/CEM没做完前检查拟合。若首次调试需缩预算，只复制debug配置，先不改官方默认。
 5. 保存默认loss曲线，另选两个训练超参数值；按题面比较500更新附近loss。再单独按episode切一部分真实数据做held-out误差，统计量只用训练集；题面自带训练loss不等于泛化检查。
 6. held-out fixed-input one-step与autoregressive 1/5/10/20步误差分开。后者从预测状态继续滚动，不能每步喂真状态还称多步误差。
+
+
+<details>
+<summary>参考实现 mb_runner：局部TODO：首次随机采集与各ensemble成员独立训练</summary>
+
+**改哪里：** [assignments/hw4/cs285/scripts/run_hw4.py](assignments/hw4/cs285/scripts/run_hw4.py)。trajs/envsteps两处...；train dynamics models处空step_losses循环。
+
+<!-- reference:mb_runner -->
+```python
+# itr==0 分支：
+trajs, envsteps_this_batch = utils.sample_trajectories(
+    env, utils.RandomPolicy(env), config['initial_batch_size'], ep_len)
+# else分支（上面一段不要放在else）：
+trajs, envsteps_this_batch = utils.sample_trajectories(
+    env, actor_agent, config['batch_size'], ep_len)
+
+# 每次训练step的 step_losses=[] 之后、all_losses.append(...)之前：
+for model_i in range(mb_agent.ensemble_size):
+    batch = replay_buffer.sample(config['train_batch_size'])
+    loss_i = mb_agent.update(model_i, batch['observations'],
+                            batch['actions'], batch['next_observations'])
+    step_losses.append(float(loss_i))
+```
+
+**为什么这样写：** 两个采集片段分别放入原if/else，不是顺序执行两次。不同成员在循环内sample，所以批次独立。采集后的真实buffer插入与update_statistics原逻辑保留。
+
+**怎样验证：** 检查itr0实际采样数≥initial_batch_size；每step_losses有K个finite标量；len(buffer)增长，原loss曲线不为空。
+
+</details>
+
+<a id="hw4-05"></a>
 
 #### HW4-05：实现action sequence评分，再接random shooting
 
@@ -949,6 +2083,38 @@ doctor只检查导入、随机step和实际shape，不执行未完成的模型�
 6. `get_action` random分支已有采样和argmax框架，完成score后验证输出 `[A]` 且在bounds内；每次真实step之后重新规划，不能开环执行整个序列。
 7. 先跑obstacles_1_iter，确认评估回报变化；再跑三环境multi_iter。看real buffer增长、模型loss/评估回报分别记录。MPC每个envstep计算很多模型步，CPU先测候选数和horizon对耗时的影响。
 
+
+<details>
+<summary>参考实现 mb_score：完整方法：逐模型rollout、按候选序列评分</summary>
+
+**改哪里：** [assignments/hw4/cs285/agents/model_based_agent.py](assignments/hw4/cs285/agents/model_based_agent.py)。evaluate_action_sequences 的for acs in ... / next_obs / rewards三个TODO，整方法替换。
+
+<!-- reference:mb_score -->
+```python
+def evaluate_action_sequences(self, obs, action_sequences):
+    n, horizon, action_dim = action_sequences.shape
+    assert action_dim == self.ac_dim
+    totals = np.zeros((self.ensemble_size, n), dtype=np.float32)
+    for i in range(self.ensemble_size):
+        states = np.repeat(np.asarray(obs)[None], n, axis=0)
+        for t in range(horizon):
+            actions = action_sequences[:, t, :]
+            next_states = self.get_dynamics_predictions(i, states, actions)
+            rewards, _ = self.env.get_reward(next_states, actions)
+            rewards = np.asarray(rewards).reshape(n)
+            totals[i] += rewards
+            states = next_states
+    return totals.mean(axis=0)
+```
+
+**为什么这样写：** 用清楚的双循环代替难读的[K,N,O]展平：模型维、时间维顺序循环，候选N仍向量化；输出同为[N]。题目按完整horizon累加并忽略预测done，先保持此约定。
+
+**怎样验证：** toy状态s_next=s+a，候选[1,1]/[-1,-1]、reward=s_next，输出[3,-3]；复制同一模型为两成员不翻倍。
+
+</details>
+
+<a id="hw4-06"></a>
+
 #### HW4-06：再实现CEM，验证分布而不只看最终回报
 
 1. 在get_action的cem分支从已有uniform样本评分开始；选num_elites条最高分序列，逐horizon/动作维算均值和std。精英数在1..N内，std有下限。
@@ -956,6 +2122,50 @@ doctor只检查导入、随机step和实际shape，不执行未完成的模型�
 3. 每轮记录best/mean score、elite std、clip比例。toy二次代价的最优动作已知，可核对mean是否靠近最优；B/N/H边界都能运行。
 4. 最终返回你明确定义的最佳序列首动作或elite mean首动作，并在报告写明；返回整条 `[H,A]` 是接口错误。
 5. CEM迭代2/4与random shooting比较时，记录N×H×K×迭代数的近似模型评估量。更多迭代更高回报不自动说明同算力更优。
+
+
+<details>
+<summary>参考实现 mb_cem：完整方法：random shooting与CEM共用评分函数</summary>
+
+**改哪里：** [assignments/hw4/cs285/agents/model_based_agent.py](assignments/hw4/cs285/agents/model_based_agent.py)。get_action 的CEM空for循环；为避免尾部return遗漏，完整替换方法。
+
+<!-- reference:mb_cem -->
+```python
+def get_action(self, obs):
+    low, high = self.env.action_space.low, self.env.action_space.high
+    shape = (self.mpc_num_action_sequences, self.mpc_horizon, self.ac_dim)
+    sequences = np.random.uniform(low, high, size=shape)
+    if self.mpc_strategy == 'random':
+        score = self.evaluate_action_sequences(obs, sequences)
+        return sequences[score.argmax(), 0]
+    assert self.mpc_strategy == 'cem'
+    assert self.cem_num_iters >= 1
+    assert 1 <= self.cem_num_elites <= self.mpc_num_action_sequences
+    alpha = float(self.cem_alpha)  # 本版alpha=旧分布保留比例
+    assert 0 <= alpha <= 1
+    mean = std = None
+    for iteration in range(self.cem_num_iters):
+        if iteration > 0:
+            sequences = np.clip(np.random.normal(mean, std, size=shape), low, high)
+        score = self.evaluate_action_sequences(obs, sequences)
+        elite = sequences[np.argsort(score)[-self.cem_num_elites:]]
+        new_mean, new_std = elite.mean(axis=0), elite.std(axis=0)
+        if mean is None:
+            mean, std = new_mean, new_std
+        else:
+            mean = alpha*mean+(1-alpha)*new_mean
+            std = alpha*std+(1-alpha)*new_std
+        std = np.maximum(std, 1e-3)
+    return np.clip(mean[0], low, high)
+```
+
+**为什么这样写：** 第一轮uniform覆盖合法区间，后续Normal向高分精英收缩；std下限避免探索塌到一条序列。alpha的旧/新权重有多种定义，本参考明确旧保留比例，报告不要只写α=.1不解释。最后取elite均值首动作，下一真实状态重新规划；不是执行整个动作序列。
+
+**怎样验证：** 单维二次代价toy应逐步靠近最优动作；K/N/H边界不丢维；返回[A]且合法；iterations=1也有return。
+
+</details>
+
+<a id="hw4-07"></a>
 
 #### HW4-07：迁移SAC并完成MBPO模型rollout
 
@@ -966,6 +2176,63 @@ doctor只检查导入、随机step和实际shape，不执行未完成的模型�
 5. **现有run_hw4.py传给SAC update的是NumPy batch**，而HW3 learner接tensor；补runner时在这里也做 `ptu.from_numpy(batch)`，不要只复制learner后期待自动转换。
 6. 用同一基础配置设rollout_len=0/1/10，独立命名。rollout0时不得进入synthetic采样分支；1和10实际插入量分别核对。原SAC YAML重复定义batch_size，PyYAML默认后值1500生效；自己复制时只保留一个键，先打印resolved配置再跑。
 7. target同步step需要明确是局部每轮的i还是全局优化计数。若统一成全局计数，用同样规则跑三组；否则写出starter的原约定，不能三组混用。
+
+
+<details>
+<summary>参考实现 mb_rollout：完整函数：仅模型交互，不调用真实env.step</summary>
+
+**改哪里：** [assignments/hw4/cs285/scripts/run_hw4.py](assignments/hw4/cs285/scripts/run_hw4.py)。collect_mbpo_rollout 中TODO与未定义ac/rew/next_ob，整函数替换。
+
+<!-- reference:mb_rollout -->
+```python
+def collect_mbpo_rollout(env, mb_agent, sac_agent, ob, rollout_len=1):
+    rows = []
+    for _ in range(rollout_len):
+        ac = sac_agent.get_action(np.asarray(ob))
+        predictions = [mb_agent.get_dynamics_predictions(i, np.asarray(ob)[None],
+                        np.asarray(ac)[None])[0]
+                       for i in range(mb_agent.ensemble_size)]
+        next_ob = np.mean(predictions, axis=0)
+        reward, _ = env.get_reward(next_ob[None], np.asarray(ac)[None])
+        rows.append((np.asarray(ob).copy(), np.asarray(ac).copy(),
+                     float(np.asarray(reward).reshape(-1)[0]), next_ob.copy(), False))
+        ob = next_ob
+    keys = ['observation', 'action', 'reward', 'next_observation', 'done']
+    return {key: np.asarray([row[j] for row in rows], dtype=np.float32)
+            for j, key in enumerate(keys)}
+```
+
+**为什么这样写：** 这就是题目指定的“各模型下一状态直接均值”简化，不冒充完整MBPO模型抽样。done=False保留starter约定；rollout_len=0由runner门槛跳过，不调用此函数。synthetic只进入SAC buffer。
+
+**怎样验证：** 用toy模型rollout1/10，结果数组长度1/10；给env.step改成主动抛异常，也应能采模型rollout证明没用真实交互。
+
+</details>
+
+
+<details>
+<summary>参考实现 mb_sac_tensor：局部修正：SAC batch转换与全局计数</summary>
+
+**改哪里：** [assignments/hw4/cs285/scripts/run_hw4.py](assignments/hw4/cs285/scripts/run_hw4.py)。进入外层itr循环之前新增sac_updates；原batch=sac_replay_buffer.sample之后转换，替换sac_agent.update最后的i。
+
+<!-- reference:mb_sac_tensor -->
+```python
+# 外层 for itr ... 之前新增（只初始化一次）：
+sac_updates = 0
+
+# SAC训练小循环中替换原batch/update调用：
+batch = ptu.from_numpy(sac_replay_buffer.sample(sac_config['batch_size']))
+sac_agent.update(batch['observations'], batch['actions'], batch['rewards'],
+                 batch['next_observations'], batch['dones'], sac_updates)
+sac_updates += 1
+```
+
+**为什么这样写：** 迁入HW3完成的SAC类后，接口要求tensor；原runner传NumPy会在网络处失败。全局计数不随itr归零，让target同步周期含义固定；三种rollout组用同一计数规则。
+
+**怎样验证：** rollout0与1两组都打印batch tensor dtype；跨两轮itr计数持续递增；确认只加载自己的SAC实现，不是复制未实现TODO。
+
+</details>
+
+<a id="hw4-08"></a>
 
 #### HW4-08：按Problem1–6核对证据
 
@@ -1002,6 +2269,52 @@ doctor只检查导入、随机step和实际shape，不执行未完成的模型�
 3. 正序执行u=−K_t x，累计stage cost与terminal cost；检查总代价约等于`x0ᵀP_0x0`。比较零动作代价，控制不应更差。
 4. 用SciPy对20维动作序列做直接数值优化，检查最优代价与Riccati一致（例如相对误差1e-4量级，注明优化容差）；若不符先查末端cost、索引与二次项系数。
 5. 然后才加动作clip或A/B扰动，画状态/动作/累计代价与horizon变化；说明这些变体已不满足首版全部最优性假设。把结果归入HW4报告而非另造重复文档。
+
+
+<details>
+<summary>参考实现 lqr：完整独立实验：Riccati与直接优化相互核对</summary>
+
+**改哪里：** `study/experiments/linear_control.py`（你新建）。新建文件；无官方TODO，按HW4控制桥接步骤逐函数实现。
+
+<!-- reference:lqr -->
+```python
+import numpy as np
+from scipy.optimize import minimize
+A=np.array([[1.,.1],[0.,1.]])
+B=np.array([[0.],[.1]])
+Q=np.eye(2); R=np.array([[.1]]); Qf=np.eye(2); H=20
+x0=np.array([1.,0.])
+P=Qf.copy(); gains=[]
+for _ in reversed(range(H)):
+    K=np.linalg.solve(R+B.T@P@B, B.T@P@A)
+    gains.append(K)
+    P=Q+A.T@P@A-A.T@P@B@K
+    np.testing.assert_allclose(P,P.T,atol=1e-10)
+gains=list(reversed(gains))
+
+def cost(actions):
+    x=x0.copy(); total=0.
+    for u in np.asarray(actions).reshape(H,1):
+        total+=float(x@Q@x+u@R@u)
+        x=A@x+B@u
+    return total+float(x@Qf@x)
+x=x0.copy(); actions=[]
+for K in gains:
+    u=-K@x
+    actions.append(u)
+    x=A@x+B@u
+lqr_cost=cost(actions)
+reference=minimize(cost,np.zeros(H),method='BFGS',options={'gtol':1e-7})
+np.testing.assert_allclose(lqr_cost,x0@P@x0,rtol=1e-6)
+np.testing.assert_allclose(lqr_cost,reference.fun,rtol=1e-4)
+print('LQR/直接优化/零动作代价:',lqr_cost,reference.fun,cost(np.zeros(H)))
+```
+
+**为什么这样写：** 反向递推解未来代价，正向用K_t控制；末P就是P0。两种计算路径都验证代价，避免只看轨迹漂亮。初版无噪声/无bounds，clip变体需另做，不能宣称仍精确最优。
+
+**怎样验证：** 先核对零动作动力学，再比三个cost；下一步将A[0,1]从.1扰动为.12，保持控制模型不变比较MPC重新规划。
+
+</details>
 
 ### 运行顺序
 
@@ -1079,6 +2392,8 @@ MBPO：真实数据训练 dynamics；从真实 buffer 状态启动短模型 roll
 
 路径相对 `assignments/hw5/`。Pointmass无需MuJoCo/Box2D；现有环境加Gym、tensorboardX即可进入本作业。不要为了它重复安装所有历史requirements，也不要先下载D4RL。
 
+<a id="hw5-01"></a>
+
 #### HW5-01：阅读与入口，先认识这份代码的实际简化
 
 1. 题面先读Coding/Environments，再读Exploration、Offline、Finetune，列出各节产物；Analysis留独立纸笔时间。
@@ -1095,6 +2410,8 @@ python scripts/env_doctor.py --homework 5
 
 检查三难度reset/step、坐标范围、reward、终止条件；用固定合法动作短跑，确认step不是把动作索引当连续向量。Pointmass reset(seed=0)里`if seed`不会触发seed，需显式设置NumPy/action_space seed，别依赖这个条件。
 
+<a id="hw5-02"></a>
+
 #### HW5-02：先实现随机策略和最小数据集
 
 1. `RandomAgent.get_action`只在0..num_actions−1间均匀取Python整数；做1000次采样看动作覆盖，不要求每个桶精确相等。
@@ -1104,6 +2421,26 @@ python scripts/env_doctor.py --homework 5
 5. 检查actions均在0..4、obs维2且finite、reward保留真实值，随机探索没有外在奖励学习不表示磁盘数据reward应该被置零。
 6. 保存dataset SHA256、实际N、采集seed、环境difficulty、配置和覆盖图。复制配置后明确dataset_name如何被offline引用，先不要用easy数据训练hard。
 
+
+<details>
+<summary>参考实现 hw5_random：完整方法：返回离散动作索引</summary>
+
+**改哪里：** [assignments/hw5/cs285/agents/random_agent.py](assignments/hw5/cs285/agents/random_agent.py)。RandomAgent.get_action 的 return ...。
+
+<!-- reference:hw5_random -->
+```python
+def get_action(self, *args, **kwargs):
+    return int(np.random.randint(self.num_actions))
+```
+
+**为什么这样写：** 这里只需要合法整数，不需要网络/optimizer；不要返回二维连续向量。
+
+**怎样验证：** 1000次动作均位于0..4；update原来就是no-op，保留。
+
+</details>
+
+<a id="hw5-03"></a>
+
 #### HW5-03：从HW3迁移DQN，先验证接口变更
 
 1. `agents/dqn_agent.py::get_action/update`迁移HW3逻辑；本作业将loss计算拆为`compute_critic_loss`，不能整文件覆盖成HW3版。
@@ -1111,6 +2448,44 @@ python scripts/env_doctor.py --homework 5
 3. 复用HW3的普通/Double精确target、done mask、gather、硬同步检查；再验证`update_critic`已有optimizer/scheduler逻辑，不能额外更新两次。
 4. 用固定buffer做一次offline DQN update，确认len和SHA不变，parameters改变且指标finite。离线runner只dataset.sample，不调用env.step采训练数据；评估与训练分开。
 5. easy随机数据上的回报低可以是覆盖不足，不等同于算法代码错误；先检查loss/target小例子。
+
+
+<details>
+<summary>参考实现 hw5_dqn：完整方法：复用DQN计算，但返回可导中间量</summary>
+
+**改哪里：** [assignments/hw5/cs285/agents/dqn_agent.py](assignments/hw5/cs285/agents/dqn_agent.py)。compute_critic_loss中的raise/省略块；get_action/update采用HW3参考（HW5默认epsilon=0）。
+
+<!-- reference:hw5_dqn -->
+```python
+def compute_critic_loss(self, obs, action, reward, next_obs, done):
+    with torch.no_grad():
+        next_qa = self.target_critic(next_obs)
+        selecting_qa = self.critic(next_obs) if self.use_double_q else next_qa
+        next_action = selecting_qa.argmax(dim=-1)
+        next_q = next_qa.gather(1, next_action[:, None]).squeeze(1)
+        target = reward+self.discount*(1.0-done.float())*next_q
+    qa = self.critic(obs)
+    q = qa.gather(1, action.long()[:, None]).squeeze(1)
+    assert q.shape == target.shape
+    loss = self.critic_loss(q, target)
+    return (loss, dict(critic_loss=loss.item(), q_values=q.mean().item(),
+                      target_values=target.mean().item()),
+            dict(qa_values=qa, q_values=q))
+
+def update(self, obs, action, reward, next_obs, done, step):
+    stats = self.update_critic(obs, action, reward, next_obs, done)
+    if step % self.target_update_period == 0:
+        self.update_target_critic()
+    return stats
+```
+
+**为什么这样写：** 此处只算loss，不step优化器，原update_critic负责反传/优化；CQL继承并修改这个loss。所以variables里的qa/q不能detach，metrics里的item才是纯日志。get_action用前面HW3完整参考，并把函数默认epsilon改为0.0，删除原raise。
+
+**怎样验证：** 同参数同batch下，HW3/HW5 DQN目标一致；variables.qa_values.requires_grad为True；单次update只step一次。
+
+</details>
+
+<a id="hw5-04"></a>
 
 #### HW5-04：实现RND，先固定观测批次验证
 
@@ -1123,6 +2498,75 @@ python scripts/env_doctor.py --homework 5
 7. **代码现有问题：** explore runner评估也复用训练env，会reset环境却留下旧observation。应创建独立eval_env，并把评估轨迹限制在其中；finetune同样修。否则下次插入的transition可能是旧observation配新episode的next_observation，这是数据错误而非RL噪声。
 8. RND图只用于诊断，墙内高误差不表示“应当探索墙内”；覆盖图核对可达区域。关闭不必要的高频图，及时`plt.close(fig)`，避免长跑攒图内存。
 
+
+<details>
+<summary>参考实现 rnd：完整方法：下一状态新颖度，predictor与bonus对齐</summary>
+
+**改哪里：** [assignments/hw5/cs285/agents/rnd_agent.py](assignments/hw5/cs285/agents/rnd_agent.py)。RNDAgent.update_rnd和update，整方法替换；target初始化/冻结保持。
+
+<!-- reference:rnd -->
+```python
+def update_rnd(self, obs):
+    with torch.no_grad():
+        target = self.rnd_target_net(obs)
+    prediction = self.rnd_net(obs)
+    loss = (prediction-target).square().mean()
+    self.rnd_optimizer.zero_grad()
+    loss.backward()
+    self.rnd_optimizer.step()
+    return loss.item()
+
+def update(self, observations, actions, rewards, next_observations, dones, step):
+    with torch.no_grad():
+        error = (self.rnd_net(next_observations)-
+                 self.rnd_target_net(next_observations)).norm(dim=-1)
+        assert error.shape == rewards.shape
+        bonus_rewards = rewards+self.rnd_weight*error
+    metrics = super().update(observations, actions, bonus_rewards,
+                             next_observations, dones, step)
+    metrics['rnd_loss'] = self.update_rnd(next_observations)
+    metrics['rnd_bonus_mean'] = error.mean().item()
+    return metrics
+```
+
+**为什么这样写：** 本参考把predictor训练和bonus都统一到next_observations，修正starter原先更新observations的不一致。训练用均方误差、bonus用L2 norm，与现有heatmap的L2量一致；日志明确两者不同量纲。本版先用raw bonus与rnd_weight缩放，没有偷偷使用batch归一化；若扫描发现尺度失衡，再新增有状态running normalization并做独立消融。runner默认传零外在reward只是训练输入，磁盘buffer仍保留真实reward。
+
+**怎样验证：** 固定next_obs重复update_rnd时误差下降，target哈希不变；rewards原tensor不被原地修改；bonus shape为[B]。
+
+</details>
+
+
+<details>
+<summary>参考实现 hw5_eval：局部修正：采集与评估用不同环境，避免transition串错</summary>
+
+**改哪里：** [assignments/hw5/cs285/scripts/run_hw5_explore.py](assignments/hw5/cs285/scripts/run_hw5_explore.py)。env构造后新增eval_env；Evaluate块把env实参改eval_env；脚本正常结束时关闭两环境。
+
+<!-- reference:hw5_eval -->
+```python
+# env = config['make_env']() 之后新增：
+eval_env = config['make_env']()
+
+# Evaluate块中的采样调用替换为：
+trajectories = utils.sample_n_trajectories(
+    eval_env, agent, args.num_eval_trajectories, ep_len)
+
+# 每次绘图：先保留figure，再写日志，然后关闭（替换原嵌套调用）：
+fig = visualize(env.unwrapped, agent, np.stack(recent_observations))
+logger.log_figure(fig, 'exploration_trajectories', step, 'eval')
+import matplotlib.pyplot as plt
+plt.close(fig)
+recent_observations = []
+# 完成最终dataset和heatmap保存后再 env.close(); eval_env.close()。
+```
+
+**为什么这样写：** 每段按所标位置替换，不把评估采样挪到初始化处。原utils.sample_trajectory还会env.close()；Pointmass非视频路径可重reset，但更稳妥是移除逐轨迹close并在拥有环境的runner末尾关闭，见公共生命周期参考。关闭图不改变训练状态。
+
+**怎样验证：** 在evaluate前后读取训练env的状态/observation，应不变；10步采集数据的每条next_ob可追溯对应实际step。
+
+</details>
+
+<a id="hw5-05"></a>
+
 #### HW5-05：实现CQL，先让α=0退回同一DQN
 
 1. 调用super.compute_critic_loss取得TD loss和**可导**qa_values/q_values；计算离散正则，不重新取target Q冒充online Q。
@@ -1131,6 +2575,35 @@ python scripts/env_doctor.py --homework 5
 4. α=0时，在相同初始参数、batch、target、optimizer状态下，CQL与DQN的loss和一步更新应一致。随机初始化不同的两次训练不能用于这个严格检查。
 5. 同一个冻结medium数据跑DQN/CQL与α=0/.1/1/10；画Q与回报，保存每次数据SHA和梯度步。看保守性与性能的取舍，不以“Q越低越好”作为验收。
 6. 日志要区分TD loss、CQL penalty、total loss；super返回的critic_loss原本可能只代表TD部分，自己增加明确键，不能让图名与实际量不符。
+
+
+<details>
+<summary>参考实现 cql：完整方法：保留TD梯度，加上稳定logsumexp</summary>
+
+**改哪里：** [assignments/hw5/cs285/agents/cql_agent.py](assignments/hw5/cs285/agents/cql_agent.py)。CQLAgent.compute_critic_loss 的 loss=loss+...，整方法替换。
+
+<!-- reference:cql -->
+```python
+def compute_critic_loss(self, obs, action, reward, next_obs, done):
+    td_loss, metrics, variables = super().compute_critic_loss(
+        obs, action, reward, next_obs, done)
+    temperature = self.cql_temperature
+    assert temperature > 0
+    qa, q_data = variables['qa_values'], variables['q_values']
+    penalty = (temperature*torch.logsumexp(qa/temperature, dim=-1)-q_data).mean()
+    loss = td_loss+self.cql_alpha*penalty
+    metrics.update(td_loss=td_loss.item(), cql_penalty=penalty.item(),
+                   total_critic_loss=loss.item())
+    return loss, metrics, variables
+```
+
+**为什么这样写：** 在动作维logsumexp拉低未被数据支持的Q，减去q_data避免把所有动作同等压低；它不是额外一轮optimizer。temperature负责softmax尺度，alpha负责正则强度。
+
+**怎样验证：** 所有Q=0、5动作、T=1，penalty=log5；alpha0时同初始参数一步更新与DQN一致。
+
+</details>
+
+<a id="hw5-06"></a>
 
 #### HW5-06：实现AWAC的critic、advantage和加权actor
 
@@ -1142,6 +2615,65 @@ python scripts/env_doctor.py --homework 5
 6. **变量缺口：** AWAC的compute_critic_loss返回variables引用qa_values，但原稿TODO区没给出完整定义；补loss时也给出正确online `[B,A]` qa_values，避免末尾NameError。
 7. 使用hard同数据CQL/AWAC/IQL正式配置，AWAC exp_name原误为dqn，复制后修名；medium配置需自己从hard同步改环境/数据名。还要看resolved log_name：AWAC config会重写log_name，若同秒并发不同seed要额外加seed避免日志目录碰撞。
 
+
+<details>
+<summary>参考实现 awac：完整方法：精确动作期望、优势与actor更新</summary>
+
+**改哪里：** [assignments/hw5/cs285/agents/awac_agent.py](assignments/hw5/cs285/agents/awac_agent.py)。AWACAgent.compute_critic_loss/compute_advantage/update_actor全部TODO；新增get_action；模块顶部补 import numpy as np 和 from cs285.infrastructure import pytorch_util as ptu。
+
+<!-- reference:awac -->
+```python
+def compute_critic_loss(self, observations, actions, rewards, next_observations, dones):
+    with torch.no_grad():
+        next_dist = self.actor(next_observations)
+        next_qa = self.target_critic(next_observations)
+        next_q = (next_dist.probs*next_qa).sum(dim=-1)
+        target = rewards+self.discount*(1.0-dones.float())*next_q
+    qa = self.critic(observations)
+    q = qa.gather(1, actions.long()[:, None]).squeeze(1)
+    assert q.shape == target.shape
+    loss = self.critic_loss(q, target)
+    return (loss, dict(critic_loss=loss.item(), q_values=q.mean().item(),
+                      target_values=target.mean().item()),
+            dict(qa_values=qa, q_values=q))
+
+@torch.no_grad()
+def compute_advantage(self, observations, actions, action_dist=None):
+    dist = self.actor(observations) if action_dist is None else action_dist
+    qa = self.critic(observations)
+    q_data = qa.gather(1, actions.long()[:, None]).squeeze(1)
+    value = (dist.probs*qa).sum(dim=-1)
+    return q_data-value
+
+def update_actor(self, observations, actions):
+    assert self.temperature > 0
+    dist = self.actor(observations)
+    with torch.no_grad():
+        advantage = self.compute_advantage(observations, actions, dist)
+        # temperature在此对应论文lambda；上限20防数值溢出，须记入协议。
+        weight = torch.exp(torch.clamp(advantage/self.temperature, max=20.0))
+    loss = -(dist.log_prob(actions.long())*weight).mean()
+    self.actor_optimizer.zero_grad()
+    loss.backward()
+    self.actor_optimizer.step()
+    return loss.item()
+
+@torch.no_grad()
+def get_action(self, observation, epsilon=0.0):
+    if np.random.random() < epsilon:
+        return int(np.random.randint(self.num_actions))
+    obs = ptu.from_numpy(np.asarray(observation, dtype=np.float32))[None]
+    return int(self.actor(obs).sample().item())
+```
+
+**为什么这样写：** 离散动作空间可枚举，所以用probs乘Q精确求期望，少一层采样噪声。actor是加权BC，只对数据动作log_prob求导；Q和adv不反传。get_action新增后IQL也继承它，评估终于测的是所学actor；epsilon由online runner控制，offline默认0仍是随机actor采样，不是Q greedy。clamp会改变极端优势权重，必须如实记录，不声称精确未截断AWAC。
+
+**怎样验证：** uniform probs、Q=[0,1,2,3,4]，a4优势2/a0优势-2；adv全0时权重1；actor更新不改critic参数；动作来自actor。
+
+</details>
+
+<a id="hw5-07"></a>
+
 #### HW5-07：再实现IQL，先检查expectile符号
 
 1. `iql_expectile_loss(expectile,vs,target_qs)`令u=target_qs−vs。τ=.7、u=[+2,−2]时，逐项loss=[2.8,1.2]，mean=2；τ=.5时为0.5×MSE，注意这个固定比例不等于无系数MSE数值相等。
@@ -1151,11 +2683,131 @@ python scripts/env_doctor.py --homework 5
 5. 当前IQL.update先Q/V、actor，再按周期同时同步Q/V target；逐一检查两个target状态。跑一步/周期前/周期后三种情况，记录哪个网络被哪个loss更新。
 6. 复用刚补好的AWAC actor动作接口。对expectile=.5/.7/.9做一个可选小消融，必做主比较使用题面配置，计算预算一致。
 
+
+<details>
+<summary>参考实现 iql：完整方法：expectile V、V备份Q、数据动作优势</summary>
+
+**改哪里：** [assignments/hw5/cs285/agents/iql_agent.py](assignments/hw5/cs285/agents/iql_agent.py)。IQLAgent.compute_advantage/update_q/iql_expectile_loss/update_v全部TODO；原update/update_critic/同步方法保留。
+
+<!-- reference:iql -->
+```python
+@torch.no_grad()
+def compute_advantage(self, observations, actions, action_dist=None):
+    q_data = self.critic(observations).gather(1, actions.long()[:, None]).squeeze(1)
+    return q_data-self.value_critic(observations).squeeze(-1)
+
+@staticmethod
+def iql_expectile_loss(expectile, vs, target_qs):
+    residual = target_qs-vs
+    weights = torch.where(residual >= 0, expectile, 1.0-expectile)
+    return (weights*residual.square()).mean()
+
+def update_q(self, observations, actions, rewards, next_observations, dones):
+    with torch.no_grad():
+        next_v = self.target_value_critic(next_observations).squeeze(-1)
+        target = rewards+self.discount*(1.0-dones.float())*next_v
+    q = self.critic(observations).gather(1, actions.long()[:, None]).squeeze(1)
+    assert q.shape == target.shape
+    loss = self.critic_loss(q, target)
+    self.critic_optimizer.zero_grad()
+    loss.backward()
+    grad_norm = torch.nn.utils.clip_grad_norm_(
+        self.critic.parameters(), self.clip_grad_norm or float('inf'))
+    self.critic_optimizer.step()
+    return dict(q_loss=loss.item(), q_values=q.mean().item(),
+                target_values=target.mean().item(), q_grad_norm=grad_norm.item())
+
+def update_v(self, observations, actions):
+    with torch.no_grad():
+        target = self.target_critic(observations).gather(
+            1, actions.long()[:, None]).squeeze(1)
+    vs = self.value_critic(observations).squeeze(-1)
+    assert vs.shape == target.shape
+    loss = self.iql_expectile_loss(self.expectile, vs, target)
+    self.value_critic_optimizer.zero_grad()
+    loss.backward()
+    grad_norm = torch.nn.utils.clip_grad_norm_(
+        self.value_critic.parameters(), self.clip_grad_norm or float('inf'))
+    self.value_critic_optimizer.step()
+    return dict(v_loss=loss.item(), vs=vs.mean().item(),
+                vs_adv=(vs-target).mean().item(), v_grad_norm=grad_norm.item())
+```
+
+**为什么这样写：** V目标取数据动作的target Q，Q目标取target V(s_next)，二者均no_grad；不对所有动作做max。squeeze(-1)解决V网络[B,1]。这版使用starter的双target网络和更新次序，属于本作业实现约定；不是所有IQL代码都如此。IQL.compute_advantage覆盖父类，因此继承AWAC.update_actor自动换成Q−V权重。
+
+**怎样验证：** tau.7,residual[2,-2]，逐项[2.8,1.2]、mean2；Q更新不改V，V更新不改Q；周期到时两个target同步。
+
+</details>
+
+<a id="hw5-08"></a>
+
 #### HW5-08：正式数据量消融与数据完整性
 
 在medium或hard新建四份RND采集配置，total_steps=1000/5000/10000/20000，分别保存数据。对每份用**CQL**相同training_steps训练。注意total_steps控制采集，offline的training_steps控制梯度更新，改错键可能完全不生效。所有配置打印resolved值和实际len。
 
 离线pickle只保存buffer的dones，原Pointmass时间耗尽会done=True但没有TimeLimit.truncated；如果严格区分有限horizon或外部时间限制，需按任务定义处理并保留额外字段。不要在后续序列模型中未经检查就将所有dones当作完整episode标签；对固定采集预算切断的末轨迹和环形buffer被覆盖的开头，尤其要单独记录。
+
+
+<details>
+<summary>参考实现 config_data：新建小工具示例：生成配置、冻结数据、按真实步数画曲线</summary>
+
+**改哪里：** `study/experiments/config_and_plot.py`（你新建）。新增自学工具，执行前选定want与路径；所有操作显式，不启动长训练。
+
+<!-- reference:config_data -->
+```python
+from pathlib import Path
+import hashlib
+import csv
+import numpy as np
+import yaml
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+ROOT = Path(__file__).resolve().parents[2]
+
+def make_variant(source, destination, **changes):
+    source, destination = ROOT/source, ROOT/destination
+    if destination.exists():
+        raise FileExistsError(destination)  # 不覆盖自己的已有配置
+    config = yaml.safe_load(source.read_text())
+    config.update(changes)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(yaml.safe_dump(config, sort_keys=False))
+    return config
+
+def file_hash(path):
+    digest = hashlib.sha256()
+    with Path(path).open('rb') as f:
+        for chunk in iter(lambda: f.read(1024*1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def hw12_xy(csv_file, run):
+    with Path(csv_file).open() as f:
+        rows = [r for r in csv.DictReader(f) if r['run'] == run]
+    steps = {int(r['step']): float(r['value']) for r in rows
+             if r['tag'] == 'Train_EnvstepsSoFar'}
+    points = sorted((steps[int(r['step'])], float(r['value'])) for r in rows
+                    if r['tag'] == 'Eval_AverageReturn' and int(r['step']) in steps)
+    if not points:
+        raise ValueError('run或tag不匹配，请先查看CSV')
+    return np.asarray(points).T  # x真实步数，y回报
+
+# 示例：同一个脚本中在你确认需要时调用，不在import时自动生成全部变体。
+if __name__ == '__main__':
+    config = make_variant('assignments/hw5/experiments/exploration/pointmass_medium_rnd.yaml',
+        'assignments/hw5/experiments/exploration/medium_rnd_n1000_s0.yaml',
+        total_steps=1000, dataset_name='medium_rnd_n1000_s0', exp_name='rnd_n1000_s0')
+    print(config)
+```
+
+**为什么这样写：** 配置变体用独立文件，yaml.safe_load遇重复键默认只保留后值，所以HW4原重复batch_size复制后显式设成想要值。HW1/2的CSV横轴映射按同run、同iteration连接；DQN/offline可用事件step但明确其含义。多seed先各自xy再在共同范围对齐，避免外推。run命名仍可能被AWAC等config覆盖，启动时检查resolved log_name。
+
+**怎样验证：** 先生成一份debug配置再读回核对；hash函数对同文件两次相同；画图示例：x,y=hw12_xy(...); plt.plot(x,y); plt.savefig(ROOT/"study/reports/hw2.png")。不要让生成配置的main在只想画图时重复执行。
+
+</details>
+
+<a id="hw5-09"></a>
 
 #### HW5-09：完成offline-to-online，明确补全部缺失环节
 
@@ -1170,6 +2822,91 @@ python scripts/env_doctor.py --homework 5
 7. target update和buffer/dataset输出文件不要覆盖输入原数据；新名字加finetuned和seed。输出横轴拆offline_updates与online_envsteps，新增环境步从0起计，标出切换点。
 8. 短验证：复制配置使offline_steps=10、total_steps=30、batch小。计数器应显示前10次没有训练环境step，后20次恰好20步；离线数据保留，online计数20，评估轨迹未插入。
 9. 连通后恢复正式预算，hard目标稳定约−20，使用相同离线起点比较不同在线预算；没达到就保存失败分析而非挑选最高点。
+
+
+<details>
+<summary>参考实现 finetune：完整函数：把缺失的离线/在线微调闭环接齐</summary>
+
+**改哪里：** [assignments/hw5/cs285/scripts/run_hw5_finetune.py](assignments/hw5/cs285/scripts/run_hw5_finetune.py)。完整替换run_training_loop（包含原TODO、未定义epsilon、空buffer、reward开关和评估生命周期问题）；不保留原函数后半段重复执行。
+
+<!-- reference:finetune -->
+```python
+def run_training_loop(config, logger, args):
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    ptu.init_gpu(use_gpu=not args.no_gpu, gpu_id=args.which_gpu)
+    env, eval_env = config['make_env'](), config['make_env']()
+    agent = agent_types[config['agent']](env.observation_space.shape,
+               env.action_space.n, **config['agent_kwargs'])
+    source = os.path.join(args.dataset_dir, config['dataset_name']+'.pkl')
+    with open(source, 'rb') as f:
+        dataset = pickle.load(f)
+    n = min(dataset.size, dataset.max_size)
+    assert n > 0
+    offline_steps, total_steps = config['offline_steps'], config['total_steps']
+    assert 0 <= offline_steps <= total_steps
+    online_budget = total_steps-offline_steps
+    replay_buffer = ReplayBuffer(capacity=n+online_budget+1)
+    for j in range(n):
+        replay_buffer.insert(observation=dataset.observations[j],
+            action=dataset.actions[j], reward=dataset.rewards[j],
+            next_observation=dataset.next_observations[j], done=dataset.dones[j])
+    schedule = config.get('exploration_schedule')
+    ep_len = eval_env.spec.max_episode_steps or eval_env.max_episode_steps
+    observation = None
+    online_steps = 0
+    try:
+        for step in range(total_steps):
+            epsilon = None
+            if step >= offline_steps:
+                if observation is None:
+                    observation = env.reset()
+                epsilon = schedule.value(online_steps) if schedule is not None else None
+                action = (agent.get_action(observation) if epsilon is None else
+                          agent.get_action(observation, epsilon))
+                next_observation, reward, done, info = env.step(action)
+                replay_buffer.insert(observation=np.asarray(observation), action=action,
+                    reward=reward, next_observation=np.asarray(next_observation),
+                    done=bool(done and not info.get('TimeLimit.truncated', False)))
+                online_steps += 1
+                observation = env.reset() if done else next_observation
+            batch = ptu.from_numpy(replay_buffer.sample(config['batch_size']))
+            # 微调学习真实任务奖励，不能再乘默认的0。
+            metrics = agent.update(batch['observations'], batch['actions'],
+                batch['rewards'], batch['next_observations'], batch['dones'], step)
+            metrics['online_envsteps'] = online_steps
+            if epsilon is not None:
+                metrics['epsilon'] = epsilon
+            if step % args.log_interval == 0:
+                for key, value in metrics.items():
+                    logger.log_scalar(value, key, step)
+                logger.flush()
+            # 在在线交互前记录离线起点；独立eval_env不改变训练状态。
+            if ((step+1) % args.eval_interval == 0 or step+1 == offline_steps
+                    or step+1 == total_steps):
+                trajectories = utils.sample_n_trajectories(
+                    eval_env, agent, args.num_eval_trajectories, ep_len)
+                returns = [t['episode_statistics']['r'] for t in trajectories]
+                logger.log_scalar(np.mean(returns), 'eval_return', step)
+                logger.log_scalar(online_steps, 'online_envsteps_at_eval', step)
+        output = os.path.join(args.dataset_dir,
+                 config['dataset_name']+f'_finetuned_s{args.seed}.pkl')
+        with open(output, 'wb') as f:
+            pickle.dump(replay_buffer, f)
+        print('offline samples:', n, 'online envsteps:', online_steps, 'saved:', output)
+        assert online_steps == online_budget
+    finally:
+        env.close()
+        eval_env.close()
+```
+
+**为什么这样写：** 这里给出CPU非视频最小完整闭环，保留标量评估、去掉原稿会空栈/未定义变量的在线热图；热图可以事后读输出buffer用visualize生成，不影响算法。只在online阶段step；离线阶段也要实际加载数据。capacity保留离线+全部新transition，顺序被环形buffer打乱不影响随机TD；序列模型还需要额外episode字段。微调直接使用真实reward，CLI --use_reward在此无需再补。AWAC/IQL先完成上面的actor动作接口。不要重用输入文件名保存输出；代码差异/评估频率/无热图需在报告说明。
+
+**怎样验证：** offline_steps10,total_steps30时online_steps=20；输入数据SHA不变；离线起点eval的online横轴=0；以假环境计数step断言离线训练没有采样。
+
+</details>
+
+<a id="hw5-10"></a>
 
 #### HW5-10：按问题交付，做一次数据审计
 
@@ -1226,6 +2963,50 @@ python scripts/run_homework.py finetune -- \
 #### 计数探索桥接的具体检查点
 
 复用五状态链，单独保存 `study/experiments/exploration_lab.py`，不改bootcamp原记录。先用计数N(s)计算bonus，规定是访问前还是访问后计数：若按访问前、初始N=0，β=1时同状态连续访问的bonus依次为1、1/√2、1/√3。TD训练使用外在reward+bonus，评估只报外在reward；另记录coverage，不把带bonus的训练return当任务成功率。固定环境步预算，用同样三个seed比较ε-greedy与count bonus，再加入随机观测状态验证prediction-error与information-gain的区别；状态离散化固定后再比较。输出覆盖、回报、bonus尺度三图，解释访问次数、不可约随机性与可减少认知不确定性。
+
+
+<details>
+<summary>参考实现 count_lab：完整小实验：探索bonus与评估奖励分开</summary>
+
+**改哪里：** `study/experiments/exploration_lab.py`（你新建）。新建文件，零依赖小环境；不改bootcamp原输出。
+
+<!-- reference:count_lab -->
+```python
+import numpy as np
+
+def train(seed, beta, budget=3000):
+    rng=np.random.default_rng(seed)
+    q=np.zeros((5,2)); visits=np.zeros(5,dtype=int)
+    s=0; episode_steps=0; covered=set()
+    for _ in range(budget):
+        a=int(rng.integers(2)) if rng.random()<.2 else int(q[s].argmax())
+        ns=min(s+1,4) if a==1 else max(s-1,0)
+        terminal=ns==4
+        reward=float(terminal)
+        bonus=beta/np.sqrt(visits[ns]+1)
+        visits[ns]+=1; covered.add(ns)
+        target=reward+bonus+.95*(not terminal)*q[ns].max()
+        q[s,a]+=.1*(target-q[s,a])
+        episode_steps+=1
+        s=0 if terminal or episode_steps==20 else ns
+        if terminal or episode_steps==20: episode_steps=0
+    # 不含bonus的固定预算评估。
+    s=0; true_return=0.
+    for _ in range(20):
+        a=int(q[s].argmax())
+        s=min(s+1,4) if a==1 else max(s-1,0)
+        if s==4:
+            true_return=1.;break
+    return len(covered),true_return,visits
+for beta in [0.,.1,1.]:
+    for seed in range(3): print(beta,seed,train(seed,beta))
+```
+
+**为什么这样写：** 访问前计数计算bonus，随后更新counts；环境step预算固定，评估不带bonus。time limit是采样截断，TD target仍可bootstrap，reset只控制采集。强bonus可能奖励原地循环，这本身也是要解释的结果。
+
+**怎样验证：** 初N0连续访问同状态bonus是β、β/√2、β/√3；比较多seed覆盖和真实return，不要求大β总更好。
+
+</details>
 
 ### 必做矩阵
 
@@ -1301,6 +3082,66 @@ L17–23 对应理论、推断、IRL、迁移与研究问题。下面的小实�
 6. 对固定策略采N=10/100/1000轨迹，各重复20次估计价值，画绝对误差分布；改变N时保持策略/环境不变。不要用一条随训练变化的策略混入采样误差实验。
 7. 报告逐项对应：contraction的条件、residual界的适用范围、覆盖反例、估计曲线、HW3/HW5中观察的关联。闭卷用一个“假设不成立”的例子反驳过度泛化结论。
 
+
+<details>
+<summary>参考实现 theory_lab：完整数值核心：精确Bellman与残差界</summary>
+
+**改哪里：** `study/experiments/theory_lab.py`（你新建）。新建文件；之后按原步骤添加覆盖反例和采样重复实验。
+
+<!-- reference:theory_lab -->
+```python
+import numpy as np
+rng=np.random.default_rng(0)
+P=rng.dirichlet(np.ones(3),size=(3,2))  # [S,A,S]
+R=np.array([[0.,1.],[.2,0.],[0.,.5]])
+gamma=.9
+assert np.allclose(P.sum(-1),1)
+def backup(v):
+    return (R+gamma*np.einsum('sak,k->sa',P,v)).max(axis=1)
+v=np.zeros(3)
+for _ in range(1000):
+    new=backup(v)
+    if np.max(np.abs(new-v))<1e-12: v=new;break
+    v=new
+vstar=v.copy()
+for _ in range(100):
+    v,w=rng.normal(size=(2,3))
+    assert np.max(np.abs(backup(v)-backup(w))) <= gamma*np.max(np.abs(v-w))+1e-12
+v=vstar+np.array([.1,-.3,.4])
+error=np.max(np.abs(v-vstar))
+bound=np.max(np.abs(backup(v)-v))/(1-gamma)
+assert error<=bound+1e-9
+policy=np.array([0,1,0]); ppi=P[np.arange(3),policy]; rpi=R[np.arange(3),policy]
+exact=np.linalg.solve(np.eye(3)-gamma*ppi,rpi)
+v=np.zeros(3)
+for _ in range(1000): v=rpi+gamma*ppi@v
+np.testing.assert_allclose(v,exact,atol=1e-9)
+print('residual界:',error,bound,'固定策略价值:',exact)
+# 数据只覆盖动作0，两个MDP在日志上完全相同。
+observed=[(0,0,0.,1)]*10
+for unknown_reward in [-1.,10.]:
+    print('相同日志',observed[0],'未见动作1的真实奖励',unknown_reward)
+# 固定策略下N条完整折扣rollout，重复估计起点价值。
+for n in [10,100,1000]:
+    estimates=[]
+    for repeat in range(20):
+        values=[]
+        for episode in range(n):
+            state=0; total=0.; weight=1.
+            for t in range(120):
+                action=policy[state]; total+=weight*R[state,action]
+                state=rng.choice(3,p=P[state,action]); weight*=gamma
+            values.append(total)
+        estimates.append(np.mean(values))
+    print('N/平均绝对误差',n,np.mean(np.abs(np.asarray(estimates)-exact[0])))
+```
+
+**为什么这样写：** einsum明确对下一状态求期望，不把动作维也求和；contraction与残差界用sup norm。MC固定策略、horizon120引入很小截断偏差，须与随机方差分开说明。随机数重复用于每组新采样，不要每episode重置同一seed得到完全重复轨迹。
+
+**怎样验证：** contraction与线性方程检查通过；加一个只在未采状态出错的V可演示训练均方残差≠全状态误差。样本数增加是统计趋势，不保证每次单调。
+
+</details>
+
 ### L18：变分推断与表示学习
 
 **读什么：** L18 课件的概率模型、ELBO、KL 与重参数化部分。深度学习背景薄弱时先补 encoder/decoder、交叉熵与高斯对数似然。
@@ -1326,6 +3167,63 @@ L17–23 对应理论、推断、IRL、迁移与研究问题。下面的小实�
 7. 人为关闭重参数梯度或把z detach一次，观察encoder梯度改变后恢复；记录你验证梯度路径的证据。将本练习和SAC的rsample区别讲清：后者还通过Q评价动作。
 8. 报告列出模型/目标/shape/三β结果、posterior collapse诊断。仅跑精确离散latent替代时保持“神经VAE未完成”，不要混写。
 
+
+<details>
+<summary>参考实现 vae：完整小VAE：明确重建项、KL和随机路径</summary>
+
+**改哪里：** `study/experiments/inference_lab.py`（你新建）。新建文件，无额外数据和依赖。
+
+<!-- reference:vae -->
+```python
+import numpy as np
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+def experiment(beta, seed=0):
+    torch.manual_seed(seed)
+    centers=torch.tensor([[-1.,0.],[1.,0.]])
+    labels=torch.randint(2,(2500,))
+    data=centers[labels]+.2*torch.randn(2500,2)
+    train,valid=data[:2000],data[2000:]
+    encoder=nn.Sequential(nn.Linear(2,32),nn.Tanh(),nn.Linear(32,2))
+    decoder=nn.Sequential(nn.Linear(1,32),nn.Tanh(),nn.Linear(32,2))
+    optimizer=torch.optim.Adam(list(encoder.parameters())+list(decoder.parameters()),lr=1e-3)
+    def terms(x, epsilon=None):
+        mu,logvar=encoder(x).chunk(2,dim=-1)
+        logvar=logvar.clamp(-10,10)
+        if epsilon is None: epsilon=torch.randn_like(mu)
+        z=mu+torch.exp(.5*logvar)*epsilon
+        reconstruction=((decoder(z)-x).square()/(2*.2**2)).sum(-1).mean()
+        kl=.5*(mu.square()+logvar.exp()-1-logvar).sum(-1).mean()
+        return reconstruction,kl,mu,z
+    for step in range(1000):
+        x=train[torch.randint(len(train),(64,))]
+        reconstruction,kl,_,_=terms(x)
+        loss=reconstruction+beta*kl
+        optimizer.zero_grad();loss.backward();optimizer.step()
+        if step%200==0: print(beta,step,reconstruction.item(),kl.item())
+    with torch.no_grad():
+        reconstruction,kl,mu,z=terms(valid)
+        samples=decoder(torch.randn(500,1))
+        print('beta/验证NLL省略常数/KL',beta,reconstruction.item(),kl.item())
+        return dict(data=valid.numpy(), reconstruction=decoder(mu).numpy(),
+                    latent=mu.numpy(), samples=samples.numpy())
+if __name__=='__main__':
+    for beta in [0.,.1,1.]:
+        result=experiment(beta)
+        # 仅保存小型数组，后续按result四字段画图。
+        from pathlib import Path
+        output=Path(__file__).with_name(f'vae_beta{beta}.npz')
+        np.savez(output,**result)
+```
+
+**为什么这样写：** Gaussian NLL省略固定观测噪声的常数不影响训练，但绝对ELBO要补常数；KL未省略。用同seed/同数据逐β比较，独立重新初始化网络。reconstruction用随机z训练，展示decoder(mu)是确定性重建，二者区分。
+
+**怎样验证：** mu0/logvar0的KL0；固定epsilon检查encoder梯度；先把1000改10验证运行，再全预算。不要把β0目标叫标准ELBO。
+
+</details>
+
 ### L19：Control as Inference 与最大熵 RL
 
 **读什么：** L19、[Control as Inference](sources/papers/Control_as_Inference.pdf)，然后回看 SAC。
@@ -1347,6 +3245,48 @@ L17–23 对应理论、推断、IRL、迁移与研究问题。下面的小实�
 4. 固定得到的策略分别算原始reward return、累计entropy、二者正则目标，数值核对目标分解。α趋0时策略靠近greedy，但平局动作可以保持随机。
 5. 阅读Control as Inference论文最优性变量与变分推断部分，写清随机动力学的处理。将推导每一项对应到HW3target、actor、temperature，解释为什么不是直接拟合一个任意后验就解决控制。
 6. 在报告给出温度扫图、精确target例子、soft策略评估与SAC公式映射。所有图必须标明环境回报还是regularized objective。
+
+
+<details>
+<summary>参考实现 soft_lab：完整小实验：soft值与环境回报分开</summary>
+
+**改哪里：** `study/experiments/soft_control.py`（你新建）。新建文件。
+
+<!-- reference:soft_lab -->
+```python
+import numpy as np
+from scipy.special import logsumexp, softmax
+P=np.zeros((3,2,3)); P[:,:,0]=1
+P[0,0]=[0,1,0];P[0,1]=[0,0,1]
+R=np.array([[0.,0.],[.1,1.],[.5,.2]])
+gamma=.9
+
+def solve(alpha):
+    v=np.zeros(3)
+    for _ in range(2000):
+        q=R+gamma*np.einsum('sak,k->sa',P,v)
+        new=q.max(-1) if alpha==0 else alpha*logsumexp(q/alpha,axis=-1)
+        if np.max(np.abs(new-v))<1e-12: v=new;break
+        v=new
+    q=R+gamma*np.einsum('sak,k->sa',P,v)
+    pi=np.eye(2)[q.argmax(-1)] if alpha==0 else softmax(q/alpha,axis=-1)
+    ppi=np.einsum('sa,sak->sk',pi,P)
+    reward=(pi*R).sum(-1)
+    entropy=-(pi*np.log(np.maximum(pi,1e-300))).sum(-1)
+    inv=np.eye(3)-gamma*ppi
+    environment=np.linalg.solve(inv,reward)
+    cumulative_entropy=np.linalg.solve(inv,entropy)
+    np.testing.assert_allclose(v,environment+alpha*cumulative_entropy,atol=1e-8)
+    return pi,environment,cumulative_entropy,v
+for alpha in [0.,.01,.1,1.]: print(alpha,solve(alpha))
+assert np.isclose(.1*logsumexp(np.array([0.,0.])/.1),.1*np.log(2))
+```
+
+**为什么这样写：** P是同一真实动力学，soft Bellman只改变动作聚合；pi评估后用线性方程分别算原奖励与熵，再核对soft v的分解。
+
+**怎样验证：** 随机策略/greedy策略都正规化；alpha0硬值不应小于任何soft策略的原奖励价值；soft正则值可能更大。
+
+</details>
 
 ### L20：IRL、奖励不可辨识与对抗模仿
 
@@ -1371,6 +3311,109 @@ L17–23 对应理论、推断、IRL、迁移与研究问题。下面的小实�
 6. 给每条等长轨迹加同一奖励常数，验证概率不变；对奖励平移或potential shaping的条件作解释，不能要求w逐元素等于生成值才算成功。
 7. 接着读GAIL/AIRL的目标函数：画discriminator与policy循环，标出专家状态/动作、learner交互、reward来源；解释occupancy matching与可迁移reward识别的差别。
 8. 基础验收为可枚举MaxEnt+理论比较。若选做神经GAIL，另立预算/稳定性检查，不能只画框图就称已实现GAIL/AIRL。
+
+
+<details>
+<summary>参考实现 irl_lab：完整可枚举MaxEnt：轨迹特征与梯度检查</summary>
+
+**改哪里：** `study/experiments/irl_lab.py`（你新建）。新建文件；这是有限等长轨迹的MaxEnt示例。
+
+<!-- reference:irl_lab -->
+```python
+import itertools
+import numpy as np
+from scipy.special import logsumexp
+rng=np.random.default_rng(0)
+features=[]
+for actions in itertools.product(range(4),repeat=5):
+    state=np.array([0,0]); feature=np.zeros(9)
+    for action in actions:
+        delta=np.array([[1,0],[-1,0],[0,1],[0,-1]])[action]
+        state=np.clip(state+delta,0,2)
+        feature[state[0]*3+state[1]]+=1
+    features.append(feature)
+phi=np.asarray(features)
+wtrue=np.linspace(-.3,.3,9)
+scores=phi@wtrue; probs=np.exp(scores-logsumexp(scores))
+train=phi[rng.choice(len(phi),size=500,p=probs)]
+valid=phi[rng.choice(len(phi),size=200,p=probs)]
+expert_mean=train.mean(0)
+def loss_grad(w):
+    score=phi@w; logz=logsumexp(score)
+    p=np.exp(score-logz)
+    return logz-expert_mean@w, p@phi-expert_mean
+w=np.zeros(9)
+loss,gradient=loss_grad(w)
+for j in range(9):
+    d=np.eye(9)[j]*1e-5
+    difference=(loss_grad(w+d)[0]-loss_grad(w-d)[0])/2e-5
+    np.testing.assert_allclose(difference,gradient[j],atol=1e-6)
+for _ in range(500):
+    loss,gradient=loss_grad(w);w-=.1*gradient
+print('训练/验证NLL:',loss,logsumexp(phi@w)-valid.mean(0)@w)
+p0=np.exp(phi@w-logsumexp(phi@w))
+p1=np.exp(phi@(w+3)-logsumexp(phi@(w+3)))
+np.testing.assert_allclose(p0,p1,atol=1e-12)
+print('梯度和平移不可辨识检查通过；生成/学习奖励:',wtrue,w)
+```
+
+**为什么这样写：** 动作序列不去重，同一状态轨迹可由不同动作序列产生，它们各有基准权重。特征计数在每个执行动作后的状态累计。等长5步，给每状态奖励加3令每轨迹增加15，所以归一化分布不变；w不必逐项等于生成w。
+
+**怎样验证：** 先检查1024条轨迹、各特征和=5、概率和1；有限差分与解析梯度一致；改变示范量后比较验证NLL与占用。GAIL/AIRL仍需另实现，下一条给出可选更新核。
+
+</details>
+
+
+<details>
+<summary>参考实现 gail_core：选做更新核：GAIL discriminator与AIRL结构</summary>
+
+**改哪里：** `study/experiments/irl_adversarial.py`（你新建）。新建扩展；discriminator更新与策略更新分开，策略可复用自己的PPO。
+
+<!-- reference:gail_core -->
+```python
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+class GAILDiscriminator(nn.Module):
+    def __init__(self,obs_dim=2,actions=5):
+        super().__init__();self.actions=actions
+        self.net=nn.Sequential(nn.Linear(obs_dim+actions,64),nn.Tanh(),nn.Linear(64,1))
+    def forward(self,obs,action):
+        onehot=F.one_hot(action.long(),self.actions).to(obs.dtype)
+        return self.net(torch.cat([obs,onehot],-1)).squeeze(-1)
+    @torch.no_grad()
+    def reward(self,obs,action):
+        # D高表示像专家；-log(1-D)=softplus(logit)。
+        return F.softplus(self(obs,action))
+
+def discriminator_step(discriminator,optimizer,expert_obs,expert_actions,obs,actions):
+    expert_logits=discriminator(expert_obs,expert_actions)
+    learner_logits=discriminator(obs.detach(),actions.detach())
+    loss=(F.binary_cross_entropy_with_logits(expert_logits,torch.ones_like(expert_logits))+
+          F.binary_cross_entropy_with_logits(learner_logits,torch.zeros_like(learner_logits)))
+    optimizer.zero_grad();loss.backward();optimizer.step()
+    return loss.item()
+
+class AIRLScore(nn.Module):
+    def __init__(self,obs_dim=2):
+        super().__init__()
+        self.reward_net=nn.Sequential(nn.Linear(obs_dim,64),nn.Tanh(),nn.Linear(64,1))
+        self.potential=nn.Sequential(nn.Linear(obs_dim,64),nn.Tanh(),nn.Linear(64,1))
+    def forward(self,obs,next_obs,terminated,log_pi,gamma=.99):
+        # 状态奖励版本，AIRL discriminator的logit=f-log_pi。
+        r=self.reward_net(obs).squeeze(-1)
+        h=self.potential(obs).squeeze(-1)
+        hn=self.potential(next_obs).squeeze(-1)
+        f=r+gamma*(1-terminated.float())*hn-h
+        return f-log_pi.detach()
+```
+
+**为什么这样写：** GAIL每轮先用固定专家与当前learner数据更新D，再冻结D为PPO采集的数据计算reward并更新策略；PPO的GAE要以同一轮固定D奖励重算。AIRL额外显式使用当前策略在专家/learner动作上的log_pi，不把GAIL的logits直接叫“可迁移奖励”。以上是训练核，不是完整benchmark复现；完整循环/环境迁移验证仍是选做工作。
+
+**怎样验证：** D训练时不更新policy，policy更新时不更新D；常数logit0时GAIL reward=log2；AIRL终止时下一potential项为0。
+
+</details>
 
 ### 序列模型：补上官网 L21 错配的内容
 
@@ -1401,6 +3444,226 @@ L17–23 对应理论、推断、IRL、迁移与研究问题。下面的小实�
 9. 对同数据CQL/IQL比较环境步与更新预算、模型容量和walltime。报告必须同时含supervised指标与闭环结果；高likelihood不保证满足目标RTG。
 10. 最后才对照 [DT参考模型](sources/github/decision-transformer/gym/decision_transformer/models/decision_transformer.py) 的stacked_inputs、attention_mask和action_preds；不安装其整套旧benchmark依赖。TT先完成算法比较，完整TT实现为进阶选做。
 
+
+<details>
+<summary>参考实现 sequence_data：轨迹数据参考：在采集时保存边界，按episode拆分</summary>
+
+**改哪里：** `study/experiments/sequence/data.py`（你新建）。新建；采集端调用record_episode，训练端调用make_windows；不从环形buffer猜轨迹。
+
+<!-- reference:sequence_data -->
+```python
+from pathlib import Path
+import numpy as np
+
+def record_episode(env, policy, max_steps):
+    obs=env.reset(); states=[]; actions=[]; rewards=[]
+    for t in range(max_steps):
+        action=int(policy.get_action(obs))
+        next_obs,reward,done,info=env.step(action)
+        states.append(np.asarray(obs).copy()); actions.append(action); rewards.append(reward)
+        obs=next_obs
+        if done: break
+    # 主动预算截断也单独保存一条片段，之后明确是否允许用于RTG。
+    return dict(states=np.asarray(states,dtype=np.float32),
+                actions=np.asarray(actions,dtype=np.int64),
+                rewards=np.asarray(rewards,dtype=np.float32),
+                complete=bool(done), last_observation=np.asarray(obs))
+
+def save_episodes(path, episodes):
+    # 不依赖allow_pickle；每episode一个压缩小文件，不重复复制大buffer。
+    path=Path(path); path.mkdir(parents=True,exist_ok=True)
+    for i,episode in enumerate(episodes):
+        np.savez_compressed(path/f'episode_{i:05}.npz',**episode)
+
+def make_windows(episodes, context=10):
+    windows=[]
+    for ep in episodes:
+        if not ep['complete']: continue  # 此首版只用完整episode的RTG
+        reward=ep['rewards']
+        rtg=np.cumsum(reward[::-1],dtype=np.float32)[::-1].copy()
+        for end in range(1,len(reward)+1):
+            begin=max(0,end-context); length=end-begin
+            states=np.zeros((context,2),dtype=np.float32)
+            actions=np.zeros(context,dtype=np.int64)
+            returns=np.zeros((context,1),dtype=np.float32)
+            time=np.zeros(context,dtype=np.int64)
+            mask=np.zeros(context,dtype=bool)
+            states[:length]=ep['states'][begin:end]
+            actions[:length]=ep['actions'][begin:end]
+            returns[:length,0]=rtg[begin:end]
+            time[:length]=np.arange(begin,end)
+            mask[:length]=True
+            windows.append(dict(states=states,actions=actions,returns=returns,time=time,mask=mask))
+    return windows
+# 先按episode ID拆训练/验证/测试，再分别调用make_windows；不能反过来。
+```
+
+**为什么这样写：** 右padding使每个有效state token前没有全被mask的query，避免某些attention实现对全遮挡行产生NaN。例子固定二维obs/五动作适配Pointmass，扩到其它环境要参数化dim。complete以本任务done为完整终点；若外部time limit只代表截断，需要保留更细字段并明确定义RTG目标，这版不凭空bootstrap序列回报。所有窗口都保留会重复监督同一transition，可改为每epoch随机采窗口；比较时记录更新预算。
+
+**怎样验证：** rewards[-1,-1,0]得到RTG[-2,-1,0]；不同episode不拼；先split IDs再window，验证集合ID不相交。
+
+</details>
+
+
+<details>
+<summary>参考实现 sequence_model：完整小模型：state位置预测action，future action不能泄漏</summary>
+
+**改哪里：** `study/experiments/sequence/model.py`（你新建）。新建；数据来自上一参考，同一cs231n无需huggingface或D4RL。
+
+<!-- reference:sequence_model -->
+```python
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+class TinyDT(nn.Module):
+    def __init__(self, obs_dim=2, actions=5, width=64, max_time=1000):
+        super().__init__()
+        self.state=nn.Linear(obs_dim,width); self.rtg=nn.Linear(1,width)
+        self.action=nn.Embedding(actions,width); self.time=nn.Embedding(max_time,width)
+        layer=nn.TransformerEncoderLayer(width,4,width*4,dropout=0.,batch_first=True)
+        self.encoder=nn.TransformerEncoder(layer,2,enable_nested_tensor=False)
+        self.head=nn.Linear(width,actions)
+    def forward(self, states, actions, returns, time, mask):
+        b,k,_=states.shape
+        assert mask[:,0].all(), '有效token靠左，首位置不能全是padding'
+        t=self.time(time)
+        tokens=torch.stack([self.rtg(returns)+t,self.state(states)+t,
+                            self.action(actions)+t],dim=2).reshape(b,3*k,-1)
+        causal=torch.triu(torch.ones(3*k,3*k,device=states.device,dtype=torch.bool),diagonal=1)
+        padding=~mask.repeat_interleave(3,dim=1)
+        hidden=self.encoder(tokens,mask=causal,src_key_padding_mask=padding)
+        return self.head(hidden[:,1::3])  # state token之后才是当前action token
+
+def supervised_loss(model, batch):
+    logits=model(**batch)
+    return F.cross_entropy(logits[batch['mask']],batch['actions'][batch['mask']])
+
+def train_epoch(model, optimizer, batches):
+    model.train(); losses=[]
+    for batch in batches:
+        loss=supervised_loss(model,batch)
+        optimizer.zero_grad();loss.backward()
+        nn.utils.clip_grad_norm_(model.parameters(),1.)
+        optimizer.step();losses.append(loss.item())
+    return sum(losses)/len(losses)
+
+@torch.no_grad()
+def choose_action(model, states, past_actions, returns, context=10):
+    # 三个列表长度均T；最后一个past_actions只是待预测位置的占位0。
+    device=next(model.parameters()).device
+    start=max(0,len(states)-context)
+    x=torch.as_tensor(states[start:],dtype=torch.float32,device=device)[None]
+    a=torch.as_tensor(past_actions[start:],dtype=torch.long,device=device)[None]
+    r=torch.as_tensor(returns[start:],dtype=torch.float32,device=device)[None,:,None]
+    times=torch.arange(start,len(states),device=device)[None]
+    mask=torch.ones(a.shape,dtype=torch.bool,device=device)
+    model.eval()
+    return int(model(x,a,r,times,mask)[0,-1].argmax().item())
+
+def rollout(env,model,target_return,context=10):
+    obs=env.reset(); states=[]; actions=[]; returns=[]; total=0.; remaining=target_return
+    while True:
+        states.append(obs.copy()); actions.append(0); returns.append(remaining)
+        action=choose_action(model,states,actions,returns,context)
+        actions[-1]=action
+        obs,reward,done,info=env.step(action)
+        remaining-=reward;total+=reward
+        if done: return total
+```
+
+**为什么这样写：** inputs中包含真实当前action token，但因果mask与state位置的预测head保证看不到它；这比只说“用了Transformer”更关键。padding不进入loss，time不能超过embedding容量。RTG必须在训练/推理使用同一缩放，初版原始Pointmass回报，之后可选缩放但要两端一致。BC用nn.Linear(2,5)的MLP/交叉熵，条件MLP拼[s,RTG,t]再同样交叉熵，训练循环直接复用train_epoch的优化三步。
+
+**怎样验证：** model.eval后更改future state/action，当前logits不变；改当前action token也不改其state logits；padding标签变化不改变loss；固定16窗口可过拟合。
+
+</details>
+
+
+<details>
+<summary>参考实现 sequence_train：完整训练连接：BC / RTG条件MLP / TinyDT使用同一数据划分</summary>
+
+**改哪里：** `study/experiments/sequence/train.py`（你新建）。新建在前面data.py/model.py同目录；所有文件由你自己按参考建立后再运行。
+
+<!-- reference:sequence_train -->
+```python
+import argparse
+from pathlib import Path
+import numpy as np
+import torch
+from torch import nn
+from model import TinyDT, supervised_loss, rollout
+from data import make_windows
+
+class Baseline(nn.Module):
+    def __init__(self, conditional=False):
+        super().__init__();self.conditional=conditional
+        self.net=nn.Sequential(nn.Linear(4 if conditional else 2,64),nn.Tanh(),nn.Linear(64,5))
+    def forward(self, states, actions, returns, time, mask):
+        inputs=states
+        if self.conditional:
+            # 固定的RTG/时间缩放，在训练与rollout共用同一forward。
+            inputs=torch.cat([states,returns/100.,time[...,None].float()/150.],-1)
+        return self.net(inputs)
+
+def batches(windows, batch_size=64, shuffle=False):
+    order=np.random.permutation(len(windows)) if shuffle else np.arange(len(windows))
+    for start in range(0,len(order),batch_size):
+        selected=[windows[i] for i in order[start:start+batch_size]]
+        yield {key:torch.as_tensor(np.stack([w[key] for w in selected]))
+               for key in selected[0]}
+
+def fit(episodes, mode='dt', epochs=20):
+    assert len(episodes)>=10, '先采至少10条完整episode，再按episode切分'
+    order=np.random.default_rng(0).permutation(len(episodes))
+    n=len(order);train_ids=order[:int(.7*n)];valid_ids=order[int(.7*n):int(.85*n)]
+    test_ids=order[int(.85*n):]
+    train=make_windows([episodes[i] for i in train_ids])
+    valid=make_windows([episodes[i] for i in valid_ids])
+    test=make_windows([episodes[i] for i in test_ids])
+    assert train and valid and test
+    model=TinyDT() if mode=='dt' else Baseline(conditional=mode=='rtg')
+    optimizer=torch.optim.Adam(model.parameters(),lr=3e-4)
+    def score(windows):
+        model.eval();weighted=0.;count=0
+        with torch.no_grad():
+            for batch in batches(windows):
+                size=int(batch['mask'].sum());count+=size
+                weighted+=supervised_loss(model,batch).item()*size
+        return weighted/count
+    for epoch in range(epochs):
+        model.train()
+        for batch in batches(train,shuffle=True):
+            loss=supervised_loss(model,batch)
+            optimizer.zero_grad();loss.backward()
+            nn.utils.clip_grad_norm_(model.parameters(),1.)
+            optimizer.step()
+        print(mode,epoch,'validation CE',score(valid))
+    print('冻结训练后的test CE:',score(test))
+    return model,dict(train=train_ids.tolist(),valid=valid_ids.tolist(),test=test_ids.tolist())
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--data',type=Path,required=True)
+    parser.add_argument('--model',choices=['bc','rtg','dt'],default='bc')
+    parser.add_argument('--epochs',type=int,default=20)
+    parser.add_argument('--checkpoint',type=Path,required=True)
+    args=parser.parse_args()
+    np.random.seed(0);torch.manual_seed(0)
+    episodes=[]
+    for path in sorted(args.data.glob('episode_*.npz')):
+        with np.load(path) as f: episode={key:f[key] for key in f.files}
+        if bool(episode['complete']): episodes.append(episode)
+    model,split=fit(episodes,args.model,args.epochs)
+    args.checkpoint.parent.mkdir(parents=True,exist_ok=True)
+    torch.save(dict(model=model.state_dict(),split=split,mode=args.model),args.checkpoint)
+```
+
+**为什么这样写：** 按episode ID切分后再创建窗口，训练/验证/测试相邻片段不会泄漏。Baseline返回同样的[B,K,A]接口，因而可共用supervised_loss和model.rollout；不看actions参数是有意的BC约定。验证loss按有效token数加权，不能把最后一个小batch与大batch等权平均。正式对照最好每种网络相同seed列表和预算；本首版三者模型容量不完全相同，须报告。
+
+**怎样验证：** 先在临时合成10条episode上训练1轮确认可运行，再使用真实冻结数据；三种mode应使用相同split。保存checkpoint与split；按model.rollout在独立Pointmass上扫目标RTG，test CE只在冻结后查看，不用于调参。
+
+</details>
+
 ### L21–L22：迁移、多任务、元学习
 
 **读什么：** 实际 L21 与 L22；[MAML](sources/papers/MAML.pdf)、[PEARL](sources/papers/PEARL.pdf)。
@@ -1427,6 +3690,116 @@ L17–23 对应理论、推断、IRL、迁移与研究问题。下面的小实�
 7. 如实现完整MAML，用create_graph与函数化参数检查meta-gradient非零；first-order省去二阶时在报告明说。PEARL阶段先解释latent context怎样从transition推断，不要求把此监督练习称meta-RL。
 8. 记录三类失败：任务不可辨识、训练/测试覆盖不足、适应过拟合。报告包括任务划分、zero-shot/适应曲线、统一预算与inner/outer梯度示意。完整MAML-RL/PEARL复现仍须单独实现并验证，不能用桥接替代。
 
+
+<details>
+<summary>参考实现 meta_lab：可执行训练核：多任务BC与first-order MAML</summary>
+
+**改哪里：** `study/experiments/transfer/meta.py`（你新建）。新建；输入每任务support/query张量，先用监督示范桥接，区别于MAML-RL。
+
+<!-- reference:meta_lab -->
+```python
+import torch
+from torch import nn
+from torch.nn import functional as F
+from torch.func import functional_call
+
+def make_policy(input_dim=4, num_actions=5):
+    return nn.Sequential(nn.Linear(input_dim,64),nn.Tanh(),nn.Linear(64,num_actions))
+
+def supervised_step(model, optimizer, obs, labels):
+    loss=F.cross_entropy(model(obs),labels.long())
+    optimizer.zero_grad();loss.backward();optimizer.step()
+    return loss.item()
+
+def meta_step(model, optimizer, tasks, inner_lr=.1, inner_steps=1, second_order=False):
+    # 每任务是(support_x,support_y,query_x,query_y)，均不重叠。
+    base=dict(model.named_parameters())
+    optimizer.zero_grad(); logs=[]
+    first_order={name:torch.zeros_like(p) for name,p in base.items()}
+    meta_losses=[]
+    for sx,sy,qx,qy in tasks:
+        fast=(dict(base) if second_order else
+              {n:p.detach().clone().requires_grad_() for n,p in base.items()})
+        for _ in range(inner_steps):
+            inner=F.cross_entropy(functional_call(model,fast,(sx,)),sy.long())
+            grads=torch.autograd.grad(inner,tuple(fast.values()),create_graph=second_order)
+            fast={n:p-inner_lr*g for (n,p),g in zip(fast.items(),grads)}
+            if not second_order:
+                fast={n:p.detach().requires_grad_() for n,p in fast.items()}
+        outer=F.cross_entropy(functional_call(model,fast,(qx,)),qy.long())
+        logs.append(outer.item())
+        if second_order:
+            meta_losses.append(outer)
+        else:
+            grads=torch.autograd.grad(outer,tuple(fast.values()))
+            for name,g in zip(fast,grads): first_order[name]+=g.detach()/len(tasks)
+    if second_order:
+        torch.stack(meta_losses).mean().backward()
+    else:
+        for name,p in base.items(): p.grad=first_order[name]
+    optimizer.step()
+    return sum(logs)/len(logs)
+
+# 自检：两个人工分类任务；真正实验换成冻结的Pointmass分任务示范。
+if __name__=='__main__':
+    torch.manual_seed(0)
+    model=make_policy(); opt=torch.optim.Adam(model.parameters(),lr=1e-3)
+    tasks=[]
+    for shift in [0,1]:
+        x=torch.randn(32,4);y=((x[:,0]>0).long()+shift)%5
+        tasks.append((x[:16],y[:16],x[16:],y[16:]))
+    print('FOMAML query loss:',meta_step(model,opt,tasks))
+```
+
+**为什么这样写：** first-order不是把support与query混在一起做BC：每任务从base复制fast，在support适应，再用query对fast的梯度近似初始化的meta-gradient。second_order=True则保留inner更新计算图，通过fast回到base。每任务都有新fast，不能一个任务适应后的参数当另一个起点。此核无BatchNorm/Dropout buffer，functional_call只传参数够用；复杂网络需另外管理buffers。
+
+**怎样验证：** 固定任务重复训练query loss可下降；inner更新不改base直到outer step；second_order两种模式都finite且base被更新；任务ID与support/query划分写入报告。
+
+</details>
+
+
+<details>
+<summary>参考实现 task_factory：任务/示范参考：同步目标、reward与专家</summary>
+
+**改哪里：** `study/experiments/transfer/tasks.py`（你新建）。新建；运行前按公共模板选择作业5，使用当前Pointmass，不复制环境。
+
+<!-- reference:task_factory -->
+```python
+import numpy as np
+import torch
+from cs285.envs.pointmass import Pointmass
+
+def make_task(normalized_goal):
+    env=Pointmass(difficulty=1)
+    goal=np.asarray(normalized_goal,dtype=float)
+    raw=env._unnormalize_obs(goal)
+    assert not env._is_blocked(raw), '目标在墙内或边界外'
+    env.fixed_goal=raw
+    assert np.isfinite(env._get_distance(env.fixed_start,raw)), '目标不可达'
+    return env
+
+def demonstrations(env, episodes=10):
+    features=[];labels=[]
+    for _ in range(episodes):
+        obs=env.reset()
+        for _ in range(env.max_episode_steps):
+            action=int(env.get_optimal_action(obs))
+            features.append(np.concatenate([obs,env.goal]))
+            labels.append(action)
+            obs,reward,done,info=env.step(action)
+            if done: break
+    return torch.tensor(np.asarray(features),dtype=torch.float32),torch.tensor(labels)
+
+# 多任务goal条件BC使用4维features；无goal比较只用features[:,:2]。
+# 每个task独立先采support episodes和query episodes，不从同一episode切两半。
+```
+
+**为什么这样写：** fixed_goal是reward、专家、goal展示共同使用的内部目标，normalized_goal须先换回原始坐标。最短路专家仍受环境动作噪声影响，不保证每episode都成功，收集时也保存回报/成功率做数据诊断。少样本适应曲线每个预算从同一个pretrained模型重新复制，不能沿一个run累积后声称独立比较。
+
+**怎样验证：** 先打印goal、是否blocked、专家10回合成功率；8/4/4任务坐标由你从可达空格挑选并冻结，不能把示例坐标当成已验证的任务集合。
+
+</details>
+
 ### L23：把结课变成可研究的问题
 
 阅读 L23，列出三项真实部署挑战：奖励设计与投机、分布变化、数据与安全成本。每项写一个你自己实验中观察到的实例、一个可量化指标和一个尚不能解决的限制。
@@ -1440,6 +3813,90 @@ L17–23 对应理论、推断、IRL、迁移与研究问题。下面的小实�
 3. 选PER时：在自己完成的DQN副本里新增按TD-error优先级抽样与importance权重；先在3条transition手算采样概率，α=0应退均匀；β=1时加权估计按定义纠正偏差；训练时只回传loss，不对采样概率反传。最后与同预算均匀buffer比较，记录额外时间。
 4. 选TD3时：在自己SAC衍生的确定性actor副本做双Q min、target policy smoothing、delayed actor update；先核对延迟计数、噪声clip/action bounds、target冻结；不要保留SAC熵项后仍称标准TD3。对照Spinning Up TD3逐项查差异。
 5. 两条实现选一条即可，另一个保留已阅读/未实现标记；未实现A3C/Rainbow不声称全部算法掌握到工程复现程度。课程核心与研究变体的深度在报告里区分清楚。
+
+
+<details>
+<summary>参考实现 per：选做完整核心：小容量PER，先不实现sum-tree</summary>
+
+**改哪里：** `study/experiments/per_buffer.py`（你新建）。新建于自己的DQN扩展副本，不覆盖官方ReplayBuffer；替换抽样/TD-loss权重后比较。
+
+<!-- reference:per -->
+```python
+import numpy as np
+class PER:
+    def __init__(self,capacity,alpha=.6):
+        self.capacity=capacity;self.alpha=alpha;self.data=[]
+        self.priority=np.zeros(capacity,dtype=float);self.position=0
+    def insert(self,transition):
+        p=self.priority[:len(self.data)].max() if self.data else 1.
+        if len(self.data)<self.capacity: self.data.append(transition)
+        else: self.data[self.position]=transition
+        self.priority[self.position]=max(p,1e-6)
+        self.position=(self.position+1)%self.capacity
+    def sample(self,n,beta=1.):
+        values=self.priority[:len(self.data)]**self.alpha
+        probs=values/values.sum()
+        indices=np.random.choice(len(self.data),n,p=probs)
+        weights=(len(self.data)*probs[indices])**(-beta)
+        return [self.data[i] for i in indices],indices,weights
+    def update_priorities(self,indices,td_error):
+        # 相同索引重复采样时取本批最大误差，而非由赋值顺序决定。
+        for i in np.unique(indices):
+            self.priority[i]=np.max(np.abs(np.asarray(td_error)[indices==i]))+1e-6
+
+# learner局部：先算per_item_loss=(q-target).square()，然后
+# loss=(torch.as_tensor(weights,device=q.device)*per_item_loss).mean()
+# 最后把detach后的(q-target)送update_priorities。
+```
+
+**为什么这样写：** β1且不额外normalize weights时，采样加权期望等于均匀数据期望；工程常除最大weight以限幅会多一个公共尺度，应写明。此实现O(N)抽样适合小环境理解，不宣称适合百万像素buffer。只存一份transition，避免额外复制大数据。
+
+**怎样验证：** priority[1,2,3]、alpha1，probs=[1/6,2/6,3/6]；alpha0退均匀；β1时sum(p*w*x)=mean(x)。
+
+</details>
+
+
+<details>
+<summary>参考实现 td3：选做更新核心：deterministic actor、双Q、延迟更新</summary>
+
+**改哪里：** `study/experiments/td3_update.py`（你新建）。放入你自己的TD3衍生实现；使用HW3 StateActionCritic和有界确定性actor，不调用SAC原update_actor。
+
+<!-- reference:td3 -->
+```python
+import torch
+import torch.nn.functional as F
+
+@torch.no_grad()
+def polyak(target,online,tau=.005):
+    for tp,p in zip(target.parameters(),online.parameters()):
+        tp.mul_(1-tau).add_(p,alpha=tau)
+
+def td3_step(actor,actor_target,q1,q2,q1_target,q2_target,
+             actor_optimizer,critic_optimizer,batch,step,
+             gamma=.99,delay=2,noise=.2,noise_clip=.5):
+    obs,action,reward,next_obs,done=batch
+    # actor输出[-1,1]，环境用RescaleAction处理真实范围。
+    with torch.no_grad():
+        next_action=actor_target(next_obs)
+        eps=(torch.randn_like(next_action)*noise).clamp(-noise_clip,noise_clip)
+        next_action=(next_action+eps).clamp(-1,1)
+        target=reward+gamma*(1-done.float())*torch.minimum(
+            q1_target(next_obs,next_action),q2_target(next_obs,next_action))
+    critic_loss=F.mse_loss(q1(obs,action),target)+F.mse_loss(q2(obs,action),target)
+    critic_optimizer.zero_grad();critic_loss.backward();critic_optimizer.step()
+    if step%delay==0:
+        # actor目标只用Q1；没有SAC熵项。
+        loss=-q1(obs,actor(obs)).mean()
+        actor_optimizer.zero_grad();loss.backward();actor_optimizer.step()
+        polyak(actor_target,actor);polyak(q1_target,q1);polyak(q2_target,q2)
+    return critic_loss.item()
+```
+
+**为什么这样写：** 先把actor定义为MLP+tanh，用deepcopy建三个target，初值完全同步；critic_optimizer持有q1和q2。target smoothing噪声加在目标动作而非训练数据动作；延迟同时控制actor和targets。采集探索噪声是另一项，不能跟这里的target噪声混用。
+
+**怎样验证：** delay2时检查step1仅Q变、step2 actor/target也变；终止样本target=reward；保存与SAC对照的相同真实交互预算。
+
+</details>
 
 <a id="project"></a>
 
@@ -1474,6 +3931,50 @@ L17–23 对应理论、推断、IRL、迁移与研究问题。下面的小实�
 
 同图只在共有的横轴范围比较；每seed先把iteration映射真实步数或直接读取online计数，再在相同网格做明确的插值。不要跨越缺失大段插值，不用均值曲线的最后一项混合不同实际预算。
 
+
+<details>
+<summary>参考实现 plot_seeds：完整绘图核：只在共同横轴范围内聚合独立种子</summary>
+
+**改哪里：** `study/experiments/project/plot.py`（你新建）。新增；HW1至最终项目均可复用，xy数组来自前面的CSV解析或你的原始日志。
+
+<!-- reference:plot_seeds -->
+```python
+import numpy as np
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+
+def plot_seeds(curves, destination, xlabel='Training environment steps'):
+    # curves: [(seed0_x,seed0_y), (seed1_x,seed1_y), ...]
+    assert len(curves)>=2
+    cleaned=[]
+    for x,y in curves:
+        x=np.asarray(x,dtype=float);y=np.asarray(y,dtype=float)
+        assert x.shape==y.shape and len(x)>1
+        assert np.isfinite(x).all() and np.isfinite(y).all()
+        order=np.argsort(x);x,y=x[order],y[order]
+        assert np.all(np.diff(x)>0), '重复x须先按自己的评估协议合并，不静默覆盖'
+        cleaned.append((x,y))
+    left=max(x[0] for x,y in cleaned);right=min(x[-1] for x,y in cleaned)
+    assert right>left, '种子横轴没有公共范围'
+    grid=np.linspace(left,right,100)
+    values=np.stack([np.interp(grid,x,y) for x,y in cleaned])
+    mean=values.mean(0);std=values.std(0,ddof=1)
+    fig,ax=plt.subplots()
+    for x,y in cleaned:ax.plot(x,y,alpha=.25)
+    ax.plot(grid,mean,label=f'Mean of {len(curves)} training seeds')
+    ax.fill_between(grid,mean-std,mean+std,alpha=.2,label='Training seeds: +/- 1 std')
+    ax.set(xlabel=xlabel,ylabel='Evaluation return');ax.legend()
+    fig.savefig(destination,bbox_inches='tight');plt.close(fig)
+    return grid,mean,std
+```
+
+**为什么这样写：** 只在共同区间插值，不外推缺失的长训练结果；原曲线同时保留。std是独立训练种子间差异，不是同一个训练run的多个评估回合，也不是95%置信区间。大段缺失时不应靠100点插值掩盖，需要先标记缺失或画散点。图内使用英文标签以复用现有字体；若自行改中文，先配置机器已有的中文字体。
+
+**怎样验证：** 给两条常数曲线1和3，均值2；检查输出文件存在、图中原始线保留；offline传xlabel="梯度更新步数"，finetune传新增online步，不能沿用默认真实训练步数标签。
+
+</details>
+
 #### 项目-05：做能支持机制解释的消融
 
 1. 固定N比较random/RND覆盖，至少记录占用网格数/到达关键通道比例，而不是只用收集方法的名字当覆盖指标。
@@ -1486,6 +3987,46 @@ L17–23 对应理论、推断、IRL、迁移与研究问题。下面的小实�
 保存 `python -m pip freeze`、解释器路径、配置、代码diff/commit、数据SHA与绘图脚本；新建的是**实验输出目录**，不是venv/conda。选择一条主run，在同一个cs231n中从空输出开始重跑，确保不读旧checkpoint/buffer。比较离线起点、步数、图形生成流程；非确定性数值差异记录容差。
 
 只保留必要checkpoint和原始标量；视频少量采样，重复权重可删前先确认索引/图不依赖它。数据用一份只读冻结文件供多个算法引用，不复制36份。
+
+
+<details>
+<summary>参考实现 project_manifest：项目审计参考：冻结输入哈希、配置和每次输出</summary>
+
+**改哪里：** `study/experiments/project/audit.py`（你新建）。新建，按自己的实际路径调用，不复制环境。
+
+<!-- reference:project_manifest -->
+```python
+from pathlib import Path
+import hashlib,json,subprocess,sys
+
+def sha256(path):
+    h=hashlib.sha256()
+    with Path(path).open('rb') as f:
+        for block in iter(lambda:f.read(1024*1024),b''):h.update(block)
+    return h.hexdigest()
+
+def write_manifest(output,inputs):
+    output=Path(output)
+    if output.exists():raise FileExistsError(output)
+    output.parent.mkdir(parents=True,exist_ok=True)
+    result={'python':sys.executable,
+            'files':{str(Path(p).resolve()):sha256(p) for p in inputs},
+            'freeze':subprocess.check_output([sys.executable,'-m','pip','freeze'],text=True)}
+    output.write_text(json.dumps(result,indent=2))
+
+def verify_manifest(manifest):
+    result=json.loads(Path(manifest).read_text())
+    for path,expected in result['files'].items():
+        assert sha256(path)==expected, f'输入已变化: {path}'
+    return result
+# 在pilot前冻结data/config/自己的算法文件；复现前verify，输出写新目录。
+```
+
+**为什么这样写：** 哈希证明输入没改，不能证明方法本身正确；freeze记录共享cs231n的实际包，不要求创建新环境。一个只读数据文件可以供全部算法引用，不复制36份。项目-01到05的任务表、pilot、比较矩阵和消融可复用上面的make_variant/hash与CSV工具，不再另造互相矛盾的训练器。
+
+**怎样验证：** 手工改一份临时配置后verify应失败；恢复输入后通过；不要改真实数据来测试。
+
+</details>
 
 #### 项目-07：写报告并进行独立答辩
 

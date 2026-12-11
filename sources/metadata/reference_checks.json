@@ -1,0 +1,430 @@
+{
+  "date": "2026-12-11",
+  "document": "LEARNING_GUIDE.md",
+  "reference_blocks": 58,
+  "python_syntax": "58 exact document code blocks passed",
+  "tested_core": "HW1 policy/rollout; HW2 RTG/GAE and policy/value; HW3 DQN/DoubleDQN/SAC; HW4 model/MPC/CEM/MBPO; HW5 DQN/RND/CQL/AWAC/IQL and finetune",
+  "tested_labs": "PPO discrete/continuous update; LQR; count exploration; soft Bellman; MaxEnt IRL; VAE; DT masks and BC/RTG/DT trainers; supervised FOMAML/MAML; PER/TD3/GAIL/AIRL update kernels; plotting and input manifests",
+  "hw1_fixed_batch_mse_before": 0.5231795310974121,
+  "hw1_fixed_batch_mse_after": 0.00011611753143370152,
+  "finetune_test": {
+    "offline_updates": 10,
+    "online_envsteps": 20,
+    "source_dataset_unchanged": true
+  },
+  "limitations": [
+    "Code fragments require manual placement; not all complete official runners executed.",
+    "No official long-training performance, Atari, or rendering claim.",
+    "Theory sampling sweep and full research-scale benchmarks not exhaustively run."
+  ],
+  "student_files_modified": [],
+  "new_environment_created": false,
+  "references": [
+    {
+      "id": "hw1_data",
+      "step": "HW1-01",
+      "path": "study/experiments/hw1_checks.py",
+      "kind": "script",
+      "sha256": "7cda02c1f53f4a981a5fab76d361c7182360bc85fbeac6e963c37a86bc0cb8d3"
+    },
+    {
+      "id": "hw1_policy",
+      "step": "HW1-03",
+      "path": "assignments/hw1/cs285/policies/MLP_policy.py",
+      "kind": "method",
+      "sha256": "9f1bd406021476ca18632773f0bf33b24463e598fbff2cfe9c06d9a3dd27e5c2"
+    },
+    {
+      "id": "hw1_check",
+      "step": "HW1-03",
+      "path": "study/experiments/hw1_checks.py",
+      "kind": "script",
+      "sha256": "ebb99ce6f94ff8e593fa31ba7352b3d64af62134d5fc44d3837494669fb283a9"
+    },
+    {
+      "id": "hw1_sample",
+      "step": "HW1-04",
+      "path": "assignments/hw1/cs285/infrastructure/utils.py",
+      "kind": "function",
+      "sha256": "533cc90d7853695afc4358ecf7260b7add9c09fc9e26da4a04759c96c5a2bba1"
+    },
+    {
+      "id": "hw1_fake",
+      "step": "HW1-04",
+      "path": "study/experiments/hw1_checks.py",
+      "kind": "script",
+      "sha256": "cbbbad3e8dd50e69c3c5bb1021dff510bcadf210e02c30e0c4bdbe0bed936259"
+    },
+    {
+      "id": "hw1_len",
+      "step": "HW1-05",
+      "path": "assignments/hw1/cs285/infrastructure/replay_buffer.py",
+      "kind": "method",
+      "sha256": "ca50794e72c9a695256f9f8ffc6991f21ad3a2c109a627104f66c25287f80e8b"
+    },
+    {
+      "id": "hw1_batch",
+      "step": "HW1-05",
+      "path": "assignments/hw1/cs285/scripts/run_hw1.py",
+      "kind": "fragment",
+      "sha256": "7e7d2fa3621c7940885077742214bc032152f66a71dffe597930c09cbca78b93"
+    },
+    {
+      "id": "hw1_dagger",
+      "step": "HW1-06",
+      "path": "assignments/hw1/cs285/scripts/run_hw1.py",
+      "kind": "fragment",
+      "sha256": "4969ecd9468ee765149c3db27dcc009078b325e871018f5420ed56a9226d8658"
+    },
+    {
+      "id": "hw2_returns",
+      "step": "HW2-02",
+      "path": "assignments/hw2/cs285/agents/pg_agent.py",
+      "kind": "method",
+      "sha256": "db31febef3ee27646db0428b3554ad025c07ab6b9a2053bad5e6e10a19bd73e2"
+    },
+    {
+      "id": "hw2_policy",
+      "step": "HW2-03",
+      "path": "assignments/hw2/cs285/networks/policies.py",
+      "kind": "mixed",
+      "sha256": "4bc26040cfcdf5ab4a2862d297f32ca7a605d79c96414c3ce4b85aaaa737ba8e"
+    },
+    {
+      "id": "hw2_critic",
+      "step": "HW2-03",
+      "path": "assignments/hw2/cs285/networks/critics.py",
+      "kind": "method",
+      "sha256": "146a9bb35fe0e390d478d3fa1485303dfb093a324e16ce774bd46e8dd8be2253"
+    },
+    {
+      "id": "hw2_adv",
+      "step": "HW2-04",
+      "path": "assignments/hw2/cs285/agents/pg_agent.py",
+      "kind": "method",
+      "sha256": "fae2943304b7400809ba79cb6970adeab534eb377d930866253511c4b0e1b435"
+    },
+    {
+      "id": "hw2_update",
+      "step": "HW2-05",
+      "path": "assignments/hw2/cs285/agents/pg_agent.py",
+      "kind": "method",
+      "sha256": "5e4aa8b84aa22bcb4bea02fdaa735a70c2b0cf117b386a51de2748b33d621994"
+    },
+    {
+      "id": "hw2_sample",
+      "step": "HW2-05",
+      "path": "assignments/hw2/cs285/infrastructure/utils.py",
+      "kind": "function",
+      "sha256": "5a42700d926d0a9cbe14c1ee9868db98fdbe7eacc195c0e41b8dbed24d757066"
+    },
+    {
+      "id": "hw2_runner",
+      "step": "HW2-05",
+      "path": "assignments/hw2/cs285/scripts/run_hw2.py",
+      "kind": "fragment",
+      "sha256": "e6538b2ae6ab2a61caf1401ea46bc06665ae2a8b798868a6da64c870c3417a16"
+    },
+    {
+      "id": "dqn_get",
+      "step": "HW3-03",
+      "path": "assignments/hw3/cs285/agents/dqn_agent.py",
+      "kind": "method",
+      "sha256": "de33793ffd2e2bd254cf19e8decf2d6077124c752d971726761797c32fc8a66a"
+    },
+    {
+      "id": "dqn_loss",
+      "step": "HW3-03",
+      "path": "assignments/hw3/cs285/agents/dqn_agent.py",
+      "kind": "method",
+      "sha256": "c7dc2e4e1fd54cd56f53d4d2835299783099aed8ae4d71a7f26eaf90436427de"
+    },
+    {
+      "id": "dqn_runner",
+      "step": "HW3-04",
+      "path": "assignments/hw3/cs285/scripts/run_hw3_dqn.py",
+      "kind": "fragment",
+      "sha256": "c8e44a461af8b00cdb7898e76b7419e04cff1fa37382d22c0e50dfcc612e2d56"
+    },
+    {
+      "id": "sac_distribution",
+      "step": "HW3-06",
+      "path": "study/experiments/hw3_sac_checks.py",
+      "kind": "script",
+      "sha256": "1ff2af9649f7b09fa4eba40c2829c2faddbf15bf6fb4aea0873d212b4ecba86e"
+    },
+    {
+      "id": "sac_backup",
+      "step": "HW3-07",
+      "path": "assignments/hw3/cs285/agents/soft_actor_critic.py",
+      "kind": "method",
+      "sha256": "6175271db6003a7846cf906c29b092837060128730e5e0b4e4b82a52327d7918"
+    },
+    {
+      "id": "sac_critic",
+      "step": "HW3-07",
+      "path": "assignments/hw3/cs285/agents/soft_actor_critic.py",
+      "kind": "method",
+      "sha256": "cd24b1ee2dc617107503b21667a04c1306a469d61eeadcddad7786f1ca550ebe"
+    },
+    {
+      "id": "sac_actor",
+      "step": "HW3-07",
+      "path": "assignments/hw3/cs285/agents/soft_actor_critic.py",
+      "kind": "method",
+      "sha256": "730357aa300c7e16b3977a1722c3d8adb88294fb606a94e4a7c2f7fd1853887e"
+    },
+    {
+      "id": "sac_update",
+      "step": "HW3-07",
+      "path": "assignments/hw3/cs285/agents/soft_actor_critic.py",
+      "kind": "method",
+      "sha256": "601800f5a2417bbcaf9f890764e55276a74384bde40dc5d1af54e34b76f8a8d0"
+    },
+    {
+      "id": "sac_runner",
+      "step": "HW3-08",
+      "path": "assignments/hw3/cs285/scripts/run_hw3_sac.py",
+      "kind": "fragment",
+      "sha256": "b01e58d6d4763f3e53f49b51af93c20eaab22b3d20b44bea49e2afdf4b4f3b2f"
+    },
+    {
+      "id": "mb_model",
+      "step": "HW4-03",
+      "path": "assignments/hw4/cs285/agents/model_based_agent.py",
+      "kind": "method",
+      "sha256": "b02f7e6b9d6c66ff0d73497b8aa6c46392ff91e466d25e8381d123d42e0b40cc"
+    },
+    {
+      "id": "mb_runner",
+      "step": "HW4-04",
+      "path": "assignments/hw4/cs285/scripts/run_hw4.py",
+      "kind": "fragment",
+      "sha256": "bd4b94689863d89d8e6bbf1d1225244b89f4831164bdd54ca4eedf1670cc4528"
+    },
+    {
+      "id": "mb_score",
+      "step": "HW4-05",
+      "path": "assignments/hw4/cs285/agents/model_based_agent.py",
+      "kind": "method",
+      "sha256": "8fb158ecaf709b6034a21ad41413c1d9dc1761af98b7f7aa96ed5e92a8b92adf"
+    },
+    {
+      "id": "mb_cem",
+      "step": "HW4-06",
+      "path": "assignments/hw4/cs285/agents/model_based_agent.py",
+      "kind": "method",
+      "sha256": "0529b134ae0139b048328998dcec1129773b52ca5307bb95d9fbf99276dfa36a"
+    },
+    {
+      "id": "mb_rollout",
+      "step": "HW4-07",
+      "path": "assignments/hw4/cs285/scripts/run_hw4.py",
+      "kind": "function",
+      "sha256": "eec678054b191153401cbd1a98c0645a3e06e163a4ac3259794853a983318d7b"
+    },
+    {
+      "id": "mb_sac_tensor",
+      "step": "HW4-07",
+      "path": "assignments/hw4/cs285/scripts/run_hw4.py",
+      "kind": "fragment",
+      "sha256": "b7786caf68b540490a3f49d1ac7dfe41af5d8ef44c93e14087c4a7c61571b000"
+    },
+    {
+      "id": "hw5_random",
+      "step": "HW5-02",
+      "path": "assignments/hw5/cs285/agents/random_agent.py",
+      "kind": "method",
+      "sha256": "98ad02df8aa1611cf4bc2c77b6d4a47ba3c7aaa08545767fe731fc3f64cdd436"
+    },
+    {
+      "id": "hw5_dqn",
+      "step": "HW5-03",
+      "path": "assignments/hw5/cs285/agents/dqn_agent.py",
+      "kind": "method",
+      "sha256": "2f69b235e3fc8a181720d26cfe0547c176114fd201c2913842f2a3fcdeb5be7b"
+    },
+    {
+      "id": "rnd",
+      "step": "HW5-04",
+      "path": "assignments/hw5/cs285/agents/rnd_agent.py",
+      "kind": "method",
+      "sha256": "4cc34ee90567ccce775ac5dbe54996703d3c7307df7c98bb7918569dcdca5e12"
+    },
+    {
+      "id": "hw5_eval",
+      "step": "HW5-04",
+      "path": "assignments/hw5/cs285/scripts/run_hw5_explore.py",
+      "kind": "fragment",
+      "sha256": "d0c327cc265df99f0a20fff9249faf323728e3e65d295cb80f68142696216a7b"
+    },
+    {
+      "id": "cql",
+      "step": "HW5-05",
+      "path": "assignments/hw5/cs285/agents/cql_agent.py",
+      "kind": "method",
+      "sha256": "9abd89bba198e9b65cb60b59130bd924b353f0fecbb028fe84fd4cab50ff67d6"
+    },
+    {
+      "id": "awac",
+      "step": "HW5-06",
+      "path": "assignments/hw5/cs285/agents/awac_agent.py",
+      "kind": "method",
+      "sha256": "3a0674de23bee34cc4b16dca86af744cccb7a0bc3ecc75806c449a3b5aa80d3e"
+    },
+    {
+      "id": "iql",
+      "step": "HW5-07",
+      "path": "assignments/hw5/cs285/agents/iql_agent.py",
+      "kind": "method",
+      "sha256": "3104286e185fedbd4473427830ae8282702b24561bc245e9df307b10dccab64b"
+    },
+    {
+      "id": "finetune",
+      "step": "HW5-09",
+      "path": "assignments/hw5/cs285/scripts/run_hw5_finetune.py",
+      "kind": "function",
+      "sha256": "cd425a1743b01a192f7fddb119aec5638549708e32d4a368292219ebbe9fe993"
+    },
+    {
+      "id": "lifecycle",
+      "step": "HW3-02",
+      "path": "assignments/hw3/cs285/infrastructure/utils.py",
+      "kind": "fragment",
+      "sha256": "c233985dd0b13150cf38e0909aadba0e1d6136a87e0d73cb708b375a2fae16bd"
+    },
+    {
+      "id": "config_data",
+      "step": "HW5-08",
+      "path": "study/experiments/config_and_plot.py",
+      "kind": "script",
+      "sha256": "6e348198d1758fd4d8ecc0f65429a7ff1764d71ad9e38320f85a2da225c515e0"
+    },
+    {
+      "id": "ppo_script",
+      "step": "PPO-04",
+      "path": "study/experiments/ppo/train.py",
+      "kind": "script",
+      "sha256": "2a8549809e0bea3f7d2a85619e70e3ff06f454adf0891d618ebd7ad502a3cc89"
+    },
+    {
+      "id": "lqr",
+      "step": "线性控制桥接的具体检查点",
+      "path": "study/experiments/linear_control.py",
+      "kind": "script",
+      "sha256": "8f94b7992a5c62baae8c664c9c7434153c28fd3724289fec06d2bbc2d50c7214"
+    },
+    {
+      "id": "count_lab",
+      "step": "计数探索桥接的具体检查点",
+      "path": "study/experiments/exploration_lab.py",
+      "kind": "script",
+      "sha256": "91847855cece9ab0248d83c88b8aa0649ac03552bb68e3115132f286b554f173"
+    },
+    {
+      "id": "theory_lab",
+      "step": "L17 操作顺序",
+      "path": "study/experiments/theory_lab.py",
+      "kind": "script",
+      "sha256": "1abc1146b36c2d96c2596506b77eaf5950071dfc34a4f1c8e890c712df66ef15"
+    },
+    {
+      "id": "vae",
+      "step": "L18 操作顺序",
+      "path": "study/experiments/inference_lab.py",
+      "kind": "script",
+      "sha256": "9bdbe9c73caa3ce983387766f435826aad3fdfa6199c63d2046d1d4ef7b8aa37"
+    },
+    {
+      "id": "soft_lab",
+      "step": "L19 操作顺序",
+      "path": "study/experiments/soft_control.py",
+      "kind": "script",
+      "sha256": "6cbf3d6d1d915f1a24a42af682788820c041f2c071b1a19a2f5299cd00936874"
+    },
+    {
+      "id": "irl_lab",
+      "step": "L20 操作顺序",
+      "path": "study/experiments/irl_lab.py",
+      "kind": "script",
+      "sha256": "020df1f369d259fb16adb0b95d2e12c5cd622849cdff7788cbfcfdaebc1b7afa"
+    },
+    {
+      "id": "sequence_data",
+      "step": "序列模型操作顺序",
+      "path": "study/experiments/sequence/data.py",
+      "kind": "script",
+      "sha256": "458d314b3463810cc51d99e4ed2fb1985ee11c9f267a2cf5bbb3622576cc2993"
+    },
+    {
+      "id": "sequence_model",
+      "step": "序列模型操作顺序",
+      "path": "study/experiments/sequence/model.py",
+      "kind": "script",
+      "sha256": "df12e41c9245eb6c822191926c9e092db19231cc176ab352f6c35ea650c56309"
+    },
+    {
+      "id": "meta_lab",
+      "step": "迁移/元学习操作顺序",
+      "path": "study/experiments/transfer/meta.py",
+      "kind": "script",
+      "sha256": "4d06a33b2792209244d7ef608b54e4a981ed913daf0ea34475fcc1de373c600d"
+    },
+    {
+      "id": "task_factory",
+      "step": "迁移/元学习操作顺序",
+      "path": "study/experiments/transfer/tasks.py",
+      "kind": "script",
+      "sha256": "472cc43ae025ae4257a1fa55b9717180e1821d9ae9b966ee79b9a425cb38c19c"
+    },
+    {
+      "id": "per",
+      "step": "L23 与算法比较操作顺序",
+      "path": "study/experiments/per_buffer.py",
+      "kind": "script",
+      "sha256": "cd408ea48cc8e397021748303b039909729ff3384da8cf8f4f931cd87d03811c"
+    },
+    {
+      "id": "td3",
+      "step": "L23 与算法比较操作顺序",
+      "path": "study/experiments/td3_update.py",
+      "kind": "script",
+      "sha256": "30c940e24675ed4b082c0dd232a096b7565ff5542cd897d893e3535e431d532a"
+    },
+    {
+      "id": "gail_core",
+      "step": "L20 操作顺序",
+      "path": "study/experiments/irl_adversarial.py",
+      "kind": "script",
+      "sha256": "9b19acc90cc63ab420ad379371a2936063bced6e5bbd3b45ebc11b5cf61a8d36"
+    },
+    {
+      "id": "project_manifest",
+      "step": "项目-06",
+      "path": "study/experiments/project/audit.py",
+      "kind": "script",
+      "sha256": "a9860d36ea2089781bd793b27459e1534e8167759df10e4ee2db9964845f1b5a"
+    },
+    {
+      "id": "checks_common",
+      "step": "HW2-04",
+      "path": "study/experiments/hw2_checks.py",
+      "kind": "script",
+      "sha256": "8e4c5bf9e54fec5a24aadf8e1b709f3b2981c83c9b55f68e31289bdf8b76e2a6"
+    },
+    {
+      "id": "sequence_train",
+      "step": "序列模型操作顺序",
+      "path": "study/experiments/sequence/train.py",
+      "kind": "script",
+      "sha256": "fc0335a12944da02fe61b56fcff668af9648926295b2183b6cdd97440f4ff786"
+    },
+    {
+      "id": "plot_seeds",
+      "step": "项目-04",
+      "path": "study/experiments/project/plot.py",
+      "kind": "script",
+      "sha256": "b9093594288ae0fe131dc64ccdef0c8bc9498ace59ea24265c183b347517560f"
+    }
+  ]
+}
