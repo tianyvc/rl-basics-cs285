@@ -129,7 +129,16 @@ class MLPPolicySL(BasePolicy, nn.Module, metaclass=abc.ABCMeta):
         # through it. For example, you can return a torch.FloatTensor. You can also
         # return more flexible objects, such as a
         # `torch.distributions.Distribution` object. It's up to you!
-        raise NotImplementedError
+        return self.mean_net(observation)
+
+    @torch.no_grad()
+    def get_action(self, obs):
+        obs = np.asarray(obs, dtype = np.float32)
+        if obs.ndim == 1:
+            obs = obs[None, :]  # Make a batch of one
+        assert obs.ndim == 2 and obs.shape[1] == self.ob_dim, "Observation must be a 2D array"
+        action = self(ptu.from_numpy(obs))
+        return ptu.to_numpy(action)
 
     def update(self, observations, actions):
         """
@@ -141,7 +150,14 @@ class MLPPolicySL(BasePolicy, nn.Module, metaclass=abc.ABCMeta):
             dict: 'Training Loss': supervised learning loss
         """
         # TODO: update the policy and return the loss
-        loss = TODO
+        observations = ptu.from_numpy(np.asarray(observations, dtype=np.float32))
+        actions = ptu.from_numpy(np.asarray(actions, dtype=np.float32))
+        prediction = self(observations)
+        assert prediction.shape == actions.shape
+        loss = F.mse_loss(prediction, actions)
+        self.optimizer.zero_grad()
+        loss.backward()
+        self.optimizer.step()
         return {
             # You can add extra logging information here, but keep this line
             'Training Loss': ptu.to_numpy(loss),

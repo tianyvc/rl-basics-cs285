@@ -14,54 +14,32 @@ from cs285.infrastructure import pytorch_util as ptu
 
 def sample_trajectory(env, policy, max_path_length, render=False):
     """Sample a rollout in the environment from a policy."""
-    
+    if render:
+        raise NotImplementedError('先完成非视频基线；视频使用原有render分支单独适配')
     # initialize env for the beginning of a new rollout
     ob =  env.reset() # TODO: initial observation after resetting the env
 
     # init vars
-    obs, acs, rewards, next_obs, terminals, image_obs = [], [], [], [], [], []
-    steps = 0
-    while True:
-
-        # render image of the simulated env
-        if render:
-            import cv2  # Optional dependency: needed only for video frames.
-            if hasattr(env, 'sim'):
-                img = env.sim.render(camera_name='track', height=500, width=500)[::-1]
-            else:
-                img = env.render(mode='single_rgb_array')
-            image_obs.append(cv2.resize(img, dsize=(250, 250), interpolation=cv2.INTER_CUBIC))
+    obs, acs, rewards, next_obs, terminals = [], [], [], [], []
     
-        # TODO use the most recent ob to decide what to do
-        ac = TODO # HINT: this is a numpy array
-        ac = ac[0]
-
-        # TODO: take that action and get reward and next ob
-        next_ob, rew, done, _ = TODO
-        
-        # TODO rollout can end due to done, or due to max_path_length
-        steps += 1
-        rollout_done = TODO # HINT: this is either 0 or 1
-        
-        # record result of taking that action
-        obs.append(ob)
-        acs.append(ac)
-        rewards.append(rew)
-        next_obs.append(next_ob)
-        terminals.append(rollout_done)
-
-        ob = next_ob # jump to next timestep
-
-        # end the rollout if the rollout ended
-        if rollout_done:
+    for step in range(max_path_length):
+        ac = policy.get_action(np.asarray(ob))[0]  # [1,A] -> [A]
+        next_ob, reward, done, info = env.step(ac)
+        end = bool(done or step + 1 == max_path_length)
+        obs.append(np.asarray(ob).copy())
+        acs.append(np.asarray(ac).copy())
+        rewards.append(reward)
+        next_obs.append(np.asarray(next_ob).copy())
+        terminals.append(end)
+        ob = next_ob
+        if end:
             break
-
-    return {"observation" : np.array(obs, dtype=np.float32),
-            "image_obs" : np.array(image_obs, dtype=np.uint8),
-            "reward" : np.array(rewards, dtype=np.float32),
-            "action" : np.array(acs, dtype=np.float32),
-            "next_observation": np.array(next_obs, dtype=np.float32),
-            "terminal": np.array(terminals, dtype=np.float32)}
+    return dict(observation=np.asarray(obs, dtype=np.float32),
+                action=np.asarray(acs, dtype=np.float32),
+                reward=np.asarray(rewards, dtype=np.float32),
+                next_observation=np.asarray(next_obs, dtype=np.float32),
+                terminal=np.asarray(terminals, dtype=np.float32),
+                image_obs=np.empty((0,), dtype=np.uint8))
 
 
 def sample_trajectories(env, policy, min_timesteps_per_batch, max_path_length, render=False):
