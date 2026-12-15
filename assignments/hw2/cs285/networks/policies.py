@@ -59,9 +59,9 @@ class MLPPolicy(nn.Module):
     def get_action(self, obs: np.ndarray) -> np.ndarray:
         """Takes a single observation (as a numpy array) and returns a single action (as a numpy array)."""
         # TODO: implement get_action
-        action = None
-
-        return action
+        x = ptu.from_numpy(np.asarray(obs, dtype=np.float32))[None]
+        action = self(x).sample()[0]
+        return int(action.item()) if self.discrete else ptu.to_numpy(action)
 
     def forward(self, obs: torch.FloatTensor):
         """
@@ -71,11 +71,10 @@ class MLPPolicy(nn.Module):
         """
         if self.discrete:
             # TODO: define the forward pass for a policy with a discrete action space.
-            pass
-        else:
-            # TODO: define the forward pass for a policy with a continuous action space.
-            pass
-        return None
+            return distributions.Categorical(logits=self.logits_net(obs))
+        mean = self.mean_net(obs)
+        std = self.logstd.exp().expand_as(mean)
+        return distributions.Independent(distributions.Normal(mean, std), 1)
 
     def update(self, obs: np.ndarray, actions: np.ndarray, *args, **kwargs) -> dict:
         """Performs one iteration of gradient descent on the provided batch of data."""
@@ -92,13 +91,15 @@ class MLPPolicyPG(MLPPolicy):
         advantages: np.ndarray,
     ) -> dict:
         """Implements the policy gradient actor update."""
-        obs = ptu.from_numpy(obs)
-        actions = ptu.from_numpy(actions)
-        advantages = ptu.from_numpy(advantages)
-
-        # TODO: implement the policy gradient actor update.
-        loss = None
-
-        return {
-            "Actor Loss": ptu.to_numpy(loss),
-        }
+        obs = ptu.from_numpy(np.asarray(obs, dtype=np.float32))
+        actions = ptu.from_numpy(np.asarray(actions))
+        if self.discrete:
+            actions = actions.long()
+        advantages = ptu.from_numpy(np.asarray(advantages, dtype=np.float32)).detach()
+        log_prob = self(obs).log_prob(actions)
+        assert log_prob.shape == advantages.shape
+        loss = -(log_prob * advantages).mean()
+        self.optimizer.zero_grad()
+        loss.backward()
+        self.optimizer.step()
+        return {'Actor Loss': ptu.to_numpy(loss)}

@@ -61,47 +61,26 @@ class PGAgent(nn.Module):
         total number of samples across all trajectories (i.e. the sum of the lengths of all the arrays).
         """
 
-        # step 1: calculate Q values of each (s_t, a_t) point, using rewards (r_0, ..., r_t, ..., r_T)
-        q_values: Sequence[np.ndarray] = self._calculate_q_vals(rewards)
-
-        # TODO: flatten the lists of arrays into single arrays, so that the rest of the code can be written in a vectorized
-        # way. obs, actions, rewards, terminals, and q_values should all be arrays with a leading dimension of `batch_size`
-        # beyond this point.
-
-        # step 2: calculate advantages from Q values
-        advantages: np.ndarray = self._estimate_advantage(
-            obs, rewards, q_values, terminals
-        )
-
-        # step 3: use all datapoints (s_t, a_t, adv_t) to update the PG actor/policy
-        # TODO: update the PG actor/policy network once using the advantages
-        info: dict = None
-
-        # step 4: if needed, use all datapoints (s_t, a_t, q_t) to update the PG critic/baseline
+        q_values = self._calculate_q_vals(rewards)
+        obs = np.concatenate(obs).astype(np.float32)
+        actions = np.concatenate(actions)
+        rewards = np.concatenate(rewards).astype(np.float32)
+        terminals = np.concatenate(terminals).astype(np.float32)
+        q_values = np.concatenate(q_values).astype(np.float32)
+        assert len(obs) == len(actions) == len(rewards) == len(terminals) == len(q_values)
+        advantages = self._estimate_advantage(obs, rewards, q_values, terminals)
+        info = self.actor.update(obs, actions, advantages)
         if self.critic is not None:
-            # TODO: perform `self.baseline_gradient_steps` updates to the critic/baseline network
-            critic_info: dict = None
-
-            info.update(critic_info)
-
+            for _ in range(self.baseline_gradient_steps):
+                critic_info = self.critic.update(obs, q_values)
+                info.update(critic_info)
         return info
 
     def _calculate_q_vals(self, rewards: Sequence[np.ndarray]) -> Sequence[np.ndarray]:
         """Monte Carlo estimation of the Q function."""
 
-        if not self.use_reward_to_go:
-            # Case 1: in trajectory-based PG, we ignore the timestep and instead use the discounted return for the entire
-            # trajectory at each point.
-            # In other words: Q(s_t, a_t) = sum_{t'=0}^T gamma^t' r_{t'}
-            # TODO: use the helper function self._discounted_return to calculate the Q-values
-            q_values = None
-        else:
-            # Case 2: in reward-to-go PG, we only use the rewards after timestep t to estimate the Q-value for (s_t, a_t).
-            # In other words: Q(s_t, a_t) = sum_{t'=t}^T gamma^(t'-t) * r_{t'}
-            # TODO: use the helper function self._discounted_reward_to_go to calculate the Q-values
-            q_values = None
-
-        return q_values
+        fn = (self._discounted_reward_to_go if self.use_reward_to_go else self._discounted_return)
+        return [fn(r) for r in rewards]
 
     def _estimate_advantage(
         self,
@@ -115,37 +94,24 @@ class PGAgent(nn.Module):
         Operates on flat 1D NumPy arrays.
         """
         if self.critic is None:
-            # TODO: if no baseline, then what are the advantages?
-            advantages = None
+            advantages = np.asarray(q_values, dtype=np.float32).copy()
         else:
-            # TODO: run the critic and use it as a baseline
-            values = None
+            with torch.no_grad():
+                values = ptu.to_numpy(self.critic(ptu.from_numpy(obs)))
             assert values.shape == q_values.shape
-
             if self.gae_lambda is None:
-                # TODO: if using a baseline, but not GAE, what are the advantages?
-                advantages = None
+                advantages = q_values - values
             else:
-                # TODO: implement GAE
-                batch_size = obs.shape[0]
-
-                # HINT: append a dummy T+1 value for simpler recursive calculation
-                values = np.append(values, [0])
-                advantages = np.zeros(batch_size + 1)
-
-                for i in reversed(range(batch_size)):
-                    # TODO: recursively compute advantage estimates starting from timestep T.
-                    # HINT: use terminals to handle edge cases. terminals[i] is 1 if the state is the last in its
-                    # trajectory, and 0 otherwise.
-                    pass
-
-                # remove dummy advantage
-                advantages = advantages[:-1]
-
-        # TODO: normalize the advantages to have a mean of zero and a standard deviation of one within the batch
+                advantages = np.zeros_like(q_values, dtype=np.float32)
+                carry = 0.0
+                for i in reversed(range(len(rewards))):
+                    continuation = 1.0 - float(terminals[i])
+                    next_value = values[i+1] if i+1 < len(values) else 0.0
+                    delta = rewards[i] + self.gamma*continuation*next_value - values[i]
+                    carry = delta + self.gamma*self.gae_lambda*continuation*carry
+                    advantages[i] = carry
         if self.normalize_advantages:
-            pass
-
+            advantages = (advantages - advantages.mean()) / (advantages.std() + 1e-8)
         return advantages
 
     def _discounted_return(self, rewards: Sequence[float]) -> Sequence[float]:
@@ -156,7 +122,9 @@ class PGAgent(nn.Module):
         Note that all entries of the output list should be the exact same because each sum is from 0 to T (and doesn't
         involve t)!
         """
-        return None
+        rtg = self._discounted_reward_to_go(rewards)
+        discounted_return = np.full(len(rtg), rtg[0], dtype=np.float32)
+        return discounted_return
 
 
     def _discounted_reward_to_go(self, rewards: Sequence[float]) -> Sequence[float]:
@@ -164,4 +132,10 @@ class PGAgent(nn.Module):
         Helper function which takes a list of rewards {r_0, r_1, ..., r_t', ... r_T} and returns a list where the entry
         in each index t' is sum_{t'=t}^T gamma^(t'-t) * r_{t'}.
         """
-        return None
+        rewards = np.asarray(rewards, dtype=np.float32)
+        out = np.zeros_like(rewards)
+        running = 0.0
+        for t in reversed(range(len(rewards))):
+            running = float(rewards[t]) + self.gamma * running
+            out[t] = running
+        return out

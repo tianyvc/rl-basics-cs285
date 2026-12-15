@@ -14,52 +14,24 @@ def sample_trajectory(
     env: gym.Env, policy: MLPPolicy, max_length: int, render: bool = False
 ) -> Dict[str, np.ndarray]:
     """Sample a rollout in the environment from a policy."""
+    if render:
+        raise NotImplementedError('本参考先验证非视频路径')
     ob = env.reset()
-    obs, acs, rewards, next_obs, terminals, image_obs = [], [], [], [], [], []
-    steps = 0
-    while True:
-        # render an image
-        if render:
-            import cv2  # Optional dependency: needed only for video frames.
-            if hasattr(env, "sim"):
-                img = env.sim.render(camera_name="track", height=500, width=500)[::-1]
-            else:
-                img = env.render(mode="single_rgb_array")
-            image_obs.append(
-                cv2.resize(img, dsize=(250, 250), interpolation=cv2.INTER_CUBIC)
-            )
-
-        # TODO use the most recent ob and the policy to decide what to do
-        ac: np.ndarray = None
-
-        # TODO: use that action to take a step in the environment
-        next_ob, rew, done, _ = None, None, None, None
-
-        # TODO rollout can end due to done, or due to max_length
-        steps += 1
-        rollout_done: bool = None
-
-        # record result of taking that action
-        obs.append(ob)
-        acs.append(ac)
-        rewards.append(rew)
-        next_obs.append(next_ob)
-        terminals.append(rollout_done)
-
-        ob = next_ob  # jump to next timestep
-
-        # end the rollout if the rollout ended
-        if rollout_done:
+    rows = []
+    for t in range(max_length):
+        ac = policy.get_action(np.asarray(ob))  # 没有HW1的[0]
+        next_ob, reward, done, info = env.step(ac)
+        end = bool(done or t+1 == max_length)
+        rows.append((np.asarray(ob).copy(), np.asarray(ac).copy(), reward,
+                     np.asarray(next_ob).copy(), float(end)))
+        ob = next_ob
+        if end:
             break
-
-    return {
-        "observation": np.array(obs, dtype=np.float32),
-        "image_obs": np.array(image_obs, dtype=np.uint8),
-        "reward": np.array(rewards, dtype=np.float32),
-        "action": np.array(acs, dtype=np.float32),
-        "next_observation": np.array(next_obs, dtype=np.float32),
-        "terminal": np.array(terminals, dtype=np.float32),
-    }
+    keys = ['observation', 'action', 'reward', 'next_observation', 'terminal']
+    path = {k: np.asarray([r[i] for r in rows], dtype=np.float32)
+            for i, k in enumerate(keys)}
+    path['image_obs'] = np.empty((0,), dtype=np.uint8)
+    return path
 
 
 def sample_trajectories(
