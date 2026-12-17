@@ -41,78 +41,41 @@ class DQNAgent(nn.Module):
 
         self.update_target_critic()
 
+    @torch.no_grad()
     def get_action(self, observation: np.ndarray, epsilon: float = 0.02) -> int:
         """
         Used for evaluation.
         """
-        observation = ptu.from_numpy(np.asarray(observation))[None]
+        if np.random.random() < epsilon:
+            return int(np.random.randint(self.num_actions))
+        obs = ptu.from_numpy(np.asarray(observation))[None]
+        return int(self.critic(obs).argmax(dim=-1).item())
 
-        # TODO(student): get the action from the critic using an epsilon-greedy strategy
-        action = ...
-
-        return ptu.to_numpy(action).squeeze(0).item()
-
-    def update_critic(
-        self,
-        obs: torch.Tensor,
-        action: torch.Tensor,
-        reward: torch.Tensor,
-        next_obs: torch.Tensor,
-        done: torch.Tensor,
-    ) -> dict:
-        """Update the DQN critic, and return stats for logging."""
-        (batch_size,) = reward.shape
-
-        # Compute target values
+    def update_critic(self, obs, action, reward, next_obs, done):
         with torch.no_grad():
-            # TODO(student): compute target values
-            next_qa_values = ...
-
-            if self.use_double_q:
-                raise NotImplementedError
-            else:
-                next_action = ...
-            
-            next_q_values = ...
-            target_values = ...
-
-        # TODO(student): train the critic with the target values
-        qa_values = ...
-        q_values = ... # Compute from the data actions; see torch.gather
-        loss = ...
-
-
+            next_qa = self.target_critic(next_obs)
+            selecting_qa = self.critic(next_obs) if self.use_double_q else next_qa
+            next_action = selecting_qa.argmax(dim=-1)
+            next_q = next_qa.gather(1, next_action[:, None]).squeeze(1)
+            target = reward + self.discount*(1.0-done.float())*next_q
+        qa = self.critic(obs)
+        q = qa.gather(1, action.long()[:, None]).squeeze(1)
+        assert q.shape == target.shape == reward.shape
+        loss = self.critic_loss(q, target)
         self.critic_optimizer.zero_grad()
         loss.backward()
-        grad_norm = torch.nn.utils.clip_grad.clip_grad_norm_(
-            self.critic.parameters(), self.clip_grad_norm or float("inf")
-        )
+        grad_norm = torch.nn.utils.clip_grad_norm_(
+            self.critic.parameters(), self.clip_grad_norm or float('inf'))
         self.critic_optimizer.step()
-
         self.lr_scheduler.step()
-
-        return {
-            "critic_loss": loss.item(),
-            "q_values": q_values.mean().item(),
-            "target_values": target_values.mean().item(),
-            "grad_norm": grad_norm.item(),
-        }
+        return dict(critic_loss=loss.item(), q_values=q.mean().item(),
+                    target_values=target.mean().item(), grad_norm=grad_norm.item())
 
     def update_target_critic(self):
         self.target_critic.load_state_dict(self.critic.state_dict())
 
-    def update(
-        self,
-        obs: torch.Tensor,
-        action: torch.Tensor,
-        reward: torch.Tensor,
-        next_obs: torch.Tensor,
-        done: torch.Tensor,
-        step: int,
-    ) -> dict:
-        """
-        Update the DQN agent, including both the critic and target.
-        """
-        # TODO(student): update the critic, and the target if needed
-
-        return critic_stats
+    def update(self, obs, action, reward, next_obs, done, step):
+        stats = self.update_critic(obs, action, reward, next_obs, done)
+        if step % self.target_update_period == 0:
+            self.update_target_critic()
+        return stats

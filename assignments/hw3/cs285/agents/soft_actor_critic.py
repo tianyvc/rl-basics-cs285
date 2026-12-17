@@ -141,97 +141,38 @@ class SoftActorCritic(nn.Module):
                 Leading dimension corresponds to target values FOR the different critics.
         """
 
-        assert (
-            next_qs.ndim == 2
-        ), f"next_qs should have shape (num_critics, batch_size) but got {next_qs.shape}"
-        num_critic_networks, batch_size = next_qs.shape
-        assert num_critic_networks == self.num_critic_networks
-
-        # TODO(student): Implement the different backup strategies.
-        if self.target_critic_backup_type == "doubleq":
-            raise NotImplementedError
-        elif self.target_critic_backup_type == "min":
-            raise NotImplementedError
-        elif self.target_critic_backup_type == "mean":
-            raise NotImplementedError
+        k, b = next_qs.shape
+        assert k == self.num_critic_networks
+        mode = self.target_critic_backup_type
+        if mode == 'doubleq':
+            assert k == 2, '交叉double-Q需要两个critic'
+            return next_qs.flip(0)
+        if mode == 'min':
+            reduced = next_qs.min(dim=0).values
+        elif mode == 'mean':
+            reduced = next_qs.mean(dim=0)
+        elif mode == 'redq':
+            raise NotImplementedError('选做REDQ未实现，不静默退化为其它策略')
         else:
-            # Default, we don't need to do anything.
-            pass
+            raise ValueError(mode)
+        return reduced[None].expand(k, b)
 
-
-        # If our backup strategy removed a dimension, add it back in explicitly
-        # (assume the target for each critic will be the same)
-        if next_qs.shape == (batch_size,):
-            next_qs = next_qs[None].expand((self.num_critic_networks, batch_size)).contiguous()
-
-        assert next_qs.shape == (
-            self.num_critic_networks,
-            batch_size,
-        ), next_qs.shape
-        return next_qs
-
-    def update_critic(
-        self,
-        obs: torch.Tensor,
-        action: torch.Tensor,
-        reward: torch.Tensor,
-        next_obs: torch.Tensor,
-        done: torch.Tensor,
-    ):
-        """
-        Update the critic networks by computing target values and minimizing Bellman error.
-        """
-        (batch_size,) = reward.shape
-
-        # Compute target values
-        # Important: we don't need gradients for target values!
+    def update_critic(self, obs, action, reward, next_obs, done):
         with torch.no_grad():
-            # TODO(student)
-            # Sample from the actor
-            next_action_distribution: torch.distributions.Distribution = ...
-            next_action = ...
-
-            # Compute the next Q-values for the sampled actions
-            next_qs = ...
-
-            # Handle Q-values from multiple different target critic networks (if necessary)
-            # (For double-Q, clip-Q, etc.)
-            next_qs = self.q_backup_strategy(next_qs)
-
-            assert next_qs.shape == (
-                self.num_critic_networks,
-                batch_size,
-            ), next_qs.shape
-
+            dist = self.actor(next_obs)
+            next_action = dist.sample()
+            next_qs = self.q_backup_strategy(self.target_critic(next_obs, next_action))
             if self.use_entropy_bonus and self.backup_entropy:
-                # TODO(student): Add entropy bonus to the target values for SAC
-                next_action_entropy = ...
-                next_qs += ...
-
-            # Compute the target Q-value
-            target_values: torch.Tensor = ...
-            assert target_values.shape == (
-                self.num_critic_networks,
-                batch_size
-            )
-
-        # TODO(student): Update the critic
-        # Predict Q-values
-        q_values = ...
-        assert q_values.shape == (self.num_critic_networks, batch_size), q_values.shape
-
-        # Compute loss
-        loss: torch.Tensor = ...
-
+                next_qs = next_qs - self.temperature * dist.log_prob(next_action)[None]
+            target = reward[None] + self.discount*(1.0-done.float())[None]*next_qs
+        prediction = self.critic(obs, action)
+        assert prediction.shape == target.shape
+        loss = self.critic_loss(prediction, target)
         self.critic_optimizer.zero_grad()
         loss.backward()
         self.critic_optimizer.step()
-
-        return {
-            "critic_loss": loss.item(),
-            "q_values": q_values.mean().item(),
-            "target_values": target_values.mean().item(),
-        }
+        return dict(critic_loss=loss.item(), q_values=prediction.mean().item(),
+                    target_values=target.mean().item())
 
     def entropy(self, action_distribution: torch.distributions.Distribution):
         """
@@ -240,59 +181,26 @@ class SoftActorCritic(nn.Module):
 
         # TODO(student): Compute the entropy of the action distribution.
         # Note: Think about whether to use .rsample() or .sample() here...
-        return ...
+        action = action_distribution.rsample()
+        return -action_distribution.log_prob(action)  # [B]，保留可导路径
 
     def actor_loss_reinforce(self, obs: torch.Tensor):
-        batch_size = obs.shape[0]
-
-        # TODO(student): Generate an action distribution
-        action_distribution: torch.distributions.Distribution = ...
-
+        dist = self.actor(obs)
         with torch.no_grad():
-            # TODO(student): draw num_actor_samples samples from the action distribution for each batch element
-            action = ...
-            assert action.shape == (
-                self.num_actor_samples,
-                batch_size,
-                self.action_dim,
-            ), action.shape
-
-            # TODO(student): Compute Q-values for the current state-action pair
-            q_values = ...
-            assert q_values.shape == (
-                self.num_critic_networks,
-                self.num_actor_samples,
-                batch_size,
-            ), q_values.shape
-
-            # Our best guess of the Q-values is the mean of the ensemble
-            q_values = torch.mean(q_values, axis=0)
-            advantage = q_values
-
-        # Do REINFORCE: calculate log-probs and use the Q-values
-        # TODO(student)
-        log_probs = ...
-        loss = ...
-
-        return loss, torch.mean(self.entropy(action_distribution))
+            action = dist.sample((self.num_actor_samples,))  # [S,B,A]
+            expanded_obs = obs[None].expand(self.num_actor_samples, -1, -1)
+            qs = self.critic(expanded_obs, action)          # [K,S,B]
+            weight = qs.mean(dim=0)                         # [S,B]
+        log_prob = dist.log_prob(action)                    # [S,B]，此处需要图
+        loss = -(log_prob * weight).mean()
+        return loss, self.entropy(dist).mean()
 
     def actor_loss_reparametrize(self, obs: torch.Tensor):
-        batch_size = obs.shape[0]
-
-        # Sample from the actor
-        action_distribution: torch.distributions.Distribution = self.actor(obs)
-
-        # TODO(student): Sample actions
-        # Note: Think about whether to use .rsample() or .sample() here...
-        action = ...
-
-        # TODO(student): Compute Q-values for the sampled state-action pair
-        q_values = ...
-
-        # TODO(student): Compute the actor loss
-        loss = ...
-
-        return loss, torch.mean(self.entropy(action_distribution))
+        dist = self.actor(obs)
+        action = dist.rsample()
+        # 与上面的REINFORCE相同，基础版本actor对critic ensemble取mean。
+        loss = -self.critic(obs, action).mean()
+        return loss, self.entropy(dist).mean()
 
     def update_actor(self, obs: torch.Tensor):
         """
@@ -339,30 +247,18 @@ class SoftActorCritic(nn.Module):
         Update the actor and critic networks.
         """
 
-        critic_infos = []
-        # TODO(student): Update the critic for num_critic_upates steps, and add the output stats to critic_infos
-
-        # TODO(student): Update the actor
-        actor_info = ...
-
-        # TODO(student): Perform either hard or soft target updates.
-        # Relevant variables:
-        #  - step
-        #  - self.target_update_period (None when using soft updates)
-        #  - self.soft_target_update_rate (None when using hard updates)
-
-        # Average the critic info over all of the steps
-        critic_info = {
-            k: np.mean([info[k] for info in critic_infos]) for k in critic_infos[0]
-        }
-
-        # Deal with LR scheduling
+        assert self.num_critic_updates >= 1
+        infos = [self.update_critic(observations, actions, rewards, next_observations, dones)
+                for _ in range(self.num_critic_updates)]
+        actor_info = self.update_actor(observations)
+        if self.soft_target_update_rate is not None:
+            self.soft_update_target_critic(self.soft_target_update_rate)
+        elif step % self.target_update_period == 0:
+            self.update_target_critic()
         self.actor_lr_scheduler.step()
         self.critic_lr_scheduler.step()
-
-        return {
-            **actor_info,
-            **critic_info,
-            "actor_lr": self.actor_lr_scheduler.get_last_lr()[0],
-            "critic_lr": self.critic_lr_scheduler.get_last_lr()[0],
-        }
+        critic_info = {key: float(np.mean([info[key] for info in infos]))
+                    for key in infos[0]}
+        return {**actor_info, **critic_info,
+                'actor_lr': self.actor_lr_scheduler.get_last_lr()[0],
+                'critic_lr': self.critic_lr_scheduler.get_last_lr()[0]}
